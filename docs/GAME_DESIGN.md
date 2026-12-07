@@ -1,0 +1,18 @@
+# Conception du jeu
+
+Archipel articule l’exploration, le commerce, le recrutement et l’aménagement de L’Éclaireur autour d’un même monde maritime procédural. Le joueur peut agir à bord pendant la navigation. Les marchés et le monde continuent de vivre pendant une exploration à terre.
+
+## Boucle de la v0.8
+
+Accepter un contrat, acquérir les marchandises, comparer les ressources disponibles à un trajet, choisir une ou plusieurs escales, livrer et réinvestir la récompense. Le bois est accessible au marché ou par récolte. Boisvert donne un débouché à la préparation commerciale dans le secteur initial. Le comptoir éloigné fournit un cap réel à la première sortie de cette région.
+
+La première mission prête les coordonnées d’un lieu déterministe. La brume entre le départ et le comptoir reflète les découvertes réelles de la vigie. Le journal reste accessible pendant le voyage. La carte globale et le panneau de préparation font partie de la Table des cartes sur le pont.
+
+## Choix de préparation
+
+- La réserve libère jusqu’à 12 places occupées par les vivres dans la cale. Elle permet d’emporter davantage de rations à chargement de fret égal.
+- Les couchettes augmentent la capacité d’équipage. Chaque marin embauché ajoute aussi des rations et une solde.
+- L’établi réduit le coût des réparations en bois. Une réparation peut utiliser le même bois que la mission, ce que signale la préparation si la projection le prévoit.
+- Le navigateur augmente la vitesse, le pêcheur produit des vivres selon son affectation et la place disponible, et le charpentier restaure la coque avec du bois. Les soldes impayées suspendent les contributions.
+
+Les escales sont des décisions explicites. Le navire s’arrête à chaque arrivée, pour laisser le temps au joueur de débarquer, de commercer ou de changer de cap. Le départ reste possible lorsque les estimations signalent un manque de ressources.

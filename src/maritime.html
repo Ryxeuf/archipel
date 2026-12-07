@@ -1,0 +1,44 @@
+<dialog id="missionsDialog" aria-labelledby="missionsTitle">
+  <div class="row"><h2 id="missionsTitle">Missions maritimes</h2><button data-close="missionsDialog">Fermer ×</button></div>
+  <div id="missionTabs" class="mission-tabs" role="group" aria-label="Filtrer les missions">
+    <button type="button" data-mission-tab="available">Disponibles</button>
+    <button type="button" data-mission-tab="active">Actives</button>
+    <button type="button" data-mission-tab="completed">Terminées</button>
+    <button type="button" data-mission-tab="closed">Abandonnées ou échouées</button>
+  </div>
+  <div id="missionCards"></div>
+</dialog>
+<dialog id="expeditionDialog" aria-labelledby="expeditionTitle">
+  <div class="row"><h2 id="expeditionTitle">Préparer l’expédition</h2><button data-close="expeditionDialog">Fermer ×</button></div>
+  <p id="expeditionDestination" class="mission-target"></p>
+  <dl id="expeditionMetrics" class="expedition-metrics"></dl>
+  <p id="expeditionWarning" class="expedition-warning" role="status" hidden></p>
+  <div id="expeditionCargo"></div>
+  <div class="expedition-route">
+    <h3>Itinéraire</h3>
+    <p id="voyageStatus" class="muted"></p>
+    <p id="voyageVisited" class="muted" hidden></p>
+    <ol id="voyageLegs"></ol>
+    <div class="toolbar voyage-controls">
+      <label for="voyageSelect">Port ou destination connue</label>
+      <select id="voyageSelect"></select>
+      <button id="voyageAdd" type="button">Ajouter une escale</button>
+    </div>
+    <div class="toolbar voyage-controls">
+      <button id="voyageStart" type="button" class="primary">Prendre le départ</button>
+      <button id="voyageStop" type="button">Interrompre l’itinéraire</button>
+    </div>
+  </div>
+  <details class="forecast-notes"><summary>Hypothèses des estimations</summary>
+    <p>Étapes en ligne droite, avec une heure de jeu toutes les 4 secondes. Le calcul part d’une heure entière avant le prochain prélèvement et tient compte des compteurs déjà accumulés. Les escales, achats et changements d’affectation sont à la charge du capitaine. La pêche sur 24 h suppose que le navire reste en mer. L’autonomie indique le premier épuisement des vivres, même si la pêche peut ensuite les rétablir.</p>
+  </details>
+</dialog>
+<dialog id="chartDestinationDialog" aria-labelledby="chartDestinationTitle">
+  <div class="row"><h2 id="chartDestinationTitle"></h2><button data-close="chartDestinationDialog">Fermer ×</button></div>
+  <p id="chartDestinationInfo" class="muted"></p>
+  <div class="toolbar voyage-controls">
+    <button id="chartDestinationCourse" type="button" class="primary">Mettre le cap</button>
+    <button id="chartDestinationAdd" type="button">Ajouter comme prochaine escale</button>
+  </div>
+  <p id="chartDestinationNote" class="muted"></p>
+</dialog>
