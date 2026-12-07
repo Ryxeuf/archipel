@@ -215,6 +215,7 @@ function deliverMaritimeMission(id) {
   for (const [good, quantity] of Object.entries(cargo)) {
     W.ship.inv[good] -= quantity;
     port.stock[good] += quantity;
+    recordMarketFlow(port.id,{kind:'delivery',good,qty:quantity,missionTitle:mission.title});
   }
   W.ship.gold += gold;
   Object.assign(mission.progress, {departed:true, arrived:true, delivered:cargo, rewardPaid:gold});

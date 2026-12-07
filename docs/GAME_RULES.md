@@ -22,3 +22,11 @@ La mission est rentable surtout si le bois provient d’un producteur comme Bois
 L’escale à terre dans un port suspend les rations, les soldes et les tâches automatiques du navire. Le temps, le réapprovisionnement des marchés et les marchands continuent. L’exploration d’une île sauvage et la présence à bord, y compris au quai, conservent le rythme ordinaire.
 
 Le simulateur de préparation recopie l’état du navire et appelle les fonctions de navigabilité et de consommation utilisées par la partie. Il suppose des étapes en ligne droite, aucun temps passé aux escales et un intervalle horaire complet avant le premier prélèvement. Les estimations ignorent les transactions, affectations et réparations manuelles futures. La production de pêche affichée couvre les prochaines 24 heures à la mer. L’autonomie indique le premier épuisement des réserves dans un calcul limité à 365 jours.
+
+## Marchés régionaux en v0.9
+
+Chaque comptoir garde sa marchandise de spécialité. Son profil dépend de la graine et de l’identifiant du port. Toutes les 8 heures de jeu, sa production ajoute 8 à 12 unités jusqu’à une cible de 106 à 130. Les autres marchandises sont consommées à raison de 2 à 4 unités par intervalle, ou 4 à 6 pour les vivres. Le comptoir retrouve progressivement un petit niveau de subsistance lorsqu’il passe sous son plancher local. Les prix continuent à dépendre du stock effectif.
+
+Découvrir un comptoir ouvre jusqu’à deux liaisons complémentaires à une distance de 220 à 950 unités. Chaque liaison possède un navire avec 360 PO de fonds, une cale de 12 unités et une vitesse de 13 unités par seconde. Le marchand charge quand le prix de vente prévu dépasse son coût d’achat et tient compte des cargaisons déjà en route vers le même marché. La vente se fait au prix en vigueur à l’arrivée. Les prix du joueur et ceux des marchands utilisent les mêmes fonctions.
+
+Le carnet enregistre les prix d’achat et de vente ainsi que le stock lors d’une consultation du marché. Les comparaisons portent sur ces relevés, par unité et avant les coûts du trajet. Un comptoir connu garde ses derniers relevés jusqu’à la consultation suivante.

@@ -78,13 +78,13 @@ def legacy_migration(browser, target, scratch):
     fixture = scratch / 'archipel-0.7.2.json'
     fixture.write_text(json.dumps(before, ensure_ascii=False))
     browser.go(target)
-    banner = browser.js('return document.title')
-    assert banner.endswith('0.8'), f'Version affichée · {banner}'
+    version, banner = browser.js('return [CONFIG.version, document.title]')
+    assert tuple(map(int, version.split('.'))) >= (0, 8) and banner.endswith(f'— {version}'), banner
     browser.check("""paused=true;
       localStorage.removeItem(KEY);
       localStorage.setItem('archipel-mvp-v2', arguments[0]);
       return !localStorage.getItem(KEY);""", fixture.read_text())
-    # The current document still has the v0.8 world in memory and would autosave when leaving.
+    # Leave the legacy storage slot as the only source available on the next load.
     browser.js("window.addEventListener('beforeunload',event=>event.stopImmediatePropagation(),true)")
     browser.go(target)
     browser.check(f"""paused=true;const original=arguments[0], savedShip=original.ship;
@@ -468,7 +468,7 @@ def accelerated_matrix(browser):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Vérifie Archipel v0.8 dans Chromium.')
+    parser = argparse.ArgumentParser(description='Vérifie les expéditions maritimes d’Archipel dans Chromium.')
     parser.add_argument('--game', type=Path, default=ROOT / 'index.html')
     parser.add_argument('--screenshots', action='store_true', help='Recrée les captures dans docs/screenshots.')
     options = parser.parse_args()

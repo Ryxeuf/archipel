@@ -1,0 +1,27 @@
+#openTradeBook { margin:0 0 7px; color:#f1d59e; }
+#marketEconomy { border:1px solid var(--line); border-radius:7px; padding:7px 9px; margin:9px 0; }
+#marketEconomy summary { font-weight:650; }
+#marketEconomyBody { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:8px; margin-top:7px; }
+#marketEconomyBody p, #marketEconomyBody ul { margin:4px 0; font-size:12px; }
+#marketEconomyBody h3, #marketEconomyBody h4 { margin:0; }
+#marketEconomyBody h4 { color:var(--muted); font-size:11px; }
+#marketEconomyBody ul { padding-left:13px; }
+#marketEconomyBody li { margin-bottom:5px; }
+#marketEconomyBody li small { display:block; }
+#marketTradeBook { margin-bottom:7px; }
+#tradeBookDialog [data-close] { flex:none; white-space:nowrap; }
+.trade-book-controls { margin-bottom:8px; }
+.trade-book-controls select { min-width:90px; }
+.trade-book-help { font-size:12px; }
+.trade-opportunity { padding:7px 9px; border-left:3px solid #d5ad72; color:#f0d9ae; }
+#tradeBookRows { list-style:none; padding:0; margin:10px 0 0; }
+#tradeBookRows li { border-top:1px solid var(--line); padding:8px 0; }
+.trade-market-title { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.trade-market-title b { color:#b8eee6; }
+.trade-quote { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:6px 0; }
+.trade-quote span { padding:5px 8px; background:#122631; border:1px solid var(--line); border-radius:6px; }
+.trade-quote small, .trade-quote b { display:block; }
+@media(max-width:530px) {
+  #marketEconomyBody { grid-template-columns:1fr; }
+  #tradeBookBack { margin-left:auto; }
+}

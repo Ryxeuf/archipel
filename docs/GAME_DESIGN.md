@@ -16,3 +16,10 @@ La première mission prête les coordonnées d’un lieu déterministe. La brume
 - Le navigateur augmente la vitesse, le pêcheur produit des vivres selon son affectation et la place disponible, et le charpentier restaure la coque avec du bois. Les soldes impayées suspendent les contributions.
 
 Les escales sont des décisions explicites. Le navire s’arrête à chaque arrivée, pour laisser le temps au joueur de débarquer, de commercer ou de changer de cap. Le départ reste possible lorsque les estimations signalent un manque de ressources.
+
+
+## Boucle commerciale de la v0.9
+
+Explorer jusqu’à un comptoir, relever sa production et ses besoins, comparer ce marché à un autre, acheter une cargaison puis la revendre avec un risque de variation du prix. Les marchands régionaux participent au même circuit de marchandises. Une arrivée peut réduire la pénurie qui rendait le voyage intéressant. Le carnet garde la date et les valeurs constatées pour que l’ancien prix reste identifiable.
+
+Le trafic des comptoirs complète les routes des quatre navires marchands du pacte. Le joueur peut explorer, faire escale ou marcher sur le pont pendant les traversées régionales.

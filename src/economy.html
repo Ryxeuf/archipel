@@ -1,0 +1,11 @@
+<dialog id="tradeBookDialog" aria-labelledby="tradeBookTitle">
+  <div class="row"><h2 id="tradeBookTitle">Carnet des marchés</h2><button data-close="tradeBookDialog">Fermer ×</button></div>
+  <div class="toolbar trade-book-controls">
+    <label for="tradeGood">Marchandise</label>
+    <select id="tradeGood"><option value="wood">Bois</option><option value="food">Vivres</option><option value="iron">Fer</option></select>
+    <button id="tradeBookBack" type="button" hidden>Ouvrir le marché local</button>
+  </div>
+  <p id="tradeBookOpportunity" class="trade-opportunity"></p>
+  <p class="muted trade-book-help">Prix constatés lors de vos visites, par unité. Les stocks changent entre deux relevés.</p>
+  <ul id="tradeBookRows"></ul>
+</dialog>

@@ -249,6 +249,34 @@ body[data-mode="play"] #playShell {
   #gameDock button { font-size:10px; }
   .expedition-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+#openTradeBook { margin:0 0 7px; color:#f1d59e; }
+#marketEconomy { border:1px solid var(--line); border-radius:7px; padding:7px 9px; margin:9px 0; }
+#marketEconomy summary { font-weight:650; }
+#marketEconomyBody { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:8px; margin-top:7px; }
+#marketEconomyBody p, #marketEconomyBody ul { margin:4px 0; font-size:12px; }
+#marketEconomyBody h3, #marketEconomyBody h4 { margin:0; }
+#marketEconomyBody h4 { color:var(--muted); font-size:11px; }
+#marketEconomyBody ul { padding-left:13px; }
+#marketEconomyBody li { margin-bottom:5px; }
+#marketEconomyBody li small { display:block; }
+#marketTradeBook { margin-bottom:7px; }
+#tradeBookDialog [data-close] { flex:none; white-space:nowrap; }
+.trade-book-controls { margin-bottom:8px; }
+.trade-book-controls select { min-width:90px; }
+.trade-book-help { font-size:12px; }
+.trade-opportunity { padding:7px 9px; border-left:3px solid #d5ad72; color:#f0d9ae; }
+#tradeBookRows { list-style:none; padding:0; margin:10px 0 0; }
+#tradeBookRows li { border-top:1px solid var(--line); padding:8px 0; }
+.trade-market-title { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; }
+.trade-market-title b { color:#b8eee6; }
+.trade-quote { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:6px 0; }
+.trade-quote span { padding:5px 8px; background:#122631; border:1px solid var(--line); border-radius:6px; }
+.trade-quote small, .trade-quote b { display:block; }
+@media(max-width:530px) {
+  #marketEconomyBody { grid-template-columns:1fr; }
+  #tradeBookBack { margin-left:auto; }
+}
 /* END maritime-style */
 </style></head><body data-mode="play">
 <section id="playShell" aria-label="Archipel">
@@ -316,6 +344,18 @@ body[data-mode="play"] #playShell {
   </div>
   <p id="chartDestinationNote" class="muted"></p>
 </dialog>
+
+<dialog id="tradeBookDialog" aria-labelledby="tradeBookTitle">
+  <div class="row"><h2 id="tradeBookTitle">Carnet des marchés</h2><button data-close="tradeBookDialog">Fermer ×</button></div>
+  <div class="toolbar trade-book-controls">
+    <label for="tradeGood">Marchandise</label>
+    <select id="tradeGood"><option value="wood">Bois</option><option value="food">Vivres</option><option value="iron">Fer</option></select>
+    <button id="tradeBookBack" type="button" hidden>Ouvrir le marché local</button>
+  </div>
+  <p id="tradeBookOpportunity" class="trade-opportunity"></p>
+  <p class="muted trade-book-help">Prix constatés lors de vos visites, par unité. Les stocks changent entre deux relevés.</p>
+  <ul id="tradeBookRows"></ul>
+</dialog>
 <!-- END maritime-dialogs -->
   <dialog id="shipDialog" aria-labelledby="shipTitle">
     <div class="row"><h2 id="shipTitle">L’Éclaireur</h2><button data-close="shipDialog">Fermer ×</button></div>
@@ -378,6 +418,7 @@ body[data-mode="play"] #playShell {
       </div>
       <aside id="knownPorts" aria-labelledby="knownPortsTitle" hidden>
         <h3 id="knownPortsTitle">Ports connus</h3>
+        <button id="openTradeBook" type="button">Carnet des marchés</button>
         <ul id="knownPortsList"></ul>
       </aside>
     </div>
@@ -426,10 +467,12 @@ body[data-mode="play"] #playShell {
   </div>
   <p class="muted">L’import remplace la partie en cours. Exportez-la d’abord si vous souhaitez la conserver.</p>
   <p id="saveTransferStatus" role="status"></p>
-</details></div></div></aside></div></main><div id="labDialogs"><dialog id="marketDialog" aria-labelledby="marketTitle"><div class="row"><h2 id="marketTitle">Marché</h2><button data-close="marketDialog" aria-label="Fermer le marché">Fermer ×</button></div><p id="marketBalance" class="muted"></p><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><div id="crewContent"></div></dialog></div><script>
+</details></div></div></aside></div></main><div id="labDialogs"><dialog id="marketDialog" aria-labelledby="marketTitle"><div class="row"><h2 id="marketTitle">Marché</h2><button data-close="marketDialog" aria-label="Fermer le marché">Fermer ×</button></div><p id="marketBalance" class="muted"></p>
+        <details id="marketEconomy"><summary>Production, besoins et arrivages</summary><div id="marketEconomyBody"></div></details>
+        <button id="marketTradeBook" type="button">Carnet des marchés</button><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><div id="crewContent"></div></dialog></div><script>
 'use strict';
 const $=id=>document.getElementById(id), map=$('map'), local=$('local'), ctx=map.getContext('2d'), lx=local.getContext('2d');
-const CONFIG={projectName:'Archipel',version:'0.8',tickMs:4000,walkMs:180,shipSpeed:24,npcSpeed:1.25,foodPersonHours:24,wagePerDay:3,hireCost:30,repairThreshold:90,repairWood:2};
+const CONFIG={projectName:'Archipel',version:'0.9',tickMs:4000,walkMs:180,shipSpeed:24,npcSpeed:1.25,foodPersonHours:24,wagePerDay:3,hireCost:30,repairThreshold:90,repairWood:2};
 $('version').textContent='v'+CONFIG.version;$('projectName').textContent=CONFIG.projectName.toUpperCase();document.title=CONFIG.projectName+' — '+CONFIG.version;$('clockHelp').textContent=`Simulation locale : ${CONFIG.tickMs/1000} s réelles = 1 h de jeu ; une journée = ${CONFIG.tickMs*24/1000} s. Aucun serveur ni progression page fermée.`;
 const ASSETS={"grass":{"file":"grass.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABcElEQVR4nN2ZuQ3CMBSGXyQkCo4WiYIFmIAF6Jgg8zEBHQswAQtQINFyFFRQRA8ZY4L9/A6HrwInsfn++EqowJBlvXrg5+16U1n8hp5Foyg+Xwyd0qZMOwjVxsLi7+x3VwDQC0KlkRhxH60gRCuniPtIByFSKYe4j1QQrJVJiPtwB5FdibuUSYr7cAVBvjj1bk/7EwAAON5P1CaD5AaRfFEp4j7UIKJP1hjfHKQG8fOkksXbeldsEF8PdlXc51cQH4Uli+fwLYjXlxxxrYmOAz+IalmvHqPxAAAAZvO0RaFL4i6HfbN1uZxv7z2AGkRXcMUBml4QnAP+LYiQOB5rXQVKCCJnmLWJI1H7AIsgpMWRpJ1gCT2ijRRxhPQsUFoQFHEk62nQOogccYTlfUBOEJSxziGOsN261CCsxRH2visxNCTEEbHByxGEpDgiPntRgtAQR9Sm75ggNMUR9fUrFISFOGK2k3GDsBAvBvd/BQueZmofyMTAFXsAAAAASUVORK5CYII="},"sand":{"file":"sand.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeUlEQVR4nN2ZO3LCMBRFr2eSKkOGMiV99uGOLh3LYANsgGXQpUvHPuhTpsyQSZXCKTKPkYVtpKf3kXMq8OeJc5H8kRo40m7WHX0+Ht4aj99w59Eoie9ensPNHWAfhGljI+I9dq8nAHZBmDSSIh5jFYRqcY54jHYQKkUlxGO0ghAtpiEeIx1EcZHwVqYpHiMVBPvk3H/78+cJALC8/+A2OUhpENkn1SIeww0i+WCL8S1BbhA3D6pZfKp3pQYxunOu4jG3grjaWLN4CWNBXL6UiFtd6CSIg2jazbpbPD4AALbtKqvYnMRD9sd3AMDX+bvfA7hBzIVQHPjrBYPXgP8WxJA47Zu8C9QQRMkwmxInkp4DPILQFieyngRr6BFT5IgTrHeB2oLgiBNFb4PeQZSIEyLzASVBcMa6hDghNiOUG4S3OCE+J6gxNDTECbVZYYkgNMUJ9XUBThAW4oTZylBKEJbihPmC5FAQHuKEy4os0A/CQ7wawnUFD34BYfsgCmmjO/YAAAAASUVORK5CYII="},"street":{"file":"street.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeElEQVR4nN2Zu07DMBSG/0hsCITKS7AxMHftVql71aer2JHYWJkZ2PoSIETVOR2qUzkmSe3jc3H4pjaX435/7VzsBo4s1suWPr89vzYev+HKo1ES38yfws0tYB+EaWMD4h227x8A7IIwaSRFPMYqCNXiHPEY7SBUikqIx2gFIVpMQzxGOojiIuGtTFM8RioI9sm5//b97A4A8PX9w22yl9Igsk+qRTyGG0TywRbjW4LcIC4eVLP4WO9KDWJw51TFYy4F8WdjzeIlDAVx/lIibnWhkyAOolmsl+3N7TUAYPX4kFVsSuIhL587AMD+99DtAdwgpkIoDpx6Qe814L8F0SdO+0bvAjUEUTLMxsSJpOcAjyC0xYmsJ8EaesQYOeIE612gtiA44kTR26B3ECXihMh8QEkQnLEuIU6IzQjlBuEtTojPCWoMDQ1xQm1WWCIITXFCfV2AE4SFOGG2MpQShKU4Yb4g2ReEhzjhsiILdIPwEK+GcF3BgyM1lx/YTcJcoQAAAABJRU5ErkJggg=="},"market":{"file":"market.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADeElEQVR4nO2av2uTQRjHv0lrWwwUSURpVYS3q+CUCg1xqKC7INilQkoLLo5dOohIF0cXQenQLu3gP6CDg6EOxg5C1wZKwKmpRSi0aBOH+KSXN+/75u7e5+4c7rP0JU3f3Pdzz/16U8Dj8Xg87pgtFduzpWLb1ednXX0w0AkfdW0TZwJmS8X2SvFG32u22+FEQDj8XCHX8zubIqwLiOp5oCMhLMJGe6wKiAsvYluCNQEy4QmbEqwIUAlP2JJgXIBOeMKGhGETNwXOG6wbnpgr5LDZPO6556ftWiZt+wgjAtL0ehRUCaIILgnsQ4A7vIiJIcFaARS+Xj8EAARBPtX93jd/9r12Qbh+ULrdJ+HD9nelymAREB7vFJxDxMbrp9LvnX/2Rvn+qQUklTynCFOkEiA73tOK2HixDgDYa//BVCa6yfPPnyjdk9ASIJZ8vX4oHUhXxLXrFwEAe41f3euktqmsEMoCwr0eBHnlQKIIcWbnQkWC0jIYV/JBkO+KIBkyBEG+u7ZzI7tMSguQGe+6IjhR3SsMHAI649317K+yfU4UkHa8uxQhu32OFZA03gG1UGlF3Ft41Pmp9Ff9REmIFfDvjbEnOhciVBAn15PTFsZGs5HDQGqpkDna6oQaNFFGnQUG8Rsj3euT0xa+fNtJzKh0cDAhYrXWYNsLUK/LBCeUNkLDQxlUZiawWm0A4BsaaRHL/c7VIewcyPer1lZ4qTwJAM5FhIPrkOow5EoER3CC5XmAKMLk0ZgzOMH6RGipPJlYDUC/CBnCS1phPIvdozPcupReAsszwbXqfvd6qTzZEVFrYLXWiP0bOjckrQCbzeOemT03ChTGs3j36jFHswEwVgBJWCjfBCA3PwCdkFESxOCF8Symrozh5cpDruZ2YX8qvFbd16oIQux1Ez0extgXI6oVEZ7gdo/OjAYnjAkgBokAzsNzzewqGBcQB4l4W/3hJDjh9H+EgM722iXOBbjG2RDQZXF5CwBYNkGAooCPn79mgOk2AFRmJlgaoMLi8lZi8J2DFgBqpxzKFXB+czsixB6/HBNeJzihPQREEZmhEVRmJno2QByY6PEwqecAUyJMByfYJkEbFcEZnGBfBUyIMBGcMLYMhkXoYDI4YXwfoLNq2AhOWNsIyYiwGZxwthG/f3e675tbm8H/G6JEeDwej8fj8djgLxdJ7rS++Z55AAAAAElFTkSuQmCC"},"tavern":{"file":"tavern.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADdElEQVR4nO2av2uTQRjHv0lqWxCqEFGSRVqHdhCcUqEhGTIorg7iokMlARfHLjrp5ugiGLroUvoPBEUcWuqgZhA6JEtKF1061K1F2jikz9vL+yt39z5353CfKeTHm/t+7p778SaAx+PxeNzRqFaGjWpl6Or7866+GBiFj3tsE2cCGtXKcOFeM/Kc7XY4ERAJP18fe82mCOsC4noewEhCSISN9lgVkBhexLIEawKkwhMWJVgRoBSesCTBuACt8IQFCVMmLgqcN1g7PDFfB/a2xq75Zed7LmPzAowIyNTrcdBIEERwSWAvAfbwIgZKgnUEUPhBrw8AWFhazHS9C3ufU1+/W70VkfBx56fSyGAREK53Cs4h4v2bp9LvffzsrfL1MwtIG/KcIkyRSYBsvXOIuFSKfubP777ydcJoCRCH/KDXlw6URUT75YvE1x40H421TWWFUF4FqNfFeh/0+kEoGRaWFoPPiTO7KmLwcBtlr6EkIGnIi4FURdDazo2sBGkBMvWuK0KXzfaH6JOKe4WJc4BOvdua/ZNKQGX7nCog3OtB3UIulNNlUHL7nCggrd4BtVAcIhJ7W4E4CYkCzt6YeKJzJUIaYXI9Oj7F7Ew+tgyk1kuZo61OqEkT5aSzQBx/MR08Pjo+xdcf3dSMSgcHEyIGnXamvcAYZ70uE5xQ2glOFXJYXSnhXacNgK80MiMM99vXCugeyPer1la4VSsDgHsRoeA6ZDoMORPBEJxguR8gijB6NGYMTrDeEWrVyqmjAYiKkCK0pBXn8tg9PMHNy9klsNwTXN/eDx63amW0amUMOu3RDJ8AnRtSV4C9rbGZ/eIMUJzLo/36IUezATCOAJLwpHYdgNz8AGAUME6CELw4l8eNq7N49fw+V3MD2O8Kr2/va42IAKHXTfR4GGM/jCiPiNAEt3t4YjQ4YUwAMUkEgCA818yugnEBSQQitn85CU44/Y8QMNpeu8S5ANc4KwFdmmsbAMCyCQIUBXza+pYDlocAsLpSYmmACs21jdTg3YNTANROOZRHwPnF7YgQe/xKQnid4IR2CYgicoVprK6UxjZAHJjo8TCZ5wBTIkwHJ9gmQRsjgjM4wb4KmBBhIjhhbBkMi9DBZHDC+D5AZ9WwEZywthGSEWEzOOFsI36nvhz55dZm8P+GOBEej8fj8Xg8NvgHJ8/a4BU8sFAAAAAASUVORK5CYII="},"yard":{"file":"yard.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADsUlEQVR4nO2avU9TURjGnxYEEhNiUrGhkjg03TQugKZNHTro7qQLA4aqC06yMBoXnXTBj7C4wL+gg4OEhigdiGyEgcSakELCRDQCdahve+73OeeeD4fzW3pb6L3ned7nPefcC4DD4XA47FGrTHVqlamOretnbV0Y6IoPOzaJNQNqlanO/ZuXA5+ZHocVA/ziJ8cGPT8zaYRxA8IqD3RN8BthYjxGDYgSz2LaBGMG8IgnTJpgxAAR8YQpE7QbICOeMGFCRsdJgf6Ak8SvbLQ8QsPYbJ943n9e/6Zs3FoSQFWXrbwfnSuEcgPSRD4JHSbEZ08QEr+zuw8AKBXzqc631T4OfHaOOb5TuR4w4eP6llB7KDHA3+8kXIURH14/5v7dmfkl4fOnNiAu8iqN0EWqOYC330vFPErFPHZ293tmyPDkzXfP+5fP30qfi5BKABv5nd197sqmSQSJp9eJwwaArglPFx96xiayTAqvp2FVl414Uhq22seBOYBNwcRhwyN+Zn4JfzAEgH+vINQCUZGXjXipmA9scpKgygPAj1w50BbsWHnOx20AT7+r6vUoqOcnDht49egaAPReCdG9QuIcINPvOmZ/dsKj2PvFE5Njg71k0fijWiLWAH/Vqbp0nIQqI8LEJ0FJYI0IMyGyBVT2e9rWING84qMIa4nIBPxzK/KOTqa6aRIhKp6dXH/9PsPIcDa0DbiWCp5bWxlRPMugKLQMAl3hjc1mrEahfYAOI3ieB/BCVecRTghdeXAgg9nyON6ttQCoa420sHG/kR9A84C/rlLW16sFALBuhF+4DKmyZ8sIFcIJJc3HGqHz1lilcELpE6F6tRCbBiBoBA/+JS03msX20SmuXkhvgpJngstre73jerWAerWAlY0WVjZakd+hzVHcCrDZPvHM7OeHgdxoFu9f3FMxbAAKE0AmPKheAcA3PwBdkWEmsMJzo1kUL43g2eJdVcPtofyp8PLanlQiCLbqOiruR+kcwCKaCP8Et310qlU4oc0AIskIoC9e1cwugnYDougb8dOKcMLq/wgB3e21TawbYBtrLSDL3MIqACjZBAGCBnz68jUDTHcAYLY8rmQAIswtrMYKbx6cAaBx8iGcgP7JzRjBVvxihHgZ4YR0C7BGZAaGMFse92yAVKCj4n5SzwG6jNAtnFA2CZpIhErhhPJVQIcROoQT2pZBvxEy6BROaN8HyKwaJoQTxjZCPEaYFE5Y24jfvjUd+DOVSeH/DWFGOBwOh8PhcJjgL1LFEAuv+hLPAAAAAElFTkSuQmCC"},"cartographer":{"file":"cartographer.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADnklEQVR4nO2aPUxTURiG3xYEEhMiwWjoUDU2nUiciqFNTWDQnUUH44ChhjRxcGBxdHNgMDENGhbDAEt3HSTaVBJrBxMmQlJhcCKBwQFioA7lu5ze33POPT8O95kupTk973O+83NvCyQkJCQk2GO2VOjOlgpdW5+ftvXBQC+837VJrAmYLRW6hWcPPa+Z7ocVAe7wYzPTff8zKcK4AL+RB3oS3CJM9MeogKDwLKYlGBPAE54wKcGIAJHwhCkJ2gXIhCdMSBjU0Shw0WHZ8MTYzDQON7f62vzcbKXi9o/QIiDOqPtBlcCKUCVB+RRQHZ5Fx5RQWgEUfndnHwCQy2djtfdn84vntUvM9YPSHY+Ej82fQpWhRIB7vlNwFSI+vFnkfu+T5zXh9mMLCCt5VSJqy2uR71l88Viq7VgCeOe7ChFswNrymudvWaQEsCW/u7PPHUjl1ACAar0DAJh09U1khxAW4B71XD4rHIgVwa7sPFTrHeBmCdV6B2/nbgEAastNTx95JQhtg0Eln8tnHREkg4dcPuvs7VFU6x0n9OSvphM+rK887XJXAM98V13iLFGBCffJMaoSIgXIzHedIngQOT6HCog7322K4D0+BwoIm++AWCgVItxbnczW5ychUMD5GwPv6EyKkDnksIvr8ckZRobTvtOAa6vgubWVGd2oHcPvXiCKvxhyro9PzvDtRzs0o9CNgw4RrZUN4bNAEDTqPMEJoYPQ4EAK88UJvFvZAKBuasSFLfe71wfQPuAfV6mjcKWcAQDrItzBZYh1M2RLhIrghJLnAawInbfGKoMTSp8IVcqZ0GoAvCJ4cG9p46NpbB+dYvJKfAlKngmuNvac60o5g0o5g9bKBlrnMvygG6iwHeBwc6tvZb88DIyPpvH+9SMV3QagsAJIwtPyDQB86wPQC+kngQ0+PprG7WsjePVyTlV3HZQ/FV5t7ElVBMGOuo4Rd6PtixHRinAvcNtHp1qDE9oEEFEigIvwqlZ2EbQLCMIR0fhtJThh9TdCQO94bRPrAmxjbQrIsrC0DgBKDkGAoIBPX7+ngKkuAMwXJ5R0QISFpfXQ4O2DMwDUTz6EK+CicTMi2BG/GhBeJjghPQVYEamBIcwXJ/oOQCrQMeJuYq8BukToDk4oWwRNVITK4ITyXUCHCB3BCW3boFuEDDqDE9rPATK7honghLGDEI8Ik8EJawfx+/emPF9fmwz+3+AnIiEhISEhISHBBP8A5ooIxp3MP6IAAAAASUVORK5CYII="},"tree":{"file":"tree.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACYElEQVR4nO1aO04DMRAdEC1SGqQ0VBFNtk3DAYIoQKJBlNtyA84AJ6DlBhSp4AA0tLtdqjSR0kTiAEvllbVZ72c8b2yEn4QUhcSeefNmxuMNUUJCQkKCLhb5sgptg8FRiE1dBHy/farbo77h2OijSTlGLj4Us2zi/B86XaIggKibBCSCE2A77iIBqQJVAmxHbq8vWj+jTcIJYtE+GOdtEsrNrn5tSFgXe7gt6ingivz8/Kz+M2iqAaGC4DWgD2gS1AhY5MvKFX3OWiILkSIBPs4jWyT8JMiNvF0UidoLosQpEdYFHl7u4QPPIl9WviSIEtCWm3ZV98Esm0DaokgKNB03OevjfDMFiNznAh8VQA9CxokxRLQ5joR3F3BF38YQp8rNTt15IsU26HJwjOOIOUGUgCH92jgbKuJNeBHAZT4Gxw3EFKB1oSG9T/TD0FBw1chug/aGWtFHHIT+jAJQlyMsBWhGH30r5K2AdbGHGMlZl1MHxFJAkgiNu0CD0QT0sexjPEpNXYAMQ8YJ1AjrAmcqZI2RMT3dNeCOxKwaEOIpbhd87GEXwVhI8LUDciOkAakAiLRBbTVI7id2DtAiQXof0VkATQJiffFhCEUCat0glfzp7rKaZ1MiIiqLbf3+8/vXgT0SDz+6EP04/C9+JBUSiYDQBoQG/DdCN49Xh6fE7c+gz65eP+BFGqqAVucVvz8EMIa7jM8cCiimp63vI5UAUYB05JBKECcAZSxqXVFpaeSsdDpAcgtNhCQJ0DYjRQSyCKoNQ2PJ0DgDEAWYBl1EaDkcDTQKZkJCQkJCD34BGFEELWAVsn8AAAAASUVORK5CYII="},"stump":{"file":"stump.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAApUlEQVR4nO3UsQ3CQAwF0AOhKMoqDJARqKiyS4ZgF6pUGYEBMk+orkDiKG0E75W5SPb/hUsBAAAAAAAAAADgdx0yhs7TuL/7frs/wvc5RQ6rwa+Xc+uXvZTYIsIGzdO4fwj+Ylm3sBKOEUO+2d8XEHYDhr4ry7qVUto3oL4PfRe1VuwRrMFq0NZ7pNACqoygLX9/AxSQvUA2BWQvkE0B2QsAAAApnksoGN0xSq8xAAAAAElFTkSuQmCC"},"rock":{"file":"rock.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABmklEQVR4nO3ZPU7DQBQE4AFxAZQzkDoVkps0PoEL12m4AlSUVHAFGqpISUEuQOPGrZs0psoBIo6wVDYmxCHrnbcBaT4pUqQka+/sj+0XQERERERERERERERERERERNjmq4VLs9ylWe5OfS4AcBbzYPPV4mCnn1+WAIC312W084pyoDTL3c0sH/Tbdb3Bw92t2XmaB/DbqB+yrjfte6sQzi0abYR0PhazAEI73x19ALh/fDIJkx5AmuXOauQtQrhgNsbq+O7oW6LNgFjrnT0LaAE01/BQx4w+MwTqHlCUFbO5KCgBpFnuxuMrAGEh+Kx91iwwvQ84RlFW7Wu7/fD6LSME6lWgUZQVpsmk97O/hHJ72V0CXdNkMqjDo9Gl1/dDbpNNl8DQ0fZZCqHPCCffA0IwHpCCA+ib/qF8N8Sh/u0MYD0eUwKo63dGMz/0zQJmbYDWUFPjs1gO3asCuzBCuw9o63iGQVgwK4mxZkSzvJLk2qQsZl4T9A1idz+xrhBHKz/vC2Lf5hmzJA5E/l8A+AoCiN9ZERER+eYTpAacMgS/v3gAAAAASUVORK5CYII="},"food":{"file":"food.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABGklEQVR4nO3XvQ3CMBCGYQfBAjSwBg0DkCqrsAETsAGrpIIB0rAGNFmAAioiyzg2gftCwftISIgfx3c+/zkHAAAAAAAAAAAAAAAAAADGttlW9zGeU6gf0BfIejV3zbnN/v90qKV9lDaeCt6XS4QyCVNVw33C4MPP3qkKS7LMxkY/FnyfMBGqKpgoGo3JBV/W1+4Vo1oUJQkIO7u73JLBxcQSpkiCeQLCTg4p+0/a/5Z8EWzOrSvf+N2xWqi7EmW6sKRGZ2gl+NNlv5y9fG+1KJpOgVSnrLc3q6kg2VpyleCPrl/6fpJ2l1v3PqwAyy1x1HPAUyq4HOvzgOwcYN3R06EuFIehn12GhlDeBeQJcO7zJKhvggAAAH/tAVPkZRTfDN+HAAAAAElFTkSuQmCC"},"clue":{"file":"clue.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABKklEQVR4nO3YsW3CQBjF8ZeIBdgDaiRaKnqmyARMEGUCGlagSRWxQCQaGjICDUXECE6BPjAXR5Ccv+8s5f+rEBa+e8/Gd7IEAAAAAAAAAAAAAAAAAICL6XhYTcfDquQceiUGtdAvTwP7qpKkt/fdQ/RcQgdsCH5lvviQFFtEyEC3gqcii3Ad4LfBUxFFuJw4N3jKswjXAqT2SpB8inBbBWajvqTLpHOKsHPMRn2tNsf8ydW4L4M5RdSDewnbB9SLWD5Pvh3/3B/Ox9PfeArfCP0UKuJqNymyE2wSHdw8Fhm1Q4rcAevX7fnzanMsdvUlpwJO6/RpL9BWOFv+2t4Mud0Bl4nmFeEV3Lj/Bf5ahHdwE/YMuLeIqOAm/CGYFmGig3dGF16LAQD+qy/cVnwb71RL2AAAAABJRU5ErkJggg=="},"clue_empty":{"file":"clue_empty.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABJElEQVR4nO3YO27CQBSF4ROUldAj9yhdKhqkbIoV0LGCVEgUyQaiKK2VnqwjlWm4xAyOeIzvHUv8X4Ww8Mw5Np6RJQAAAAAAAAAAAAAAAAAAXMymk2Y2nTQl5/BYYlAL/TJ/sq8aSXr//H6InkvogB3Bj6w3H5JiiwgZ6FzwVGQRrgNcGzwVUYTLiXODpzyLcC1A6q8EyacIt1WgqsaS/iadU4Sdo6rGqutt/uRa3JfBnCLawb2E7QPaRawWzyfH375+D8fT33gK3wj9FyriancpshPsEh3cjIqMOiBF7oDl68/hc11vi119yamA/TrdSP3d2rb89b0ZcrsDWhPNKsIruHH/C9xahHdwE/YMuLSIqOAm/CGYFmGigw/GEF6LAQDu1Q5bgXsjiUO2BwAAAABJRU5ErkJggg=="},"captain":{"file":"captain.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABnElEQVR4nO2asUoDQRCGN6K1L2Bj4xNESBGQIJhSSGOqYCf2NnmCNL6AnaSKTSBlhHAIKVLkCVJGX0BbwVjdscaTy7r7zyzs/1WXY3Zn9t+ZnbsjxhBCCCGEEEJSpCbprN5obna1XS7mIrHtSTiJmeQFEEkzl9TfBl0K0MnthQ/vTpzH9+5XxTVKCMikPjteRWghgk6GXPg2oYRIPgMgXQBVr4h54V0gRDYgO4FIGxz0zjedy5bzuPEkM/3hDBpjVA9C14MncZ9RCfDYvxL3CRfg9uzU6wzwHV9FVBmgwb6Uo/Ekk3LlhIgAx18/f9dvuqV2y4fRr3trREAWyZcABdAOQBsKoB2ANhRAOwBtKIB2ANpQAO0AtBF7GbIpe+bXQkSAl9cPCTf/QuSbYKvZKP2okc0XNRcbBMmfARRAOwBtkhdApQ3mXHTbxcH3+fauEkPyGQBtMfkO/7W7B0eHxXWVzfNoCokVlgF2esc4X07yJSByCNqp7mODAJYBoWsWdQaIvAv41C9q4Tmif5U1Zjcx0IsmhBBCCDHGmG+iE2SZJ7yrjgAAAABJRU5ErkJggg=="}};
 for(const a of Object.values(ASSETS)){a.image=new Image();a.image.onload=()=>{if(W&&scene)drawLocal()};a.image.src=a.src}
@@ -441,7 +484,7 @@ const SERVICES={
   cartographer:{label:'Cartographe',dialog:'chartDialog',x:4,y:4,entry:{x:4,y:5}}
 };
 const UPGRADES={sails:{label:'Voiles',cost:65,wood:3,iron:0,desc:'Vitesse +20 % par niveau'},cargo:{label:'Cale',cost:45,wood:5,iron:0,desc:'Capacité +20 unités par niveau'},quarters:{label:'Quartiers d’équipage',cost:60,wood:4,iron:0,desc:'+2 places de marin par niveau'},lookout:{label:'Vigie',cost:40,wood:3,iron:0,desc:'Portée de découverte +15 unités par niveau'}};
-const GOODS=['wood','food','iron'], NAMES={wood:'Bois',food:'Vivres',iron:'Fer'}, BASE={wood:8,food:5,iron:13}, SIZE=240, VISION=65, KEY='archipel-mvp-v3', LEGACY_KEYS=['archipel-mvp-v2','archipel-mvp-v1'];
+const GOODS=['wood','food','iron'], NAMES={wood:'Bois',food:'Vivres',iron:'Fer'}, BASE={wood:8,food:5,iron:13}, SIZE=240, VISION=65, KEY='archipel-mvp-v4', LEGACY_KEYS=['archipel-mvp-v3','archipel-mvp-v2','archipel-mvp-v1'];
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 function rng(s){let a=hash(s);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -467,7 +510,7 @@ function normalize(){let s=W.ship;normalizeFittings(s);
  if(occupied)s.deckPosition={...occupied.access};
  if(!isDeckWalkable(s.deckPosition))s.deckPosition={...deckStart};s.upgrades={sails:0,cargo:0,quarters:0,lookout:0,...s.upgrades};W.cartography??={surveyed:{...W.seen},sold:{},purchased:{}};W.cartography.surveyed??={...W.seen};W.cartography.sold??={};W.cartography.purchased??={};W.contracts??={active:null,completed:{}};W.contracts.completed??={};pendingService=null;if(!Array.isArray(s.sailors)){s.sailors=Array.from({length:Math.max(0,Number(s.crew)||0)},(_,n)=>makeSailor('legacy-'+n,'legacy-'+n))}for(let m of s.sailors){m.skills.repair??=m.skills.maintenance??20;m.skills.harvest??=m.skills.gathering??20;m.role=Object.hasOwn(ROLES,m.role)?m.role:'rest';m.work??=0;m.wageHours??=0;m.debt??=0;m.experience??={};m.contribution={food:0,wood:0,harvest:0,repair:0,...m.contribution}}W.hirePools??={};syncCrew();}
 function level(k,ship=W.ship){return ship.upgrades?.[k]||0}function vision(){return VISION+15*level('lookout')+lookoutBonus()}function crewLimit(){return fittingCrewLimit()}
-function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalize();rebuildChart();$('seed').value=seed;generate(0,0);normalizeMissions();normalizeVoyage();const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
+function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalize();rebuildChart();$('seed').value=seed;generate(0,0);normalizeMissions();normalizeVoyage();normalizeEconomy();const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
 function appendOutpost(cx, cy, islands) {
   const blockX = Math.floor(cx / 2), blockY = Math.floor(cy / 2);
   const candidates = [
@@ -494,27 +537,20 @@ function appendOutpost(cx, cy, islands) {
   });
 }
 
-function updatePortStocks(p) {
-  if (p.outpost) {
-    // Small local supply keeps isolated ports usable without diverting the starter merchants.
-    for (const g of GOODS) {
-      if (g === p.prod) {
-        if (p.stock[g] < 110) p.stock[g] = Math.min(110, p.stock[g] + 8);
-      } else {
-        p.stock[g] += clamp(16 - p.stock[g], -2, 2);
-      }
-    }
+function updatePortStocks(port) {
+  if(port.outpost) {
+    updateOutpostStocks(port);
     return;
   }
-  for (const g of GOODS) p.stock[g] = Math.max(0, p.stock[g] - (g === p.prod ? 0 : 3));
-  p.stock[p.prod] = Math.min(180, p.stock[p.prod] + 12);
+  for(const good of GOODS)port.stock[good]=Math.max(0,port.stock[good]-(good===port.prod?0:3));
+  port.stock[port.prod]=Math.min(180,port.stock[port.prod]+12);
 }
 function generate(cx,cy){let key=cx+','+cy;if(W.chunks[key])return;const r=rng(W.seed+'|chunk|'+key);let a=[];if(cx===0&&cy===0){a=starters.map(p=>({...p,shape:r(),stock:p.port?Object.fromEntries(GOODS.map(g=>[g,g===p.prod?95:30])):null}));}else{const count=1+Math.floor(r()*3);for(let n=0;n<count;n++){let id=`${key}:${n}`;a.push({id,name:['Anse','Îlot','Île','Récif'][Math.floor(r()*4)]+' '+['du Vent','des Goélands','de Corail','des Sables','du Levant','des Roches'][Math.floor(r()*6)]+' '+Math.abs(hash(id)%997),x:cx*SIZE+35+(n%2)*100+r()*45,y:cy*SIZE+35+Math.floor(n/2)*100+r()*55,shape:r(),port:false,stock:null})}}appendOutpost(cx,cy,a);W.chunks[key]=a}
-function reveal(){let p=W.ship,cx=Math.floor(p.x/SIZE),cy=Math.floor(p.y/SIZE);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){let nearX=clamp(p.x,x*SIZE,(x+1)*SIZE),nearY=clamp(p.y,y*SIZE,(y+1)*SIZE);if(Math.hypot(p.x-nearX,p.y-nearY)<=vision()+20)generate(x,y)}for(let i of all())if(dist(i,p)<=vision()&&!W.cartography.surveyed[i.id]){W.seen[i.id]=true;W.cartography.surveyed[i.id]=true;W.stats.discoveries++;msg('Découverte : '+i.name)}for(let x=Math.floor((p.x-vision())/10);x<=Math.floor((p.x+vision())/10);x++)for(let y=Math.floor((p.y-vision())/10);y<=Math.floor((p.y+vision())/10);y++)if(!W.cells[x+','+y]&&dist(p,{x:x*10+5,y:y*10+5})<=vision()){W.cells[x+','+y]=1;indexChartCell(x,y)}}
+function reveal(){let p=W.ship,cx=Math.floor(p.x/SIZE),cy=Math.floor(p.y/SIZE);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){let nearX=clamp(p.x,x*SIZE,(x+1)*SIZE),nearY=clamp(p.y,y*SIZE,(y+1)*SIZE);if(Math.hypot(p.x-nearX,p.y-nearY)<=vision()+20)generate(x,y)}for(let i of all())if(dist(i,p)<=vision()&&!W.cartography.surveyed[i.id]){W.seen[i.id]=true;W.cartography.surveyed[i.id]=true;W.stats.discoveries++;msg('Découverte : '+i.name);if(i.outpost)activateRegionalTrade(i)}for(let x=Math.floor((p.x-vision())/10);x<=Math.floor((p.x+vision())/10);x++)for(let y=Math.floor((p.y-vision())/10);y<=Math.floor((p.y+vision())/10);y++)if(!W.cells[x+','+y]&&dist(p,{x:x*10+5,y:y*10+5})<=vision()){W.cells[x+','+y]=1;indexChartCell(x,y)}}
 function price(p,g,side){let v=BASE[g]*Math.sqrt(40/Math.max(1,p.stock[g]));return Math.max(1,side==='buy'?Math.ceil(clamp(v,BASE[g]*.45,BASE[g]*3)*1.12):Math.floor(clamp(v,BASE[g]*.45,BASE[g]*3)*.88))}
-function near(){return all().find(i=>W.seen[i.id]&&dist(i,W.ship)<5)}function docked(){return !W.ship.target?near():null}function servicePort(){let p=docked();return p?.port&&(!scene||scene===p.id)?p:null}function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}function capacity(ship=W.ship){return 65+20*level('cargo',ship)}function trade(g,side){let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);render()}
+function near(){return all().find(i=>W.seen[i.id]&&dist(i,W.ship)<5)}function docked(){return !W.ship.target?near():null}function servicePort(){let p=docked();return p?.port&&(!scene||scene===p.id)?p:null}function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}function capacity(ship=W.ship){return 65+20*level('cargo',ship)}function trade(g,side){let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);render();save(false)}
 function move(o,t,speed){let d=dist(o,t);if(d<=speed){o.x=t.x;o.y=t.y;return true}o.x+=(t.x-o.x)*speed/d;o.y+=(t.y-o.y)*speed/d;return false}
-function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.target);if(dist(n,p)<0.001){n.at=p.id;n.target=null;if(n.goods){let v=price(p,n.goods,'sell')*n.qty;p.stock[n.goods]+=n.qty;n.gold+=v;W.stats.npcTrades++;msg(`${n.name} livre ${n.qty} ${NAMES[n.goods].toLowerCase()} à ${p.name}.`);n.goods=null;n.qty=0}n.wait=2}return}let src=island(n.at),best=null;for(let dst of pactPorts())if(dst.id!==src.id)for(let g of GOODS){let q=Math.min(12,Math.max(0,src.stock[g]-12),Math.floor(n.gold/price(src,g,'buy')));let margin=q*(price(dst,g,'sell')-price(src,g,'buy'))-Math.ceil(dist(src,dst)/20);if(q>0&&margin>0&&(!best||margin>best.margin))best={dst,g,q,margin}}if(best){n.gold-=best.q*price(src,best.g,'buy');src.stock[best.g]-=best.q;n.goods=best.g;n.qty=best.q;n.target=best.dst.id;n.at=null}else{n.wait=4}}
+function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.target);if(dist(n,p)<0.001){n.at=p.id;n.target=null;if(n.goods){let v=price(p,n.goods,'sell')*n.qty;p.stock[n.goods]+=n.qty;n.gold+=v;W.stats.npcTrades++;recordMarketFlow(p.id,{kind:'merchant',direction:'in',good:n.goods,qty:n.qty,shipName:n.name,counterpart:n.fromId,value:v});msg(`${n.name} livre ${n.qty} ${NAMES[n.goods].toLowerCase()} à ${p.name}.`);n.goods=null;n.qty=0}n.wait=2}return}let src=island(n.at),best=null;for(let dst of pactPorts())if(dst.id!==src.id)for(let g of GOODS){let q=Math.min(12,Math.max(0,src.stock[g]-12),Math.floor(n.gold/price(src,g,'buy')));let margin=q*(price(dst,g,'sell')-price(src,g,'buy'))-Math.ceil(dist(src,dst)/20);if(q>0&&margin>0&&(!best||margin>best.margin))best={dst,g,q,margin}}if(best){n.gold-=best.q*price(src,best.g,'buy');src.stock[best.g]-=best.q;n.goods=best.g;n.qty=best.q;n.fromId=src.id;n.target=best.dst.id;n.at=null}else{n.wait=4}}
 function advanceNavigation(dt) {
   const ship=W.ship, target=ship.target;
   let arrived=false;
@@ -528,7 +564,8 @@ function advanceNavigation(dt) {
     arrived=true;
   }
   for(const npc of W.npcs)if(npc.target)move(npc,island(npc.target),CONFIG.npcSpeed*dt);
-  return arrived;
+  const regionalArrival=advanceRegionalTraffic(dt);
+  return arrived||regionalArrival;
 }
 
 function portShoreLeave() {
@@ -539,9 +576,10 @@ function tick() {
   W.time++;
   const inPort=portShoreLeave();
   if(!inPort)consumeShipProvisions();
-  if(W.time%8===0)for(const p of ports())updatePortStocks(p);
+  if(W.time%ECONOMY.interval===0)for(const p of ports())updatePortStocks(p);
   if(!inPort)crewTick();
   for(const n of W.npcs)npcTick(n);
+  regionalEconomyTick();
   reveal();
   if(W.time%10===0)save(false);
   render();
@@ -700,6 +738,7 @@ function loadWorld(raw) {
     }
     normalizeMissions();
     normalizeVoyage();
+    normalizeEconomy();
     rebuildChart();
     scene = nextScene;
     resetDeck(!scene && uiMode==='play' && next.playerDeck===true?'deck':'closed');
@@ -1004,9 +1043,9 @@ function drawMap() {
   }
 
   if (!global) {
-    for (const n of W.npcs) {
+    for (const n of maritimeTraffic()) {
       if (dist(n, ship) > vision()) continue;
-      drawBoat(X(n.x), Y(n.y), '#d2ded2', .85);
+      drawBoat(X(n.x), Y(n.y), typeof n.id==='number'?'#d2ded2':'#91d2c8',.85);
       if (dist(n, ship) > 5) mapLabel(n.name, X(n.x), Y(n.y) - 16, width, {size:10});
     }
   }
@@ -1429,7 +1468,7 @@ local.addEventListener('click', e=>{
 new ResizeObserver(drawLocal).observe(local);
 
 const playShell=$('playShell');
-const sharedDialogs=['marketDialog','recruitDialog','yardDialog','chartDialog','crewDialog'];
+const sharedDialogs=['marketDialog','recruitDialog','yardDialog','chartDialog','crewDialog','tradeBookDialog'];
 const playDialogs=['shipDialog','journalDialog','gameMenuDialog','portActionsDialog','workshopDialog','fittingsDialog','missionsDialog','expeditionDialog','chartDestinationDialog'];
 const mountedPanels={sceneSurface:['labSceneMount','playSceneMount'],ship:['labShipMount','playShipMount'],
   story:['labStoryMount','playStoryMount'],log:['labLogMount','playLogMount'],saveTools:['labSaveMount','playSaveMount']};
@@ -2400,7 +2439,7 @@ deckCanvas.addEventListener('click',e=>{
   } else walkDeck(tile);
 });
 function closeServices(){for(const id of [...sharedDialogs,...playDialogs])if($(id).open)$(id).close()}
-function openService(id){if(id!=='crewDialog'&&!servicePort())return;closeServices();$(id).showModal();refreshServices()}
+function openService(id){if(id!=='crewDialog'&&!servicePort())return;closeServices();$(id).showModal();refreshServices();if(id==='marketDialog')save(false)}
 function roleStatus(m){if(m.debt)return 'Solde impayée : travail suspendu ('+m.debt+' PO)';if(portShoreLeave())return 'En escale';let s=W.ship;switch(m.role){case 'fishing':return !docked()&&!scene?(canStow('food')?'Pêche en cours · '+Math.floor(m.work)+'/'+Math.ceil(fishHours(m))+' h':'Cale pleine'):'Pêche disponible en mer, même à l’arrêt';case 'navigation':return 'Bonus individuel +'+(m.skills.navigation*.25).toFixed(1)+' % (meilleur navigateur)';case 'lookout':return 'Portée individuelle +'+Math.round(m.skills.lookout*.2)+' u (meilleure vigie)';case 'repair':return s.hp>CONFIG.repairThreshold?'Coque en bon état':s.inv.wood<repairCost()?'Bois insuffisant':'Réparation · '+m.work+'/4 h';case 'harvest':return 'Aide à récolter 1 unité supplémentaire par action à terre';default:return 'Disponible, au repos'}}
 function crewCard(m,hire=false){let d=document.createElement('div');d.className='crew-card';let head=document.createElement('div');head.className='crew-head';let avatar=document.createElement('img');avatar.className='crew-avatar';avatar.alt='';avatar.src=CREW_ART[m.portrait%CREW_ART.length];let info=document.createElement('div');info.innerHTML='<b>'+esc(m.name)+'</b><br><small>Spécialité : '+SKILLS[m.specialty]+' · '+CONFIG.wagePerDay+' PO/jour</small>';head.append(avatar,info);d.append(head);let skills=document.createElement('div');skills.className='skills';for(let [k,label] of Object.entries(SKILLS)){let item=document.createElement('div');item.className='skill';item.innerHTML='<span>'+label+'</span><b>'+m.skills[k]+'</b>';skills.append(item)}d.append(skills);if(hire){d.append(b('Engager · '+CONFIG.hireCost+' PO',()=>recruit(m.id),W.ship.gold<CONFIG.hireCost||members().length>=crewLimit()));return d}let label=document.createElement('label');label.textContent='Affectation';let select=document.createElement('select');select.setAttribute('aria-label','Affectation de '+m.name);select.dataset.sailor=m.id;for(let [k,v] of Object.entries(ROLES)){let o=document.createElement('option');o.value=k;o.textContent=v;select.append(o)}select.value=m.role;select.onchange=()=>{let value=select.value;select.blur();setRole(m.id,value)};label.append(select);d.append(label);let status=document.createElement('p');status.className=m.debt?'bad':'good';status.textContent=roleStatus(m);d.append(status);let rep=document.createElement('small');rep.textContent='Bilan : '+(m.contribution.navigationHours||0)+' h à la navigation · '+m.contribution.food+' vivres pêchés · '+m.contribution.harvest+' ressources récoltées · '+m.contribution.repair+' % de coque restaurés';d.append(rep);if(servicePort()){let r=document.createElement('div');r.className='row';r.append(b('Libérer au port',()=>dismiss(m.id),!!m.debt));d.append(r)}return d}
 function refreshCrew(){let c=$('crewContent'),focus=document.activeElement?.dataset.sailor;if(focus&&c.contains(document.activeElement)){// Ne pas interrompre un choix dans le menu natif durant un tick.
@@ -2438,9 +2477,9 @@ function refreshYard(p) {
 function refreshChart(p){let c=$('chartContent'),offer=chartOffer(),s=W.ship,ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&island(id)&&!island(id).port);$('chartTitle').textContent='Cartographe — '+p.name;c.innerHTML=`<p>Votre trésorerie : ${s.gold} PO.</p><h3>Carte nautique</h3><p>${offer?'Une carte révèle une destination encore inconnue sur votre carte maritime. La visite reste à faire.':'Aucune nouvelle carte disponible.'}</p>`;if(offer)c.append(b('Acheter une carte (18 PO)',()=>buyChart(offer.id),s.gold<18));let div=document.createElement('div');div.className='upgrade';div.innerHTML=`<h3>Vendre ses relevés</h3><p>${ids.length} île(s) personnellement découverte(s), non vendue(s). Une seule vente par île.</p>`;div.append(b('Vendre les relevés ('+ids.length*12+' PO)',sellCharts,!ids.length));c.append(div);let known=Object.keys(W.cartography.purchased).filter(id=>island(id));if(known.length){let d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Destinations acquises</h3>';for(let id of known){let i=island(id),r=document.createElement('p');r.textContent=i.name+' — '+(W.cartography.surveyed[id]?'visitée':'à découvrir')+' · '+Math.round(dist(W.ship,i))+' unités';d.append(r);if(!scene)d.append(b('Naviguer vers '+i.name,()=>{closeServices();setCourse(i)}));}if(scene)d.append(document.createTextNode('Retournez à bord pour choisir le cap vers ces destinations.'));c.append(d)}}
 function offerContract(p){if(p.outpost)return null;let dest=pactPorts().filter(i=>i.id!==p.id).sort((a,b)=>a.stock[p.prod]-b.stock[p.prod]||a.id.localeCompare(b.id))[0];return dest?{origin:p.id,destination:dest.id,good:p.prod,qty:5,reward:5*BASE[p.prod]+25}:null}
 function acceptContract(){let p=servicePort();if(!p||W.contracts.active||W.contracts.completed[p.id])return;let c=offerContract(p);if(!c)return;W.contracts.active=c;msg('Contrat accepté : livrer '+c.qty+' '+NAMES[c.good].toLowerCase()+' à '+island(c.destination).name+'.');render()}
-function deliverContract(){let p=servicePort(),c=W.contracts.active,s=W.ship;if(!p||!c||p.id!==c.destination||s.inv[c.good]<c.qty)return;s.inv[c.good]-=c.qty;p.stock[c.good]+=c.qty;s.gold+=c.reward;W.contracts.completed[c.origin]=true;W.contracts.active=null;msg('Contrat livré : '+c.reward+' PO.');render()}
+function deliverContract(){let p=servicePort(),c=W.contracts.active,s=W.ship;if(!p||!c||p.id!==c.destination||s.inv[c.good]<c.qty)return;s.inv[c.good]-=c.qty;p.stock[c.good]+=c.qty;recordMarketFlow(p.id,{kind:'delivery',good:c.good,qty:c.qty,missionTitle:'Contrat de transport'});s.gold+=c.reward;W.contracts.completed[c.origin]=true;W.contracts.active=null;msg('Contrat livré : '+c.reward+' PO.');render()}
 function contractPanel(p){let c=W.contracts.active||offerContract(p),d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Contrat de transport</h3>';if(!W.contracts.active&&W.contracts.completed[p.id]){d.append(document.createTextNode('Contrat de ce port déjà réalisé.'));return d}if(!c)return d;let t=document.createElement('p');t.textContent=`Livrer ${c.qty} ${NAMES[c.good].toLowerCase()} à ${island(c.destination).name} · ${c.reward} PO. La cargaison est à acquérir par vos soins.`;d.append(t);if(W.contracts.active){d.append(b('Livrer la cargaison',deliverContract,p.id!==c.destination||W.ship.inv[c.good]<c.qty));let a=b('Abandonner le contrat',()=>{W.contracts.active=null;msg('Contrat abandonné.');render()});d.append(a)}else d.append(b('Accepter le contrat',acceptContract));return d}
-function refreshServices(){let p=servicePort(),s=W.ship;if($('crewDialog').open)refreshCrew();if(!p){for(let id of ['marketDialog','recruitDialog','yardDialog','chartDialog'])if($(id).open)$(id).close();return}if($('yardDialog').open)refreshYard(p);if($('chartDialog').open)refreshChart(p);if($('marketDialog').open){$('marketTitle').textContent='Marché — '+p.name;$('marketBalance').textContent=`Or : ${s.gold} PO · Cale : ${load()}/${capacity()} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}`;let m=$('market');let focused=document.activeElement?.dataset.trade; m.innerHTML='<table><thead><tr><th>Produit</th><th>Stock port</th><th>Votre cale</th><th>Achat / vente (unité)</th><th>Transaction</th></tr></thead><tbody></tbody></table>';let tb=m.querySelector('tbody');for(let g of GOODS){let tr=document.createElement('tr');tr.innerHTML=`<td>${NAMES[g]}</td><td>${p.stock[g]}</td><td>${s.inv[g]}</td><td>${price(p,g,'buy')} / ${price(p,g,'sell')} PO</td><td class="trade-buttons"></td>`;let buy=b('Acheter 5',()=>trade(g,'buy'),p.stock[g]<5||s.gold<5*price(p,g,'buy')||!canStow(g,5)),sell=b('Vendre 5',()=>trade(g,'sell'),s.inv[g]<5);buy.dataset.trade=g+'buy';sell.dataset.trade=g+'sell';tr.lastElementChild.append(buy,sell);tb.append(tr)}if(focused){let el=m.querySelector(`[data-trade="${focused}"]`);if(el&&!el.disabled)el.focus()}}if($('recruitDialog').open){$('recruitTitle').textContent='Taverne — '+p.name;let c=$('recruitContent');c.innerHTML=`<p>Choisissez un marin selon ses compétences. Une fois recruté, il est disponible dans la gestion d’équipage.</p><p class="muted">${members().length}/${crewLimit()} marins · ${s.gold} PO · ${CONFIG.hireCost} PO de recrutement · ${CONFIG.wagePerDay} PO/jour · 1 vivre/jour par marin.</p>`;for(let m of candidates(p).people)c.append(crewCard(m,true));if(!p.outpost)c.append(contractPanel(p))}}
+function refreshServices(){let p=servicePort(),s=W.ship;if($('crewDialog').open)refreshCrew();if(!p){for(let id of ['marketDialog','recruitDialog','yardDialog','chartDialog'])if($(id).open)$(id).close();return}if($('yardDialog').open)refreshYard(p);if($('chartDialog').open)refreshChart(p);if($('marketDialog').open){$('marketTitle').textContent='Marché — '+p.name;$('marketBalance').textContent=`Or : ${s.gold} PO · Cale : ${load()}/${capacity()} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}`;renderMarketEconomy(p);let m=$('market');let focused=document.activeElement?.dataset.trade; m.innerHTML='<table><thead><tr><th>Produit</th><th>Stock port</th><th>Votre cale</th><th>Achat / vente (unité)</th><th>Transaction</th></tr></thead><tbody></tbody></table>';let tb=m.querySelector('tbody');for(let g of GOODS){let tr=document.createElement('tr');tr.innerHTML=`<td>${NAMES[g]}</td><td>${p.stock[g]}</td><td>${s.inv[g]}</td><td>${price(p,g,'buy')} / ${price(p,g,'sell')} PO</td><td class="trade-buttons"></td>`;let buy=b('Acheter 5',()=>trade(g,'buy'),p.stock[g]<5||s.gold<5*price(p,g,'buy')||!canStow(g,5)),sell=b('Vendre 5',()=>trade(g,'sell'),s.inv[g]<5);buy.dataset.trade=g+'buy';sell.dataset.trade=g+'sell';tr.lastElementChild.append(buy,sell);tb.append(tr)}if(focused){let el=m.querySelector(`[data-trade="${focused}"]`);if(el&&!el.disabled)el.focus()}}if($('recruitDialog').open){$('recruitTitle').textContent='Taverne — '+p.name;let c=$('recruitContent');c.innerHTML=`<p>Choisissez un marin selon ses compétences. Une fois recruté, il est disponible dans la gestion d’équipage.</p><p class="muted">${members().length}/${crewLimit()} marins · ${s.gold} PO · ${CONFIG.hireCost} PO de recrutement · ${CONFIG.wagePerDay} PO/jour · 1 vivre/jour par marin.</p>`;for(let m of candidates(p).people)c.append(crewCard(m,true));if(!p.outpost)c.append(contractPanel(p))}}
 
 /* BEGIN maritime-script */
 const DAY_HOURS=24;
@@ -2751,6 +2790,7 @@ function deliverMaritimeMission(id) {
   for (const [good, quantity] of Object.entries(cargo)) {
     W.ship.inv[good] -= quantity;
     port.stock[good] += quantity;
+    recordMarketFlow(port.id,{kind:'delivery',good,qty:quantity,missionTitle:mission.title});
   }
   W.ship.gold += gold;
   Object.assign(mission.progress, {departed:true, arrived:true, delivered:cargo, rewardPaid:gold});
@@ -3378,9 +3418,353 @@ $('chartDestinationCourse').onclick=()=>{
 $('chartDestinationAdd').onclick=()=>{
   if(selectedChartPort&&voyageAddStop(selectedChartPort.id,{next:true}))openExpedition();
 };
+
+const ECONOMY = {
+  interval: 8,
+  merchantSpeed: 13,
+  merchantCapacity: 12,
+  merchantFunds: 360,
+  turnaround: 2,
+  minLaneDistance: 220,
+  maxLaneDistance: 950,
+  ledgerLimit: 24
+};
+
+function marketProfile(port) {
+  const production = port.prod;
+  const targets = {}, floors = {}, demand = {};
+  const roll = rng(W.seed + '|market|' + port.id);
+  const output = port.outpost ? 8 + Math.floor(roll() * 5) : 12;
+  for (const good of GOODS) {
+    const producedHere = good === production;
+    if (port.outpost) {
+      targets[good] = producedHere ? 106 + Math.floor(roll() * 25) : 22 + Math.floor(roll() * 10);
+      floors[good] = producedHere ? 18 + Math.floor(roll() * 7) : 7 + Math.floor(roll() * 5);
+      demand[good] = producedHere ? 0 : (good === 'food' ? 4 : 2) + Math.floor(roll() * 3);
+    } else {
+      targets[good] = producedHere ? 180 : 28;
+      floors[good] = producedHere ? 12 : 0;
+      demand[good] = producedHere ? 0 : 3;
+    }
+  }
+  return {production, targets, floors, output, demand};
+}
+
+function updateOutpostStocks(port) {
+  const {production, targets, floors, output, demand} = marketProfile(port);
+  for (const good of GOODS) {
+    const stock = port.stock[good];
+    if (good === production) {
+      if (stock < targets[good]) port.stock[good] = Math.min(targets[good], stock + output);
+    } else {
+      // Local subsistence slowly restores a minimum supply after market purchases.
+      port.stock[good] = stock < floors[good] ? stock + 1 : Math.max(floors[good], stock - demand[good]);
+    }
+  }
+}
+
+function economyRecord(data) {
+  return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+}
+
+function normalizeEconomy() {
+  const previous = W.economy;
+  const availablePorts = ports();
+  const knownIds = new Set(availablePorts.map(port => port.id));
+  const ships = Array.isArray(previous?.ships) ? previous.ships : [];
+  const ledger = Object.entries(economyRecord(previous?.ledger))
+    .filter(([id, events])=>knownIds.has(id)&&Array.isArray(events))
+    .map(([id, events])=>[id,events.filter(event=>validMarketFlow(event)&&Number.isFinite(event.t)).slice(0,ECONOMY.ledgerLimit)]);
+  const observations = Object.entries(economyRecord(previous?.observations))
+    .filter(([id, quote])=>knownIds.has(id)&&Number.isFinite(quote?.t)&&GOODS.every(good=>{
+      const item=quote.goods?.[good];
+      return [item?.stock,item?.buy,item?.sell].every(value=>Number.isSafeInteger(value)&&value>=0);
+    }));
+  const merchants=new Map();
+  for(const ship of ships)if(validRegionalMerchant(ship,knownIds))merchants.set(ship.id,ship);
+  W.economy = {
+    ships: [...merchants.values()],
+    ledger: Object.fromEntries(ledger),
+    observations: Object.fromEntries(observations),
+    activated: economyRecord(previous?.activated)
+  };
+  for (const port of availablePorts) {
+    if (port.outpost && W.seen[port.id]) activateRegionalTrade(port);
+  }
+}
+
+function validRegionalMerchant(ship, knownIds) {
+  if(!Array.isArray(ship?.ends)||ship.ends.length!==2||ship.ends[0]===ship.ends[1]||
+    !ship.ends.every(id=>knownIds.has(id))||ship.id!=='regional:'+[...ship.ends].sort().join('|')||
+    typeof ship.name!=='string'||![ship.x,ship.y,ship.gold].every(Number.isFinite)||ship.gold<0||
+    !Number.isSafeInteger(ship.wait)||ship.wait<0||!Number.isSafeInteger(ship.qty)||
+    ship.qty<0||ship.qty>ECONOMY.merchantCapacity)return false;
+  if(ship.target) {
+    return ship.at===null&&ship.ends.includes(ship.target)&&ship.ends.includes(ship.origin)&&
+      ship.origin!==ship.target&&(ship.qty===0?ship.goods===null:GOODS.includes(ship.goods));
+  }
+  return ship.ends.includes(ship.at)&&ship.qty===0&&ship.goods===null;
+}
+
+function regionalMerchants() {
+  return W.economy?.ships || [];
+}
+
+function marketHistory(portId) {
+  const history = W.economy?.ledger?.[portId];
+  return Array.isArray(history) ? history : [];
+}
+
+function validMarketFlow(event) {
+  return GOODS.includes(event?.good)&&Number.isSafeInteger(event.qty)&&event.qty>0&&
+    ['merchant','delivery','buy','sell'].includes(event.kind);
+}
+
+function recordMarketFlow(portId, event) {
+  if(!W.economy||!island(portId)?.port||!validMarketFlow(event))return false;
+  W.economy.ledger[portId] = [{...event, t: W.time}, ...marketHistory(portId)].slice(0, ECONOMY.ledgerLimit);
+  return true;
+}
+
+function regionalIncoming(portId) {
+  return regionalMerchants().filter(ship => ship.target === portId && ship.goods && ship.qty > 0);
+}
+
+function regionalNeighbors(port) {
+  const candidates = [...pactPorts()];
+  const cx = Math.floor(port.x / SIZE), cy = Math.floor(port.y / SIZE);
+  const radius = Math.ceil(ECONOMY.maxLaneDistance / SIZE);
+  for (let x = cx - radius; x <= cx + radius; x++) {
+    for (let y = cy - radius; y <= cy + radius; y++) appendOutpost(x, y, candidates);
+  }
+  const neighbors = candidates.map(candidate => ({candidate, distance: dist(port, candidate)}))
+    .filter(({candidate, distance}) => candidate.prod !== port.prod &&
+      distance >= ECONOMY.minLaneDistance && distance <= ECONOMY.maxLaneDistance)
+    .sort((a, b) => a.distance - b.distance || a.candidate.id.localeCompare(b.candidate.id, 'fr'));
+  return GOODS.filter(good => good !== port.prod)
+    .map(good => neighbors.find(({candidate}) => candidate.prod === good)?.candidate)
+    .filter(Boolean);
+}
+
+function activateRegionalTrade(port) {
+  if (!port?.outpost || !W.economy || !W.seen[port.id] || W.economy.activated[port.id]) return false;
+  const ships = regionalMerchants();
+  const lanes = new Set(ships.map(ship => ship.id));
+  const shipNames = ['L’Hirondelle', 'Le Caboteur', 'La Clémence', 'La Gabare',
+    'L’Écume', 'Le Passe-Marée', 'Le Corail', 'La Sittelle'];
+  let created = false;
+  for (const neighbor of regionalNeighbors(port)) {
+    const ends = [port.id, neighbor.id].sort();
+    const id = 'regional:' + ends.join('|');
+    if (lanes.has(id)) continue;
+    generate(Math.floor(neighbor.x / SIZE), Math.floor(neighbor.y / SIZE));
+    const key = hash(W.seed + '|' + id);
+    const berth = island(ends[key % ends.length]);
+    ships.push({
+      id, ends, name: shipNames[(key >>> 8) % shipNames.length],
+      x: berth.x, y: berth.y, at: berth.id, origin: null, target: null,
+      goods: null, qty: 0, gold: ECONOMY.merchantFunds, wait: 0
+    });
+    lanes.add(id);
+    created = true;
+  }
+  W.economy.activated[port.id] = true;
+  return created;
+}
+
+function regionalShipment(ship, source, destination, inbound) {
+  const good = source.prod;
+  const buyPrice = price(source, good, 'buy');
+  const destinationStock = destination.stock[good] + (inbound.get(destination.id)?.[good] || 0);
+  const qty = Math.min(
+    ECONOMY.merchantCapacity,
+    source.stock[good] - marketProfile(source).floors[good],
+    marketProfile(destination).targets[good] - destinationStock,
+    Math.floor(ship.gold / buyPrice)
+  );
+  if (!Number.isInteger(qty) || qty <= 0) return null;
+  // Avoid loading a second hold against demand already covered by another ship.
+  const expectedMarket = {...destination, stock: {...destination.stock, [good]: destinationStock}};
+  return price(expectedMarket, good, 'sell') > buyPrice ? {good, qty, buyPrice} : null;
+}
+
+function reserveRegionalCargo(inbound, ship) {
+  if (!ship.target || !ship.goods) return;
+  const cargo = inbound.get(ship.target) || {};
+  cargo[ship.goods] = (cargo[ship.goods] || 0) + ship.qty;
+  inbound.set(ship.target, cargo);
+}
+
+function regionalEconomyTick() {
+  const ships = regionalMerchants();
+  if (!ships.length) return;
+  const locations = new Map(ports().map(port => [port.id, port]));
+  const inbound = new Map();
+  for (const ship of ships)reserveRegionalCargo(inbound, ship);
+  for (const ship of ships) {
+    if (ship.target) continue;
+    if (ship.wait > 0) {
+      ship.wait--;
+      continue;
+    }
+    const source = locations.get(ship.at);
+    const destination = locations.get(ship.ends.find(id => id !== ship.at));
+    if (!source || !destination) continue;
+    const cargo = regionalShipment(ship, source, destination, inbound);
+    if (!cargo && !regionalShipment(ship, destination, source, inbound)) continue;
+    ship.at = null;
+    ship.origin = source.id;
+    ship.target = destination.id;
+    if (cargo) {
+      const {good, qty, buyPrice} = cargo;
+      const value = buyPrice * qty;
+      ship.goods = good;
+      ship.qty = qty;
+      ship.gold -= value;
+      source.stock[good] -= qty;
+      reserveRegionalCargo(inbound, ship);
+      recordMarketFlow(source.id, {kind: 'merchant', direction: 'out', good, qty,
+        merchantId: ship.id, shipName: ship.name, counterpart: destination.id, unitPrice: buyPrice, value});
+    }
+  }
+}
+
+function advanceRegionalTraffic(dt) {
+  let locations, arrived = false;
+  for (const ship of regionalMerchants()) {
+    if (!ship.target) continue;
+    locations ??= new Map(ports().map(port => [port.id, port]));
+    const destination = locations.get(ship.target);
+    if (!destination || !move(ship, destination, ECONOMY.merchantSpeed * dt)) continue;
+    if (ship.goods && ship.qty > 0) {
+      const {goods: good, qty} = ship;
+      const unitPrice = price(destination, good, 'sell');
+      const value = unitPrice * qty;
+      destination.stock[good] += qty;
+      ship.gold += value;
+      W.stats.npcTrades++;
+      recordMarketFlow(destination.id, {kind: 'merchant', direction: 'in', good, qty,
+        merchantId: ship.id, shipName: ship.name, counterpart: ship.origin, unitPrice, value});
+    }
+    Object.assign(ship, {at: destination.id, target: null, goods: null, qty: 0, wait: ECONOMY.turnaround});
+    arrived = true;
+  }
+  return arrived;
+}
+
+function recordMarketObservation(port) {
+  const goods=Object.fromEntries(GOODS.map(good=>[good,{
+    stock:port.stock[good],buy:price(port,good,'buy'),sell:price(port,good,'sell')
+  }]));
+  W.economy.observations[port.id]={t:W.time,goods};
+}
+
+function observedQuote(port,good) {
+  const observation=W.economy.observations[port.id], quote=observation?.goods?.[good];
+  if(!Number.isFinite(observation?.t)||![quote?.stock,quote?.buy,quote?.sell].every(Number.isFinite))return null;
+  return {t:observation.t,...quote};
+}
+
+function maritimeTraffic() {
+  return [...W.npcs,...regionalMerchants()];
+}
+
+function merchantSourceLabel(id,unknown='Provenance non cartographiée') {
+  if(id && (id==='p0'||W.seen[id]))return island(id)?.name||'Port connu';
+  return unknown;
+}
+
+function renderTradeTraffic() {
+  $('traffic').innerHTML=maritimeTraffic().map(ship=>{
+    const legacy=typeof ship.id==='number', visible=legacy||dist(ship,W.ship)<=vision();
+    const destination=id=>legacy?(island(id)?.name||'Port du pacte'):merchantSourceLabel(id,'Comptoir non cartographié');
+    const cargo=visible?(ship.goods?esc(ship.qty)+' '+esc(NAMES[ship.goods]):'Cale vide'):'Cargaison hors de portée';
+    const route=ship.target?'→ '+destination(ship.target):'À '+destination(ship.at);
+    return '<div class="row"><span>'+esc(ship.name)+'<br><small>'+cargo+'</small></span><small>'+
+      esc(route)+'</small></div>';
+  }).join('');
+}
+
+function renderMarketEconomy(port) {
+  recordMarketObservation(port);
+  const profile=marketProfile(port), body=$('marketEconomyBody');
+  const needs=GOODS.filter(good=>good!==profile.production && port.stock[good]<profile.targets[good]);
+  const incoming=[
+    ...W.npcs.filter(ship=>ship.target===port.id && GOODS.includes(ship.goods) && Number.isSafeInteger(ship.qty) && ship.qty>0)
+      .map(ship=>({ship,speed:CONFIG.npcSpeed})),
+    ...regionalIncoming(port.id).map(ship=>({ship,speed:ECONOMY.merchantSpeed}))
+  ].sort((a,b)=>dist(a.ship,port)/a.speed-dist(b.ship,port)/b.speed);
+  const history=marketHistory(port.id).filter(event=>validMarketFlow(event)&&
+    Number.isFinite(event.t)&&(event.kind==='delivery'||event.kind==='merchant'&&event.direction==='in')).slice(0,4);
+  const production=profile.production;
+  body.innerHTML=`
+    <div><h3>Production</h3><p>${esc(NAMES[production]||'—')} · +${profile.output} / ${ECONOMY.interval} h<br>
+      <small>Cible de production · ${profile.targets[production]} u</small></p></div>
+    <div><h3>Besoins</h3><p>${needs.length?needs.map(good=>
+      esc(NAMES[good])+' · '+port.stock[good]+'/'+profile.targets[good]+' en stock').join('<br>')
+      :'Stocks d’importation au niveau attendu.'}</p></div>
+    <div><h3>Arrivages</h3>${incoming.length?'<ul>'+incoming.slice(0,4).map(({ship,speed})=>
+      '<li>'+esc(ship.name)+' · '+ship.qty+' '+esc(NAMES[ship.goods].toLowerCase())+
+      ' · '+seaDuration(dist(ship,port)/speed)+'<small>'+esc(merchantSourceLabel(ship.origin||ship.fromId))+'</small></li>'
+    ).join('')+'</ul>':'<p>Aucun navire chargé en approche.</p>'}
+    ${history.length?'<h4>Dernières livraisons</h4><ul>'+history.map(event=>
+      '<li>'+esc(event.shipName||event.missionTitle||'Livraison')+' · '+event.qty+' '+
+      esc(NAMES[event.good].toLowerCase())+'<small>'+timeInLog(event.t)+'</small></li>'
+    ).join('')+'</ul>':''}</div>`;
+}
+
+function bestObservedTrade(observed) {
+  const destinations=[...observed].sort((a,b)=>b.quote.sell-a.quote.sell).slice(0,2);
+  let best=null;
+  for(const source of observed) {
+    if(source.quote.stock<5)continue;
+    const destination=destinations.find(entry=>entry.port.id!==source.port.id);
+    if(!destination)continue;
+    const margin=destination.quote.sell-source.quote.buy;
+    if(margin>0&&(!best||margin>best.margin))best={source,destination,margin};
+  }
+  return best;
+}
+
+function renderTradeBook() {
+  const good=$('tradeGood').value;
+  const scroll=$('tradeBookDialog').scrollTop;
+  const ports=knownPorts();
+  const quotes=ports.map(port=>({port,quote:observedQuote(port,good)}));
+  const observed=quotes.filter(entry=>entry.quote);
+  $('tradeBookRows').innerHTML=quotes.map(({port,quote})=>`
+    <li data-trade-port="${esc(port.id)}">
+      <div class="trade-market-title"><b>${esc(port.name)}</b><small>Production · ${esc(NAMES[marketProfile(port).production]||'—')}</small></div>
+      ${quote?`<div class="trade-quote"><span><small>Achat</small><b data-trade-price="buy">${quote.buy} PO</b></span>
+        <span><small>Vente</small><b data-trade-price="sell">${quote.sell} PO</b></span>
+        <span><small>Stock</small><b>${quote.stock} u</b></span></div>
+        <small class="trade-observation-date" data-observed-at="${quote.t}">Relevé ${timeInLog(quote.t)}</small>`
+        :'<small class="trade-observation-date">Ouvrez le marché local pour relever ses prix.</small>'}
+    </li>`).join('');
+  const best=bestObservedTrade(observed);
+  const summary=$('tradeBookOpportunity');
+  summary.textContent=best
+    ? 'Écart brut relevé · '+best.source.port.name+' → '+best.destination.port.name+' · +'+best.margin+' PO/u'
+    : observed.length<2?'Relevez deux marchés pour comparer les prix.':'Aucun écart positif sur les relevés de cette marchandise.';
+  $('tradeBookBack').hidden=!servicePort();
+  $('tradeBookDialog').scrollTop=scroll;
+}
+
+function openTradeBook() {
+  renderTradeBook();
+  showGameDialog('tradeBookDialog');
+}
+
+$('openTradeBook').onclick=openTradeBook;
+$('marketTradeBook').onclick=openTradeBook;
+$('tradeGood').onchange=renderTradeBook;
+$('tradeBookBack').onclick=()=>{
+  closeServices();
+  visitService('market');
+};
 /* END maritime-script */
 for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
-function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p><p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if(uiMode==='play')renderGameHud();else{$('traffic').innerHTML=W.npcs.map(n=>`<div class="row"><span>${esc(n.name)}<br><small>${n.goods?`${n.qty} ${NAMES[n.goods]}`:'Cale vide'}</small></span><small>${n.target?'→ '+esc(island(n.target).name):'À '+esc(island(n.at).name)}</small></div>`).join('');$('debug').innerHTML=`<p>Seed : ${esc(W.seed)}<br>Secteurs générés : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
+function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p><p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if($('tradeBookDialog').open)renderTradeBook();if(uiMode==='play')renderGameHud();else{renderTradeTraffic();$('debug').innerHTML=`<p>Seed : ${esc(W.seed)}<br>Secteurs générés : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
 $('return').onclick=goBack;$('new').onclick=()=>{if(confirm('Créer un nouveau monde et remplacer la sauvegarde locale ?'))init($('seed').value.trim()||'premiers-vents')};$('pause').onclick=()=>{paused=!paused;render()};$('step').onclick=()=>{advanceNavigation(CONFIG.tickMs/1000);tick();if(paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}};$('save').onclick=()=>save();window.addEventListener('beforeunload',()=>save(false));setMode('play');try {
   const saved=localStorage.getItem(KEY);
   const legacy=saved?null:LEGACY_KEYS.map(key=>localStorage.getItem(key)).find(Boolean);
@@ -3405,7 +3789,7 @@ function frame(now) {
     if (arrived) {
       render();
       save(false);
-    } else if (!scene && (moving || (chartMode === 'centered' && W.npcs.some(n => n.target)))) {
+    } else if (!scene && (moving || (chartMode === 'centered' && maritimeTraffic().some(n=>n.target)))) {
       drawMap();
       if (moving && now - lastHint >= 200) {
         updateMaritime();

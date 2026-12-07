@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.9 — Économie procédurale
+
+- Profils de production et de consommation propres aux comptoirs. Leurs stocks modifient les prix et les besoins affichés.
+- Liaisons régionales avec marchands persistants, achats réels, déplacement visible et cargaisons versées au marché à l’arrivée.
+- Carnet des marchés avec relevés datés et comparaison par marchandise. Le marché local affiche ses arrivages.
+- Migration des parties v0.8, y compris les missions, l’itinéraire et la cargaison. Conservation des références v0.8 et v0.7.2 dans Git.
+
 ## v0.8 — Missions maritimes et logistique
 
 - Journal maritime avec offres, missions actives et historique. Premier contrat de Port-Libre vers un comptoir procédural. Livraison de 20 bois au marché destinataire et paiement unique de 240 PO.

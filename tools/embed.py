@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Regenerate the inline v0.8 sections of the standalone prototype or verify them."""
+"""Regenerate the inline source sections of the standalone prototype or verify them."""
 import argparse
 from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = {
-    "maritime-style": ("maritime.css", "/*", "*/"),
-    "maritime-dialogs": ("maritime.html", "<!--", "-->"),
-    "maritime-script": (("ship-hour.js", "missions.js", "voyages.js", "maritime-ui.js"), "/*", "*/"),
+    "maritime-style": (("maritime.css", "economy.css"), "/*", "*/"),
+    "maritime-dialogs": (("maritime.html", "economy.html"), "<!--", "-->"),
+    "maritime-script": (("ship-hour.js", "missions.js", "voyages.js", "maritime-ui.js", "economy.js", "economy-ui.js"), "/*", "*/"),
 }
 
 
