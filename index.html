@@ -1,0 +1,2358 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Prototype</title><style>
+:root{color-scheme:dark;--bg:#101d27;--panel:#192b37;--line:#344955;--ink:#f2e5cb;--muted:#a9bac0;--gold:#e5bc77;--green:#9bc6a0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}header,main{max-width:1450px;margin:auto;padding:16px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}h1,h2,h3,p{margin:0 0 8px}h1{font: bold 26px Georgia,serif;letter-spacing:1px;color:var(--gold)}h2{font-size:16px}h3{font-size:14px;color:var(--gold)}.muted,small{color:var(--muted)}button,input,select{font:inherit;background:#253c49;border:1px solid #536775;color:var(--ink);border-radius:5px;padding:8px 10px}button{cursor:pointer}button:hover:not(:disabled){background:#3a5360}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#a8793d;color:#fff4db;border-color:#c49a5d}input{width:125px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(290px,1fr);gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:12px;min-width:0}.toolbar,.stats{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.stat{background:#14232d;border:1px solid var(--line);border-radius:5px;padding:6px 10px;flex:1;min-width:95px}.stat b{display:block;color:var(--gold);font-size:17px}canvas{display:block;width:100%;height:auto;border-radius:6px;touch-action:manipulation;cursor:crosshair;background:#142833}#log{max-height:230px;overflow:auto}#log div{border-top:1px solid var(--line);padding:5px 0;font-size:12px}.row{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0}.row button{padding:5px 8px}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:6px 3px;border-bottom:1px solid var(--line)}th{color:var(--muted)}.good{color:var(--green)}.bad{color:#eaa28f}.tag{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.hide{display:none!important}.story{white-space:pre-line}.progress{height:6px;background:#0f1f29;border-radius:4px;overflow:hidden}.progress i{display:block;height:100%;background:#83b79b}details{margin-top:8px}summary{cursor:pointer;color:var(--gold)}@media(max-width:850px){.layout{grid-template-columns:1fr}header,main{padding:10px}}
+dialog{width:min(600px,calc(100% - 24px));max-height:85vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid #718590;border-radius:12px;padding:20px;box-shadow:0 20px 70px #0009}dialog::backdrop{background:#071019bd}dialog .row:first-child{margin-top:0}dialog h2{font-size:20px;margin:0}dialog table{font-size:14px}dialog td,dialog th{padding:10px 5px}dialog .trade-buttons{display:flex;gap:6px;flex-wrap:wrap}dialog .row button{padding:8px 12px}.nav-status{color:var(--gold);font-variant-numeric:tabular-nums}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.service-list button{text-align:left}.upgrade{border-top:1px solid var(--line);padding:10px 0}.upgrade p{margin:4px 0}.upgrade button{white-space:normal}.port-guide{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.port-guide button{flex:1;min-width:120px}.service-description{font-size:12px;color:var(--muted)}canvas{image-rendering:pixelated}@media(max-width:500px){.service-list{grid-template-columns:1fr}dialog{padding:12px}dialog table{font-size:12px}}.crew-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin:9px 0;background:#142530}.crew-head{display:flex;align-items:center;gap:10px}.crew-avatar{width:56px;height:56px;image-rendering:pixelated;background:#203943;border-radius:6px;object-fit:contain}.crew-card select{width:100%;margin:7px 0}.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:12px}.skill{display:flex;justify-content:space-between;gap:5px}.crew-card .progress{height:5px;margin:5px 0}.crew-report{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}#crewDialog{width:min(650px,calc(100% - 24px))}
+#maritime { position:relative; color:var(--ink); background:var(--panel); min-width:0; }
+#maritime [hidden] { display:none !important; }
+.map-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+.map-header h2, .map-footer p { margin:0; }
+.map-actions { margin-bottom:8px; }
+.map-actions #mapChartTitle { margin:0 auto 0 0; color:#f3d9a8; font:bold 19px/1.2 Georgia,serif; }
+#knownPortsButton[aria-expanded="true"] { border-color:#c49a5d; color:#ffe6ad; background:#473b2c; }
+#mapHome { color:#ffe1a0; }
+.map-content { display:flex; gap:10px; min-height:0; }
+.map-stage { position:relative; min-width:0; flex:1; }
+#map { aspect-ratio:840 / 500; height:auto; image-rendering:auto; }
+#maritime[data-mode="global"] #map { cursor:grab; touch-action:none; }
+#maritime[data-mode="global"] #map.is-grabbing { cursor:grabbing; }
+#map:focus-visible { outline:2px solid var(--gold); outline-offset:-2px; }
+.map-zoom { position:absolute; top:8px; right:8px; display:flex; gap:4px; }
+.map-zoom button { padding:5px 8px; background:#142935f5; }
+#knownPorts { flex:0 0 min(31%, 250px); min-width:155px; padding:8px; overflow:auto; max-height:330px; background:#142530; border:1px solid var(--line); border-radius:6px; }
+#knownPorts ul { display:grid; gap:5px; list-style:none; margin:0; padding:0; }
+#knownPorts button { display:block; width:100%; min-width:0; text-align:left; overflow-wrap:anywhere; }
+#knownPorts button:disabled { opacity:1; background:#1b303a; color:var(--muted); }
+#knownPorts button span { display:block; color:#e4c990; font-size:11px; }
+.map-footer { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:8px; }
+.map-footer small { width:100%; }
+.map-footer button { padding:3px 8px; }
+#mapFullscreen { position:fixed; inset:0; margin:0; padding:0; border:0; border-radius:0; width:100%; height:100%; max-width:none; max-height:none; background:var(--panel); }
+#maritime.is-expanded {
+  display:flex; flex-direction:column; width:100%; height:100%; padding:12px;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  overflow:auto; overscroll-behavior:contain;
+}
+#maritime.is-expanded .map-header h2 { font-size:18px; }
+#maritime.is-expanded .map-content { flex:1; min-height:200px; }
+#maritime.is-expanded #map { position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; }
+#maritime.is-expanded #knownPorts { max-height:none; }
+#saveTools .toolbar { margin:8px 0 4px; }
+#saveTransferStatus:empty { display:none; }
+@media (max-width:680px) {
+  .map-content { flex-direction:column; gap:6px; }
+  .map-stage { flex:none; }
+  #knownPorts { flex:none; min-width:0; width:100%; max-height:168px; }
+  #knownPorts ul { grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); }
+  #maritime.is-expanded .map-stage { flex:1; min-height:150px; }
+  #maritime.is-expanded #knownPorts { max-height:min(28dvh,180px); }
+  .map-actions { gap:5px; }
+  .map-actions button { padding:6px 8px; }
+}
+
+#playShell { display:none; }
+body[data-mode="play"] { overflow:hidden; }
+body[data-mode="play"] #labHeader, body[data-mode="play"] #labMain { display:none; }
+body[data-mode="play"] #playShell {
+  --game-line:#365362; --game-deep:#0e202a; --game-panel:#162c38;
+  position:fixed; inset:0; height:100dvh; isolation:isolate; display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto; gap:0;
+  color:#f3e7cb; background:var(--game-deep);
+  padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#playShell:fullscreen { width:100%; height:100%; }
+#playShell [hidden] { display:none !important; }
+.game-top {
+  position:relative; z-index:1; display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px;
+  min-height:62px; padding:9px clamp(12px,3vw,34px); padding-top:max(9px,env(safe-area-inset-top));
+  border-bottom:1px solid var(--game-line); background:#132731;
+}
+.game-brand { display:flex; align-items:center; gap:9px; margin-right:auto; }
+.game-brand strong { display:block; font:bold 25px/1 Georgia,serif; color:#f0cc8a; }
+.game-brand small { font-size:11px; color:#c6bb9f; }
+.game-crest { display:grid; place-items:center; width:34px; height:34px; border:1px solid #9a7a4d; border-radius:50%; font-size:21px; color:#edc583; }
+.game-hud { display:flex; gap:clamp(8px,2.4vw,25px); align-items:center; }
+.game-hud div { min-width:0; }
+.game-hud small { display:block; font-size:11px; color:#bac9cb; }
+.game-hud b { display:block; white-space:nowrap; font-size:14px; color:#f4dfb8; font-variant-numeric:tabular-nums; }
+#playFullscreen { font-size:21px; line-height:1; min-width:44px; min-height:42px; }
+#playFeedback { position:absolute; z-index:2; right:12px; top:57px; background:#172f3c; border:1px solid var(--game-line); border-radius:6px; margin:0; padding:8px; max-width:calc(100% - 24px); }
+#playSceneMount { min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; }
+#playSceneMount #sceneSurface {
+  min-height:0; min-width:0; display:flex; flex-direction:column; gap:8px; width:100%; height:100%;
+  padding:clamp(8px,1.5vw,16px) clamp(9px,3vw,34px);
+}
+#playSceneMount #maritimeSlot, #playSceneMount #portStage { flex:1 0 auto; min-height:0; display:flex; flex-direction:column; }
+#playSceneMount #maritime {
+  display:flex; flex-direction:column; gap:8px; flex:1 0 auto; min-height:0;
+  background:transparent;
+}
+#playSceneMount .map-header, #playSceneMount #knownPortsButton { display:none; }
+#playSceneMount .map-actions { margin:0; }
+#playSceneMount .map-actions button { min-height:36px; }
+#playSceneMount .map-content { flex:1 0 auto; }
+#playSceneMount .map-stage { position:relative; flex:1; min-height:180px; border:1px solid var(--game-line); border-radius:9px; }
+#playSceneMount #map { position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; border-radius:8px; }
+#playSceneMount .map-footer { margin:0; }
+#playSceneMount #mapHelp { line-height:1.25; }
+#playSceneMount #knownPorts { background:var(--game-panel); max-height:none; }
+#playSceneMount #mapHome { margin-left:auto; }
+#portStage { position:relative; }
+#playSceneMount #portStage, #playSceneMount #portCanvasWrap { min-height:0; }
+#portCanvasWrap { position:relative; }
+#playSceneMount #portCanvasWrap { position:relative; flex:1 0 174px; min-height:174px; border:1px solid var(--game-line); border-radius:9px; }
+#playSceneMount #local { position:absolute; width:100%; height:100%; aspect-ratio:auto; inset:0; border-radius:8px; }
+#local { aspect-ratio:840 / 500; image-rendering:auto; }
+#playSceneMount #localHeader { gap:8px; margin:0 0 8px; align-items:center; }
+#playSceneMount #localHeader h2 { font:bold clamp(18px,3vw,25px)/1.15 Georgia,serif; color:#f3d9a8; margin:0; }
+#playSceneMount #localHeader button { min-height:36px; margin-left:auto; }
+#playSceneMount #hint { margin:5px 0 0 !important; min-height:16px; }
+#playSceneMount #context { flex:none; }
+#playSceneMount #context:empty { display:none; }
+#playSceneMount #context button { min-height:38px; }
+#gameDock {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:stretch;
+  background:#132731; border-top:1px solid var(--game-line);
+  padding:3px max(5px,calc((100% - 820px)/2)); 
+}
+#gameDock button {
+  display:flex; flex-direction:column; justify-content:center; align-items:center; gap:1px;
+  border-color:transparent; background:transparent; min-height:52px; border-radius:6px; padding:4px 1px;
+  font-size:clamp(11px,2.7vw,13px); white-space:nowrap; color:#e7dfc9;
+}
+#gameDock button span { font:18px/1.1 Georgia,serif; color:#e7c181; }
+#gameDock button:hover, #gameDock button[aria-pressed="true"] { background:#29404c; color:#fff0cd; }
+#playShell dialog { background:#162b36; border-color:#607781; border-radius:12px; margin:auto; }
+#playShell dialog h2 { color:#f4d8a4; font-family:Georgia,serif; }
+#playShell dialog .row:first-child { align-items:flex-start; margin-bottom:12px; }
+#playShell dialog::backdrop { background:#071219cf; }
+#playShell .game-menu-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(134px,1fr)); gap:7px; }
+#playSaveStatus:empty { display:none; }
+#playShell .service-list button, #playShell .game-menu-actions button { min-height:44px; }
+#playStoryMount { padding-bottom:12px; }
+#playLogMount #log { max-height:320px; }
+@media (max-width:680px) {
+  #playSceneMount #knownPorts { max-height:min(25dvh,165px); }
+}
+@media (max-width:530px) {
+  .game-top { gap:7px 10px; padding-bottom:7px; }
+  .game-brand { flex:1; }
+  .game-hud { order:3; flex:1 0 100%; justify-content:space-between; }
+  .game-hud div { flex:1; }
+  #playSceneMount #mapHome { margin-left:0; }
+  #playShell dialog { max-height:calc(100dvh - 26px); max-width:calc(100% - 16px); }
+  #playShell #market table, #playShell #market tbody { display:block; }
+  #playShell #market thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  #playShell #market tr { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:8px 0; border-top:1px solid var(--line); }
+  #playShell #market td { padding:2px; border:0; }
+  #playShell #market td:first-child, #playShell #market td:last-child { grid-column:1/-1; }
+  #playShell #market td:first-child { font-weight:bold; color:#f1d59e; }
+  #playShell #market td:nth-child(2)::before { content:"Stock du port"; }
+  #playShell #market td:nth-child(3)::before { content:"Votre cale"; }
+  #playShell #market td:nth-child(4)::before { content:"Achat / vente"; }
+  #playShell #market td:nth-child(n+2):nth-child(-n+4)::before { display:block; font-size:10px; color:var(--muted); }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  .game-top { min-height:45px; padding-block:4px; }
+  .game-brand strong { font-size:20px; }
+  .game-brand small { display:none; }
+  #playSceneMount #sceneSurface { gap:4px; padding-block:5px; }
+  #playSceneMount #knownPorts { max-height:100%; }
+  #playSceneMount .map-stage { min-height:148px; }
+  #playSceneMount #portCanvasWrap { flex-basis:148px; min-height:148px; }
+  #playSceneMount .map-content { flex-direction:row; }
+  #playSceneMount #knownPorts { flex:0 0 min(31%,240px); }
+  #playSceneMount #mapHelp { display:none; }
+  #gameDock button { min-height:39px; flex-direction:row; gap:5px; }
+}
+
+#playSceneMount #deckStage { display:flex; flex:1 0 auto; flex-direction:column; gap:7px; min-height:0; }
+.deck-header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.deck-header h2 { font:bold clamp(18px,3vw,25px)/1.15 Georgia,serif; color:#f3d9a8; margin:0 0 2px; }
+.deck-header p, .deck-caption p { margin:0; }
+.deck-header button, .deck-tools button { min-height:36px; }
+#deckCanvasWrap { position:relative; flex:1 0 180px; min-height:180px; border:1px solid var(--game-line); border-radius:9px; overflow:hidden; }
+#deckCanvas { position:absolute; inset:0; width:100%; height:100%; image-rendering:auto; }
+#deckCanvas:focus-visible { outline:2px solid var(--gold); outline-offset:-3px; }
+.deck-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+.deck-tools button { padding:5px 3px; font-size:clamp(11px,3vw,14px); }
+.deck-tools button[aria-pressed="true"], #playShip[aria-pressed="true"] { border-color:#c49a5d; color:#ffe6ad; background:#473b2c; }
+.deck-caption { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; color:var(--muted); font-size:12px; }
+.deck-caption button { padding:4px 7px; }
+#deckImprovements { margin:0 0 12px; padding:0; list-style:none; }
+#deckImprovements li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 9px; padding:8px 0; border-top:1px solid var(--line); }
+#deckImprovements b { color:#f4d8a4; }
+@media (max-height:500px) and (orientation:landscape) {
+  #deckCanvasWrap { flex-basis:148px; min-height:148px; }
+  .deck-caption p:only-child { display:none; }
+}
+
+#deckFittings { margin-left:auto; }
+#yardDialog [data-close] { flex:none; white-space:nowrap; }
+#fitters { margin:13px 0 15px; padding:11px 0 2px; border-top:1px solid var(--line); }
+#fitters h3 { font:600 19px/1.2 Georgia,serif; }
+.fit-slot-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.fit-slot-picker button { text-align:left; min-height:48px; }
+.fit-slot-picker button[aria-pressed="true"] { border-color:#c49a5d; color:#ffe6ad; background:#473b2c; }
+.fit-slot-picker small { display:block; white-space:normal; }
+.fit-removal { display:flex; flex-wrap:wrap; gap:5px 8px; align-items:center; margin-top:7px; }
+.fit-removal button { padding:4px 8px; }
+.fit-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:7px; margin:9px 0; }
+.fit-cards article { display:flex; flex-direction:column; gap:5px; background:#142732; border:1px solid var(--line); border-radius:7px; padding:9px; }
+.fit-cards p { margin:0; color:var(--muted); font-size:12px; }
+.fit-cards button { min-height:39px; margin-top:auto; padding:6px 7px; font-size:12px; text-align:left; }
+.fit-removal small,.fit-cards small { color:#e7ad9a; }
+#currentFittings div { display:grid; grid-template-columns:80px minmax(0,1fr); gap:8px; padding:8px 0; border-top:1px solid var(--line); }
+#currentFittings { margin-bottom:8px; }
+@media (max-width:530px) {
+  .fit-cards { grid-template-columns:1fr; }
+  .fit-cards article { gap:3px; }
+}
+
+#localHeader { align-items:flex-start; }
+#localHeader #return { flex:none; margin-left:auto; white-space:nowrap; }
+#playSceneMount #localHeader {
+  position:sticky; top:0; z-index:2; align-items:flex-start;
+  padding:2px 0; background:var(--game-deep);
+}
+</style></head><body data-mode="play">
+<section id="playShell" aria-label="Archipel">
+  <div class="game-top">
+    <div class="game-brand">
+      <span class="game-crest" aria-hidden="true">⚓︎</span>
+      <span><strong>Archipel</strong><small> L’Éclaireur</small></span>
+    </div>
+    <div class="game-hud" id="playHud"></div>
+    <button id="playFullscreen" type="button" aria-label="Plein écran" title="Plein écran" aria-pressed="false">⛶</button>
+    <p id="playFeedback" role="status" hidden></p>
+  </div>
+  <div id="playSceneMount"></div>
+  <nav id="gameDock" aria-label="Menus du jeu">
+    <button id="playPorts" type="button" aria-pressed="false"><span aria-hidden="true">⌖</span>Ports</button>
+    <button id="playShip" type="button" aria-pressed="false"><span aria-hidden="true">⚓︎</span>Navire</button>
+    <button id="playCrew" type="button"><span aria-hidden="true">♟︎</span>Équipage</button>
+    <button id="playJournal" type="button"><span aria-hidden="true">▤</span>Journal</button>
+    <button id="playMenu" type="button"><span aria-hidden="true">☰</span>Menu</button>
+  </nav>
+
+  <dialog id="shipDialog" aria-labelledby="shipTitle">
+    <div class="row"><h2 id="shipTitle">L’Éclaireur</h2><button data-close="shipDialog">Fermer ×</button></div>
+    <div id="playShipMount"></div>
+  </dialog>
+  <dialog id="journalDialog" aria-labelledby="journalTitle">
+    <div class="row"><h2 id="journalTitle">Journal de bord</h2><button data-close="journalDialog">Fermer ×</button></div>
+    <div id="playStoryMount"></div>
+    <div id="playLogMount"></div>
+  </dialog>
+  <dialog id="portActionsDialog" aria-labelledby="portActionsTitle">
+    <div class="row"><h2 id="portActionsTitle">Services du port</h2><button data-close="portActionsDialog">Fermer ×</button></div>
+    <div id="portActionsList" class="service-list"></div>
+  </dialog>
+  <dialog id="fittingsDialog" aria-labelledby="fittingTitle">
+  <div class="row"><h2 id="fittingTitle">Aménagement du pont</h2><button data-close="fittingsDialog">Fermer ×</button></div>
+  <div id="currentFittings"></div>
+  <p class="muted">Achats et changements d’équipement au chantier naval.</p>
+  <button id="fittingsYard" type="button">Aménager au chantier</button>
+</dialog>
+<dialog id="workshopDialog" aria-labelledby="workshopTitle">
+  <div class="row"><h2 id="workshopTitle">Atelier du bord</h2><button data-close="workshopDialog">Fermer ×</button></div>
+  <ul id="deckImprovements"></ul>
+  <p id="deckWorkshopHelp" class="muted">Les améliorations s’installent au chantier naval.</p>
+  <button id="deckYard" type="button">Ouvrir le chantier naval</button>
+</dialog>
+<dialog id="gameMenuDialog" aria-labelledby="gameMenuTitle">
+    <div class="row"><h2 id="gameMenuTitle">Menu</h2><button data-close="gameMenuDialog">Fermer ×</button></div>
+    <div class="game-menu-actions">
+      <button id="playPause" type="button">Pause</button>
+      <button id="playSave" type="button">Sauvegarder</button>
+      <button id="playNew" type="button">Nouvelle partie</button>
+      <button id="enterLab" type="button">Mode laboratoire</button>
+    </div>
+    <p id="playSaveStatus" role="status"></p>
+    <div id="playSaveMount"></div>
+  </dialog>
+</section>
+<header id="labHeader"><div><div class="tag">Mode laboratoire · <span id="version"></span></div><h1 id="projectName"></h1><div class="muted">Les cartes s'écrivent en naviguant.</div></div><div class="toolbar"><input id="seed" value="premiers-vents" aria-label="Seed"><button id="new" class="primary">Générer un monde</button><button id="pause">Pause</button><button id="step">+1 h</button><button id="save">Sauvegarder</button><button id="leaveLab" class="primary">Retour au jeu</button></div></header><main id="labMain"><div id="stats" class="stats" style="margin-bottom:12px"></div><div class="layout"><section><div class="panel" id="labSceneMount"><div id="sceneSurface"><div id="maritimeSlot">
+  <section id="maritime" aria-labelledby="maritimeTitle">
+    <div class="map-header">
+      <h2 id="maritimeTitle">Carte maritime</h2>
+      <button id="mapFullscreenButton" type="button" aria-pressed="false">Plein écran</button>
+    </div>
+    <div class="map-actions toolbar" aria-label="Commandes de la carte">
+      <h2 id="mapChartTitle" hidden>Carte globale</h2>
+      <button id="mapBackToDeck" type="button" hidden>Retour au pont</button>
+      <button id="knownPortsButton" type="button" aria-expanded="false" aria-controls="knownPorts">Ports connus</button>
+      <button id="mapHome" type="button">Retour à Port-Libre</button>
+    </div>
+    <div class="map-content">
+      <div class="map-stage">
+        <canvas id="map" width="840" height="500" tabindex="0" aria-label="Carte maritime interactive" aria-describedby="mapHelp"></canvas>
+        <div id="mapZoom" class="map-zoom" role="group" aria-label="Zoom de la carte" hidden>
+          <button id="mapFit" type="button">Tout cadrer</button>
+          <button id="mapZoomOut" type="button" aria-label="Dézoomer">−</button>
+          <button id="mapZoomIn" type="button" aria-label="Zoomer">+</button>
+        </div>
+      </div>
+      <aside id="knownPorts" aria-labelledby="knownPortsTitle" hidden>
+        <h3 id="knownPortsTitle">Ports connus</h3>
+        <ul id="knownPortsList"></ul>
+      </aside>
+    </div>
+    <div class="map-footer">
+      <p class="nav-status" id="mapStatus"></p>
+      <button id="mapResume" type="button" hidden>Reprendre</button>
+      <button id="mapStop" type="button" hidden>Stopper</button>
+      <small id="mapHelp"></small>
+    </div>
+  </section>
+</div>
+<dialog id="mapFullscreen" aria-labelledby="maritimeTitle"></dialog>
+<div id="portStage" class="hide">
+  <div class="row" id="localHeader"><h2 id="viewTitle">Exploration</h2><button id="return">Retour à bord</button></div>
+  <div id="portCanvasWrap"><canvas id="local" class="hide" width="840" height="500" aria-label="Exploration isométrique" aria-describedby="hint"></canvas></div>
+  <p class="muted" id="hint" style="margin-top:8px"></p>
+</div>
+<section id="deckStage" class="hide" aria-labelledby="deckTitle">
+  <div class="deck-header">
+    <div><h2 id="deckTitle">Pont de L’Éclaireur</h2><p id="deckSailing" class="nav-status"></p></div>
+    <button id="leaveDeck" type="button">Carte maritime</button>
+  </div>
+  <div id="deckCanvasWrap"><canvas id="deckCanvas" width="840" height="500" tabindex="0" aria-label="Pont isométrique explorable" aria-describedby="deckHint"></canvas></div>
+  <div class="deck-tools" role="group" aria-label="Équipements du pont">
+    <button type="button" data-station="helm">Barre</button>
+    <button type="button" data-station="chart">Table des cartes</button>
+    <button type="button" data-station="hold">Cale</button>
+    <button type="button" data-station="workshop">Atelier</button>
+  </div>
+  <div class="deck-caption">
+    <p id="deckHint">Sélectionnez une case ou un équipement pour vous y rendre.</p>
+    <button id="deckSailor" type="button" hidden>Voir l’affectation</button>
+    <button id="deckResume" type="button" hidden>Reprendre</button>
+    <button id="deckFittings" type="button">Aménagement</button>
+  </div>
+</section>
+<div class="toolbar" id="context"></div></div></div><div class="panel"><h2>Journal de bord</h2><div id="labLogMount"><div id="log"></div></div></div></section><aside><div class="panel"><h2>Chroniques de l'archipel</h2><div id="labStoryMount"><div id="story" class="story"></div></div><details><summary>Objectif de test</summary><p>Découvrir l'origine de la crise locale, débarquer sur l'île indiquée par la rumeur, récupérer son témoignage et le rapporter dans un port. Les marchands continuent à circuler pendant l'expédition.</p></details></div><div class="panel"><h2>Navire — L'Éclaireur</h2><div id="labShipMount"><div id="ship"></div></div></div><div class="panel"><h2>Trafic marchand</h2><div id="traffic"></div><small>Vue de débogage : trajets des PNJ connus, même hors de la portée de la vigie.</small></div><div class="panel"><h2>Laboratoire</h2><div id="debug"></div><small id="clockHelp"></small>
+<div id="labSaveMount"><details id="saveTools">
+  <summary>Transférer une sauvegarde</summary>
+  <div class="toolbar">
+    <button id="exportSave" type="button">Exporter la partie</button>
+    <button id="importSaveButton" type="button" onclick="document.getElementById('importSave').click()">Importer une partie</button>
+    <input id="importSave" type="file" accept=".json,application/json" hidden aria-label="Fichier de sauvegarde">
+  </div>
+  <p class="muted">L’import remplace la partie en cours. Exportez-la d’abord si vous souhaitez la conserver.</p>
+  <p id="saveTransferStatus" role="status"></p>
+</details></div></div></aside></div></main><div id="labDialogs"><dialog id="marketDialog" aria-labelledby="marketTitle"><div class="row"><h2 id="marketTitle">Marché</h2><button data-close="marketDialog" aria-label="Fermer le marché">Fermer ×</button></div><p id="marketBalance" class="muted"></p><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><div id="crewContent"></div></dialog></div><script>
+'use strict';
+const $=id=>document.getElementById(id), map=$('map'), local=$('local'), ctx=map.getContext('2d'), lx=local.getContext('2d');
+const CONFIG={projectName:'Archipel',version:'0.7.2',tickMs:4000,walkMs:180,shipSpeed:24,npcSpeed:1.25,foodPersonHours:24,wagePerDay:3,hireCost:30,repairThreshold:90,repairWood:2};
+$('version').textContent='v'+CONFIG.version;$('projectName').textContent=CONFIG.projectName.toUpperCase();document.title=CONFIG.projectName+' — '+CONFIG.version;$('clockHelp').textContent=`Simulation locale : ${CONFIG.tickMs/1000} s réelles = 1 h de jeu ; une journée = ${CONFIG.tickMs*24/1000} s. Aucun serveur ni progression page fermée.`;
+const ASSETS={"grass":{"file":"grass.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABcElEQVR4nN2ZuQ3CMBSGXyQkCo4WiYIFmIAF6Jgg8zEBHQswAQtQINFyFFRQRA8ZY4L9/A6HrwInsfn++EqowJBlvXrg5+16U1n8hp5Foyg+Xwyd0qZMOwjVxsLi7+x3VwDQC0KlkRhxH60gRCuniPtIByFSKYe4j1QQrJVJiPtwB5FdibuUSYr7cAVBvjj1bk/7EwAAON5P1CaD5AaRfFEp4j7UIKJP1hjfHKQG8fOkksXbeldsEF8PdlXc51cQH4Uli+fwLYjXlxxxrYmOAz+IalmvHqPxAAAAZvO0RaFL4i6HfbN1uZxv7z2AGkRXcMUBml4QnAP+LYiQOB5rXQVKCCJnmLWJI1H7AIsgpMWRpJ1gCT2ijRRxhPQsUFoQFHEk62nQOogccYTlfUBOEJSxziGOsN261CCsxRH2visxNCTEEbHByxGEpDgiPntRgtAQR9Sm75ggNMUR9fUrFISFOGK2k3GDsBAvBvd/BQueZmofyMTAFXsAAAAASUVORK5CYII="},"sand":{"file":"sand.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeUlEQVR4nN2ZO3LCMBRFr2eSKkOGMiV99uGOLh3LYANsgGXQpUvHPuhTpsyQSZXCKTKPkYVtpKf3kXMq8OeJc5H8kRo40m7WHX0+Ht4aj99w59Eoie9ensPNHWAfhGljI+I9dq8nAHZBmDSSIh5jFYRqcY54jHYQKkUlxGO0ghAtpiEeIx1EcZHwVqYpHiMVBPvk3H/78+cJALC8/+A2OUhpENkn1SIeww0i+WCL8S1BbhA3D6pZfKp3pQYxunOu4jG3grjaWLN4CWNBXL6UiFtd6CSIg2jazbpbPD4AALbtKqvYnMRD9sd3AMDX+bvfA7hBzIVQHPjrBYPXgP8WxJA47Zu8C9QQRMkwmxInkp4DPILQFieyngRr6BFT5IgTrHeB2oLgiBNFb4PeQZSIEyLzASVBcMa6hDghNiOUG4S3OCE+J6gxNDTECbVZYYkgNMUJ9XUBThAW4oTZylBKEJbihPmC5FAQHuKEy4os0A/CQ7wawnUFD34BYfsgCmmjO/YAAAAASUVORK5CYII="},"street":{"file":"street.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeElEQVR4nN2Zu07DMBSG/0hsCITKS7AxMHftVql71aer2JHYWJkZ2PoSIETVOR2qUzkmSe3jc3H4pjaX435/7VzsBo4s1suWPr89vzYev+HKo1ES38yfws0tYB+EaWMD4h227x8A7IIwaSRFPMYqCNXiHPEY7SBUikqIx2gFIVpMQzxGOojiIuGtTFM8RioI9sm5//b97A4A8PX9w22yl9Igsk+qRTyGG0TywRbjW4LcIC4eVLP4WO9KDWJw51TFYy4F8WdjzeIlDAVx/lIibnWhkyAOolmsl+3N7TUAYPX4kFVsSuIhL587AMD+99DtAdwgpkIoDpx6Qe814L8F0SdO+0bvAjUEUTLMxsSJpOcAjyC0xYmsJ8EaesQYOeIE612gtiA44kTR26B3ECXihMh8QEkQnLEuIU6IzQjlBuEtTojPCWoMDQ1xQm1WWCIITXFCfV2AE4SFOGG2MpQShKU4Yb4g2ReEhzjhsiILdIPwEK+GcF3BgyM1lx/YTcJcoQAAAABJRU5ErkJggg=="},"market":{"file":"market.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADeElEQVR4nO2av2uTQRjHv0lrWwwUSURpVYS3q+CUCg1xqKC7INilQkoLLo5dOohIF0cXQenQLu3gP6CDg6EOxg5C1wZKwKmpRSi0aBOH+KSXN+/75u7e5+4c7rP0JU3f3Pdzz/16U8Dj8Xg87pgtFduzpWLb1ednXX0w0AkfdW0TZwJmS8X2SvFG32u22+FEQDj8XCHX8zubIqwLiOp5oCMhLMJGe6wKiAsvYluCNQEy4QmbEqwIUAlP2JJgXIBOeMKGhGETNwXOG6wbnpgr5LDZPO6556ftWiZt+wgjAtL0ehRUCaIILgnsQ4A7vIiJIcFaARS+Xj8EAARBPtX93jd/9r12Qbh+ULrdJ+HD9nelymAREB7vFJxDxMbrp9LvnX/2Rvn+qQUklTynCFOkEiA73tOK2HixDgDYa//BVCa6yfPPnyjdk9ASIJZ8vX4oHUhXxLXrFwEAe41f3euktqmsEMoCwr0eBHnlQKIIcWbnQkWC0jIYV/JBkO+KIBkyBEG+u7ZzI7tMSguQGe+6IjhR3SsMHAI649317K+yfU4UkHa8uxQhu32OFZA03gG1UGlF3Ft41Pmp9Ff9REmIFfDvjbEnOhciVBAn15PTFsZGs5HDQGqpkDna6oQaNFFGnQUG8Rsj3euT0xa+fNtJzKh0cDAhYrXWYNsLUK/LBCeUNkLDQxlUZiawWm0A4BsaaRHL/c7VIewcyPer1lZ4qTwJAM5FhIPrkOow5EoER3CC5XmAKMLk0ZgzOMH6RGipPJlYDUC/CBnCS1phPIvdozPcupReAsszwbXqfvd6qTzZEVFrYLXWiP0bOjckrQCbzeOemT03ChTGs3j36jFHswEwVgBJWCjfBCA3PwCdkFESxOCF8Symrozh5cpDruZ2YX8qvFbd16oIQux1Ez0extgXI6oVEZ7gdo/OjAYnjAkgBokAzsNzzewqGBcQB4l4W/3hJDjh9H+EgM722iXOBbjG2RDQZXF5CwBYNkGAooCPn79mgOk2AFRmJlgaoMLi8lZi8J2DFgBqpxzKFXB+czsixB6/HBNeJzihPQREEZmhEVRmJno2QByY6PEwqecAUyJMByfYJkEbFcEZnGBfBUyIMBGcMLYMhkXoYDI4YXwfoLNq2AhOWNsIyYiwGZxwthG/f3e675tbm8H/G6JEeDwej8fj8djgLxdJ7rS++Z55AAAAAElFTkSuQmCC"},"tavern":{"file":"tavern.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADdElEQVR4nO2av2uTQRjHv0lqWxCqEFGSRVqHdhCcUqEhGTIorg7iokMlARfHLjrp5ugiGLroUvoPBEUcWuqgZhA6JEtKF1061K1F2jikz9vL+yt39z5353CfKeTHm/t+7p778SaAx+PxeNzRqFaGjWpl6Or7866+GBiFj3tsE2cCGtXKcOFeM/Kc7XY4ERAJP18fe82mCOsC4noewEhCSISN9lgVkBhexLIEawKkwhMWJVgRoBSesCTBuACt8IQFCVMmLgqcN1g7PDFfB/a2xq75Zed7LmPzAowIyNTrcdBIEERwSWAvAfbwIgZKgnUEUPhBrw8AWFhazHS9C3ufU1+/W70VkfBx56fSyGAREK53Cs4h4v2bp9LvffzsrfL1MwtIG/KcIkyRSYBsvXOIuFSKfubP777ydcJoCRCH/KDXlw6URUT75YvE1x40H421TWWFUF4FqNfFeh/0+kEoGRaWFoPPiTO7KmLwcBtlr6EkIGnIi4FURdDazo2sBGkBMvWuK0KXzfaH6JOKe4WJc4BOvdua/ZNKQGX7nCog3OtB3UIulNNlUHL7nCggrd4BtVAcIhJ7W4E4CYkCzt6YeKJzJUIaYXI9Oj7F7Ew+tgyk1kuZo61OqEkT5aSzQBx/MR08Pjo+xdcf3dSMSgcHEyIGnXamvcAYZ70uE5xQ2glOFXJYXSnhXacNgK80MiMM99vXCugeyPer1la4VSsDgHsRoeA6ZDoMORPBEJxguR8gijB6NGYMTrDeEWrVyqmjAYiKkCK0pBXn8tg9PMHNy9klsNwTXN/eDx63amW0amUMOu3RDJ8AnRtSV4C9rbGZ/eIMUJzLo/36IUezATCOAJLwpHYdgNz8AGAUME6CELw4l8eNq7N49fw+V3MD2O8Kr2/va42IAKHXTfR4GGM/jCiPiNAEt3t4YjQ4YUwAMUkEgCA818yugnEBSQQitn85CU44/Y8QMNpeu8S5ANc4KwFdmmsbAMCyCQIUBXza+pYDlocAsLpSYmmACs21jdTg3YNTANROOZRHwPnF7YgQe/xKQnid4IR2CYgicoVprK6UxjZAHJjo8TCZ5wBTIkwHJ9gmQRsjgjM4wb4KmBBhIjhhbBkMi9DBZHDC+D5AZ9WwEZywthGSEWEzOOFsI36nvhz55dZm8P+GOBEej8fj8Xg8NvgHJ8/a4BU8sFAAAAAASUVORK5CYII="},"yard":{"file":"yard.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADsUlEQVR4nO2avU9TURjGnxYEEhNiUrGhkjg03TQugKZNHTro7qQLA4aqC06yMBoXnXTBj7C4wL+gg4OEhigdiGyEgcSakELCRDQCdahve+73OeeeD4fzW3pb6L3ned7nPefcC4DD4XA47FGrTHVqlamOretnbV0Y6IoPOzaJNQNqlanO/ZuXA5+ZHocVA/ziJ8cGPT8zaYRxA8IqD3RN8BthYjxGDYgSz2LaBGMG8IgnTJpgxAAR8YQpE7QbICOeMGFCRsdJgf6Ak8SvbLQ8QsPYbJ943n9e/6Zs3FoSQFWXrbwfnSuEcgPSRD4JHSbEZ08QEr+zuw8AKBXzqc631T4OfHaOOb5TuR4w4eP6llB7KDHA3+8kXIURH14/5v7dmfkl4fOnNiAu8iqN0EWqOYC330vFPErFPHZ293tmyPDkzXfP+5fP30qfi5BKABv5nd197sqmSQSJp9eJwwaArglPFx96xiayTAqvp2FVl414Uhq22seBOYBNwcRhwyN+Zn4JfzAEgH+vINQCUZGXjXipmA9scpKgygPAj1w50BbsWHnOx20AT7+r6vUoqOcnDht49egaAPReCdG9QuIcINPvOmZ/dsKj2PvFE5Njg71k0fijWiLWAH/Vqbp0nIQqI8LEJ0FJYI0IMyGyBVT2e9rWING84qMIa4nIBPxzK/KOTqa6aRIhKp6dXH/9PsPIcDa0DbiWCp5bWxlRPMugKLQMAl3hjc1mrEahfYAOI3ieB/BCVecRTghdeXAgg9nyON6ttQCoa420sHG/kR9A84C/rlLW16sFALBuhF+4DKmyZ8sIFcIJJc3HGqHz1lilcELpE6F6tRCbBiBoBA/+JS03msX20SmuXkhvgpJngstre73jerWAerWAlY0WVjZakd+hzVHcCrDZPvHM7OeHgdxoFu9f3FMxbAAKE0AmPKheAcA3PwBdkWEmsMJzo1kUL43g2eJdVcPtofyp8PLanlQiCLbqOiruR+kcwCKaCP8Et310qlU4oc0AIskIoC9e1cwugnYDougb8dOKcMLq/wgB3e21TawbYBtrLSDL3MIqACjZBAGCBnz68jUDTHcAYLY8rmQAIswtrMYKbx6cAaBx8iGcgP7JzRjBVvxihHgZ4YR0C7BGZAaGMFse92yAVKCj4n5SzwG6jNAtnFA2CZpIhErhhPJVQIcROoQT2pZBvxEy6BROaN8HyKwaJoQTxjZCPEaYFE5Y24jfvjUd+DOVSeH/DWFGOBwOh8PhcJjgL1LFEAuv+hLPAAAAAElFTkSuQmCC"},"cartographer":{"file":"cartographer.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADnklEQVR4nO2aPUxTURiG3xYEEhMiwWjoUDU2nUiciqFNTWDQnUUH44ChhjRxcGBxdHNgMDENGhbDAEt3HSTaVBJrBxMmQlJhcCKBwQFioA7lu5ze33POPT8O95kupTk973O+83NvCyQkJCQk2GO2VOjOlgpdW5+ftvXBQC+837VJrAmYLRW6hWcPPa+Z7ocVAe7wYzPTff8zKcK4AL+RB3oS3CJM9MeogKDwLKYlGBPAE54wKcGIAJHwhCkJ2gXIhCdMSBjU0Shw0WHZ8MTYzDQON7f62vzcbKXi9o/QIiDOqPtBlcCKUCVB+RRQHZ5Fx5RQWgEUfndnHwCQy2djtfdn84vntUvM9YPSHY+Ej82fQpWhRIB7vlNwFSI+vFnkfu+T5zXh9mMLCCt5VSJqy2uR71l88Viq7VgCeOe7ChFswNrymudvWaQEsCW/u7PPHUjl1ACAar0DAJh09U1khxAW4B71XD4rHIgVwa7sPFTrHeBmCdV6B2/nbgEAastNTx95JQhtg0Eln8tnHREkg4dcPuvs7VFU6x0n9OSvphM+rK887XJXAM98V13iLFGBCffJMaoSIgXIzHedIngQOT6HCog7322K4D0+BwoIm++AWCgVItxbnczW5ychUMD5GwPv6EyKkDnksIvr8ckZRobTvtOAa6vgubWVGd2oHcPvXiCKvxhyro9PzvDtRzs0o9CNgw4RrZUN4bNAEDTqPMEJoYPQ4EAK88UJvFvZAKBuasSFLfe71wfQPuAfV6mjcKWcAQDrItzBZYh1M2RLhIrghJLnAawInbfGKoMTSp8IVcqZ0GoAvCJ4cG9p46NpbB+dYvJKfAlKngmuNvac60o5g0o5g9bKBlrnMvygG6iwHeBwc6tvZb88DIyPpvH+9SMV3QagsAJIwtPyDQB86wPQC+kngQ0+PprG7WsjePVyTlV3HZQ/FV5t7ElVBMGOuo4Rd6PtixHRinAvcNtHp1qDE9oEEFEigIvwqlZ2EbQLCMIR0fhtJThh9TdCQO94bRPrAmxjbQrIsrC0DgBKDkGAoIBPX7+ngKkuAMwXJ5R0QISFpfXQ4O2DMwDUTz6EK+CicTMi2BG/GhBeJjghPQVYEamBIcwXJ/oOQCrQMeJuYq8BukToDk4oWwRNVITK4ITyXUCHCB3BCW3boFuEDDqDE9rPATK7honghLGDEI8Ik8EJawfx+/emPF9fmwz+3+AnIiEhISEhISHBBP8A5ooIxp3MP6IAAAAASUVORK5CYII="},"tree":{"file":"tree.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACYElEQVR4nO1aO04DMRAdEC1SGqQ0VBFNtk3DAYIoQKJBlNtyA84AJ6DlBhSp4AA0tLtdqjSR0kTiAEvllbVZ72c8b2yEn4QUhcSeefNmxuMNUUJCQkKCLhb5sgptg8FRiE1dBHy/farbo77h2OijSTlGLj4Us2zi/B86XaIggKibBCSCE2A77iIBqQJVAmxHbq8vWj+jTcIJYtE+GOdtEsrNrn5tSFgXe7gt6ingivz8/Kz+M2iqAaGC4DWgD2gS1AhY5MvKFX3OWiILkSIBPs4jWyT8JMiNvF0UidoLosQpEdYFHl7u4QPPIl9WviSIEtCWm3ZV98Esm0DaokgKNB03OevjfDMFiNznAh8VQA9CxokxRLQ5joR3F3BF38YQp8rNTt15IsU26HJwjOOIOUGUgCH92jgbKuJNeBHAZT4Gxw3EFKB1oSG9T/TD0FBw1chug/aGWtFHHIT+jAJQlyMsBWhGH30r5K2AdbGHGMlZl1MHxFJAkgiNu0CD0QT0sexjPEpNXYAMQ8YJ1AjrAmcqZI2RMT3dNeCOxKwaEOIpbhd87GEXwVhI8LUDciOkAakAiLRBbTVI7id2DtAiQXof0VkATQJiffFhCEUCat0glfzp7rKaZ1MiIiqLbf3+8/vXgT0SDz+6EP04/C9+JBUSiYDQBoQG/DdCN49Xh6fE7c+gz65eP+BFGqqAVucVvz8EMIa7jM8cCiimp63vI5UAUYB05JBKECcAZSxqXVFpaeSsdDpAcgtNhCQJ0DYjRQSyCKoNQ2PJ0DgDEAWYBl1EaDkcDTQKZkJCQkJCD34BGFEELWAVsn8AAAAASUVORK5CYII="},"stump":{"file":"stump.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAApUlEQVR4nO3UsQ3CQAwF0AOhKMoqDJARqKiyS4ZgF6pUGYEBMk+orkDiKG0E75W5SPb/hUsBAAAAAAAAAADgdx0yhs7TuL/7frs/wvc5RQ6rwa+Xc+uXvZTYIsIGzdO4fwj+Ylm3sBKOEUO+2d8XEHYDhr4ry7qVUto3oL4PfRe1VuwRrMFq0NZ7pNACqoygLX9/AxSQvUA2BWQvkE0B2QsAAAApnksoGN0xSq8xAAAAAElFTkSuQmCC"},"rock":{"file":"rock.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABmklEQVR4nO3ZPU7DQBQE4AFxAZQzkDoVkps0PoEL12m4AlSUVHAFGqpISUEuQOPGrZs0psoBIo6wVDYmxCHrnbcBaT4pUqQka+/sj+0XQERERERERERERERERERERNjmq4VLs9ylWe5OfS4AcBbzYPPV4mCnn1+WAIC312W084pyoDTL3c0sH/Tbdb3Bw92t2XmaB/DbqB+yrjfte6sQzi0abYR0PhazAEI73x19ALh/fDIJkx5AmuXOauQtQrhgNsbq+O7oW6LNgFjrnT0LaAE01/BQx4w+MwTqHlCUFbO5KCgBpFnuxuMrAGEh+Kx91iwwvQ84RlFW7Wu7/fD6LSME6lWgUZQVpsmk97O/hHJ72V0CXdNkMqjDo9Gl1/dDbpNNl8DQ0fZZCqHPCCffA0IwHpCCA+ib/qF8N8Sh/u0MYD0eUwKo63dGMz/0zQJmbYDWUFPjs1gO3asCuzBCuw9o63iGQVgwK4mxZkSzvJLk2qQsZl4T9A1idz+xrhBHKz/vC2Lf5hmzJA5E/l8A+AoCiN9ZERER+eYTpAacMgS/v3gAAAAASUVORK5CYII="},"food":{"file":"food.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABGklEQVR4nO3XvQ3CMBCGYQfBAjSwBg0DkCqrsAETsAGrpIIB0rAGNFmAAioiyzg2gftCwftISIgfx3c+/zkHAAAAAAAAAAAAAAAAAADGttlW9zGeU6gf0BfIejV3zbnN/v90qKV9lDaeCt6XS4QyCVNVw33C4MPP3qkKS7LMxkY/FnyfMBGqKpgoGo3JBV/W1+4Vo1oUJQkIO7u73JLBxcQSpkiCeQLCTg4p+0/a/5Z8EWzOrSvf+N2xWqi7EmW6sKRGZ2gl+NNlv5y9fG+1KJpOgVSnrLc3q6kg2VpyleCPrl/6fpJ2l1v3PqwAyy1x1HPAUyq4HOvzgOwcYN3R06EuFIehn12GhlDeBeQJcO7zJKhvggAAAH/tAVPkZRTfDN+HAAAAAElFTkSuQmCC"},"clue":{"file":"clue.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABKklEQVR4nO3YsW3CQBjF8ZeIBdgDaiRaKnqmyARMEGUCGlagSRWxQCQaGjICDUXECE6BPjAXR5Ccv+8s5f+rEBa+e8/Gd7IEAAAAAAAAAAAAAAAAAICL6XhYTcfDquQceiUGtdAvTwP7qpKkt/fdQ/RcQgdsCH5lvviQFFtEyEC3gqcii3Ad4LfBUxFFuJw4N3jKswjXAqT2SpB8inBbBWajvqTLpHOKsHPMRn2tNsf8ydW4L4M5RdSDewnbB9SLWD5Pvh3/3B/Ox9PfeArfCP0UKuJqNymyE2wSHdw8Fhm1Q4rcAevX7fnzanMsdvUlpwJO6/RpL9BWOFv+2t4Mud0Bl4nmFeEV3Lj/Bf5ahHdwE/YMuLeIqOAm/CGYFmGig3dGF16LAQD+qy/cVnwb71RL2AAAAABJRU5ErkJggg=="},"clue_empty":{"file":"clue_empty.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABJElEQVR4nO3YO27CQBSF4ROUldAj9yhdKhqkbIoV0LGCVEgUyQaiKK2VnqwjlWm4xAyOeIzvHUv8X4Ww8Mw5Np6RJQAAAAAAAAAAAAAAAAAAXMymk2Y2nTQl5/BYYlAL/TJ/sq8aSXr//H6InkvogB3Bj6w3H5JiiwgZ6FzwVGQRrgNcGzwVUYTLiXODpzyLcC1A6q8EyacIt1WgqsaS/iadU4Sdo6rGqutt/uRa3JfBnCLawb2E7QPaRawWzyfH375+D8fT33gK3wj9FyriancpshPsEh3cjIqMOiBF7oDl68/hc11vi119yamA/TrdSP3d2rb89b0ZcrsDWhPNKsIruHH/C9xahHdwE/YMuLSIqOAm/CGYFmGigw/GEF6LAQDu1Q5bgXsjiUO2BwAAAABJRU5ErkJggg=="},"captain":{"file":"captain.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABnElEQVR4nO2asUoDQRCGN6K1L2Bj4xNESBGQIJhSSGOqYCf2NnmCNL6AnaSKTSBlhHAIKVLkCVJGX0BbwVjdscaTy7r7zyzs/1WXY3Zn9t+ZnbsjxhBCCCGEEEJSpCbprN5obna1XS7mIrHtSTiJmeQFEEkzl9TfBl0K0MnthQ/vTpzH9+5XxTVKCMikPjteRWghgk6GXPg2oYRIPgMgXQBVr4h54V0gRDYgO4FIGxz0zjedy5bzuPEkM/3hDBpjVA9C14MncZ9RCfDYvxL3CRfg9uzU6wzwHV9FVBmgwb6Uo/Ekk3LlhIgAx18/f9dvuqV2y4fRr3trREAWyZcABdAOQBsKoB2ANhRAOwBtKIB2ANpQAO0AtBF7GbIpe+bXQkSAl9cPCTf/QuSbYKvZKP2okc0XNRcbBMmfARRAOwBtkhdApQ3mXHTbxcH3+fauEkPyGQBtMfkO/7W7B0eHxXWVzfNoCokVlgF2esc4X07yJSByCNqp7mODAJYBoWsWdQaIvAv41C9q4Tmif5U1Zjcx0IsmhBBCCDHGmG+iE2SZJ7yrjgAAAABJRU5ErkJggg=="}};
+for(const a of Object.values(ASSETS)){a.image=new Image();a.image.onload=()=>{if(W&&scene)drawLocal()};a.image.src=a.src}
+function sprite(name,x,y,scale=84/64){let a=ASSETS[name];if(!a?.image.complete||!a.image.naturalWidth)return;lx.imageSmoothingEnabled=false;lx.drawImage(a.image,Math.round(x-a.anchor[0]*scale),Math.round(y-a.anchor[1]*scale),Math.round(a.width*scale),Math.round(a.height*scale))}
+const SERVICES={
+  market:{label:'Marché',dialog:'marketDialog',x:1,y:1,entry:{x:1,y:2}},
+  tavern:{label:'Taverne',dialog:'recruitDialog',x:4,y:1,entry:{x:4,y:2}},
+  yard:{label:'Chantier naval',dialog:'yardDialog',x:1,y:4,entry:{x:1,y:5}},
+  cartographer:{label:'Cartographe',dialog:'chartDialog',x:4,y:4,entry:{x:4,y:5}}
+};
+const UPGRADES={sails:{label:'Voiles',cost:65,wood:3,iron:0,desc:'Vitesse +20 % par niveau'},cargo:{label:'Cale',cost:45,wood:5,iron:0,desc:'Capacité +20 unités par niveau'},quarters:{label:'Quartiers d’équipage',cost:60,wood:4,iron:0,desc:'+2 places de marin par niveau'},lookout:{label:'Vigie',cost:40,wood:3,iron:0,desc:'Portée de découverte +15 unités par niveau'}};
+const GOODS=['wood','food','iron'], NAMES={wood:'Bois',food:'Vivres',iron:'Fer'}, BASE={wood:8,food:5,iron:13}, SIZE=240, VISION=65, KEY='archipel-mvp-v2', LEGACY_KEY='archipel-mvp-v1';
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+function rng(s){let a=hash(s);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const starters=[{id:'p0',name:'Port-Libre',x:52,y:85,port:true,prod:'food'},{id:'p1',name:'Boisvert',x:153,y:49,port:true,prod:'wood'},{id:'p2',name:'Rochefer',x:180,y:170,port:true,prod:'iron'},{id:'i0',name:'Île des Brumes',x:110,y:126},{id:'i1',name:'Récif des Lanternes',x:58,y:187},{id:'i2',name:'Anse du Silence',x:209,y:90}];
+const motifs=[{name:'La tempête des Cendres',past:'Une tempête a détruit plusieurs pontons à Port-Libre.',cause:'Le bois de construction manque à Port-Libre.',good:'wood',port:'p0',clue:'Un journal de charpentier abandonné sur l’île des Brumes décrit la tempête et les réparations nécessaires.'},{name:'Le convoi disparu',past:'Un convoi de minerai n’est jamais arrivé à Boisvert.',cause:'Le fer se raréfie à Boisvert.',good:'iron',port:'p1',clue:'Un registre retrouvé sur l’île des Brumes révèle que le convoi a été détourné par une tempête.'},{name:'La mauvaise récolte',past:'Des pluies exceptionnelles ont détruit les récoltes de Rochefer.',cause:'Rochefer manque de vivres.',good:'food',port:'p2',clue:'Une lettre abandonnée sur l’île des Brumes confirme les pertes agricoles et appelle à l’aide.'}];
+let W,paused=false,storageOK=true;let scene=null,localPos={x:0,y:0},path=[],notice='',pendingService=null;
+function all(){return Object.values(W.chunks).flat()};function island(id){return all().find(i=>i.id===id)}function ports(){return all().filter(i=>i.port)}function pactPorts(){return W.chunks['0,0'].filter(i=>i.port)}function msg(t){W.log.unshift({t:W.time,msg:t});W.log=W.log.slice(0,50)}
+const CREW_ART=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB1ElEQVR4nO2aPUjDUBSFT4t18gfFxaXuunWxkDqIYBE7+LNowUEXBRcnkeIoRZxcBF10EKqLP0NFKoiDDdSlm+52cRFFHR3iIqWxtLy2794nvPtNCbzknndybvKSFhAEQRAEQRAEQRAEwTYCnMWOEzFPZdxCNs+mK8hV6L9ivQHkUVONfS2o28H6BFhvQBtHkchavKnjirs5zUqqYXncJJ3Bpu4DGfeJXJ/1LcC24JhwIt5Bak5p7HL6FNdukUWb9QlgN2B8I8Ndsi7sBtxsJ7lL1kVawLQA0xgz4PAoa6q0D2MGLC0mTJX2wfKsdZxhDwC68K00/hMhAIDrPpDrY3kXAICVnhDwOzEV9t/VzGoV62+CpBFr9WNIJVQfRqxPgBhgWoBpxADTAkzDtg4AgPO31/L25mqsvL21l68aO9Pbx6LJ+gSQrgNKVzu+dcB8+kz52JPUrG8/PLlOopW1BYLtHb79+7vbAACMjI5pWzA1ivUtQJqAytg2epWpIv8X6xNA7nI8OlTzyheev6YBIDrQeVFrTK7waPevw9394SnK85MaoEs8pQlkBugWTWUCaX/pFP3xUrrUda5KSFtAl2iqyQPMf5NrJBGUkxYEQRAEQQCAHztXV6yUhyQTAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB00lEQVR4nO2asUvDUBDGv5QoDtXOOqirVEVcWoiCQUHcVPQf0FEoODjZwaFODoKgm39BRd1EUCpooV1ErMVVHXRWF0GhTg2JtSWt7+4J737TS3N59+XrXfKSFhAEQRAEQRAEQRAEwTQszmSL61uVMHHZzTU2XRGuRP8V4w0gL7WwZV8P6nYwvgKMN8DmSLLhfrR2XK5DsZJaWG43I0MDLV0Hbkr35PqMbwG2BceMM1pJTQ2Git05u8NJ/ppFm/EVwG7A6uEtd8qGsBuwPT/MnbIh0gK6BehGmwHF8oOu1AG0GZCI9+tKHYDlXus4iQoAdOEzVPwb2gAA+XyRXB/LswAA9EwshI6NAni+OKAT48P4iyBpif31ZYgfqhcjxleAGKBbgG7EAN0CdMO2DgCAr9y+N06vjHnjzO5VTaztLrNokgqgnHzJLgW2M1bMG6f2fPt8n1dJ/zg2q1aaB2sLRNqjge3L3LkFAOPupLIFU7MY3wJsb4V/+5YbVUB1HzVSAdQJppPxuv1deHyfA4BkX+dRvZjTQtnsX4dj3b2zlPOTGqBKPKUJZAaoFk1lAml/qRT9+vJ0rGouP6QtoEo01ckDzH+Ta6YiKE9aEARBEAQBAL4B3QVa5cLg6d0AAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB0klEQVR4nO2aPywDYRjGnzaY/JkkLAwm6daBxiHEIMJALMLEoKQJc0UiEtGZpKEdmIhFGIgYhOCkDN0ak4GFxITRcLamp2lzV9/7fpLv/U3X5L17n3vuee++XgsIgiAIgiAIgiAIgmAaAc5ms+uTjpe69NI+m64gV6P/ivEGkEfNa+xLQT0OxifAeAOqOJosdrRXtN/Gw6NiJcWwPG5WJ7oqug+sHNyR6zN+BNgWHENW2NlNRD3VTsdTOLOzLNqMTwC7AX2xLe6WZWE34Co5z92yLDICugXoRpsB25t7ulq70GbA3MKUrtYuWJ61ltXpAEA9vj3Vf6IaAGDb9+T6WL4LAEBouM1Xfe70iUiJG+NvgqQR++vLkEKoXowYnwAxQLcA3YgBugXohm0dAADvJ9n89nKsO7+9lrwtqm0cCbNoMj4BpOuAt+uUax0wHt/xvO9hYsb1uak3SqKVdQSCNbWuzzeXFwEA6OkfULZg8ovxI0CagMLY+r3KVJH/jfEJIHd5MBIqeeUzz19jABBprTsqVXOeyZn963BDc8so5fFJDVAlntIEMgNUi6YygXS+VIr+eH05VnWsQkhHQJVoqpMHmP8m5ycRlCctCIIgCIIAAD8kS1djiYqIdgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB00lEQVR4nO2avy9DURTHvxVMqMGASA0Gg5AQokkZxCAW2j/BYpEYJGIxWkRiIzZ/QquLGMTASyqERGMwdNAIjRj8GA21PX2p17T1zrlN7vcz3bbn3vN9357z3u17BQghhBBCCCGEEGIbIc1k6Z3FYjVxC+tHarqatBI1KtYbIF5q1Za9H9LtYH0FWG9As0aSgdHxuublbq8DVlKOyuVmYmSorvPA1d29uD7rW0BtwzEfGysmhvuqik1mn3Ds3Khos74C1A3YdfLaKSuibsBaLKKdsiJsAdMCTGPMgOe3d1OpPRgzoLer01RqDyrX2lhssggAHfiuKv4TLQAAx7kU16fyWwAANuLdNcVvpwpCSrxYfxIULbH/3gwpRerGiPUVQANMCzANDTAtwDRq+wAAOEw+uOPNlSl3vLV3URa7lBhU0cQKkFy8kPNuA15DYXe8up/9/aDkfb+5Uqi2QFNrm+f1+dlpCACmZ2Z1jvYP2AKSiy8fpN3ta63fculcSayvAHGX56L+T4Uyj18JAIj2tyf9Yk4ysk+HGr4Cwj2RuOT6ogYEJV7SBDEDghYtZYJofwUp+uMlnwpqrVJEWyAo0VIHDyj/Ta6WipA8aEIIIYQQAPgBN09atULcxv4AAAAASUVORK5CYII="];
+const ROLES={rest:'Repos',navigation:'Navigation',fishing:'Pêche',lookout:'Vigie',repair:'Entretien',harvest:'Récolte'};
+const SKILLS={navigation:'Navigation',fishing:'Pêche',lookout:'Observation',repair:'Charpenterie',harvest:'Récolte'};
+const FIRST=['Mira','Thomas','Rose','Jack','Éloi','Nora','Morgan','Lina','Oscar','Ada','Marin','Nils','Alma','Robin','Sam','Iris'];
+const LAST=['Reed','Sullivan','Morgan','Vent-Debout','Roche','Dunes','Marée','Boisclair','Sorel','Grève','Rive','Flint'];
+const SPECIALTIES=Object.keys(SKILLS);
+function makeSailor(id,key){let r=rng(W.seed+'|sailor|'+key),spec=SPECIALTIES[Math.floor(r()*SPECIALTIES.length)],skills=Object.fromEntries(SPECIALTIES.map(k=>[k,20+Math.floor(r()*31)+(k===spec?30:0)]));return{id,name:FIRST[Math.floor(r()*FIRST.length)]+' '+LAST[Math.floor(r()*LAST.length)],skills,portrait:Math.floor(r()*4),role:'rest',work:0,wageHours:0,debt:0,experience:{},specialty:spec,contribution:{food:0,wood:0,harvest:0,repair:0}}}
+function members(){return W.ship.sailors||[]}
+function syncCrew(){W.ship.crew=members().length}
+function active(role){return members().filter(m=>m.role===role&&!m.debt)}
+function bestSkill(role){return Math.max(0,...active(role).map(m=>m.skills[role]))}
+function navBonus(){return bestSkill('navigation')*.0025}
+function lookoutBonus(){return Math.round(bestSkill('lookout')*.2)}
+function fishHours(m){return 18-m.skills.fishing*.12}
+function gain(m,k,n=1){m.experience[k]=(m.experience[k]||0)+n;while(m.experience[k]>=10&&m.skills[k]<100){m.experience[k]-=10;m.skills[k]++}if(m.skills[k]>=100)m.experience[k]=0}
+function candidates(p){W.hirePools??={};if(!W.hirePools[p.id]){W.hirePools[p.id]={serial:3,people:[0,1,2].map(n=>makeSailor(p.id+'-'+n,p.id+'-'+n))}}return W.hirePools[p.id]}
+function setRole(id,role){let m=members().find(m=>m.id===id);if(!m||!Object.hasOwn(ROLES,role)||m.role===role)return;m.role=role;m.work=0;msg(m.name+' : '+ROLES[role]+'.');reveal();render();save(false)}
+function crewTick(){let s=W.ship,atSea=!docked()&&!scene;
+ for(let m of members()){
+  m.wageHours++;if(m.wageHours>=24){m.wageHours-=24;m.debt+=CONFIG.wagePerDay}
+  if(m.debt&&s.gold>=m.debt){s.gold-=m.debt;m.debt=0}
+  if(m.debt){if(m.wageHours===0)msg(m.name+' suspend son travail : solde impayée.');continue}
+  if(m.role==='fishing'&&atSea&&canStow('food')){m.work++;if(m.work>=fishHours(m)){m.work-=fishHours(m);s.inv.food++;m.contribution.food++;gain(m,'fishing');if(s.inv.food===1)msg(m.name+' a pêché de quoi ravitailler le navire.')}}
+  if(m.role==='repair'&&s.hp<=CONFIG.repairThreshold&&s.inv.wood>=repairCost()){m.work++;if(m.work>=4){m.work=0;let amount=Math.min(100-s.hp,10+Math.floor(m.skills.repair/10));const wood=repairCost();s.inv.wood-=wood;s.hp+=amount;m.contribution.repair+=amount;gain(m,'repair');msg(m.name+' répare la coque : +'+amount+' %, '+wood+' bois.')}}
+  if(m.role==='repair'&&(s.hp>CONFIG.repairThreshold||s.inv.wood<repairCost()))m.work=0;
+  if(m.role==='navigation'&&s.target&&!scene)gain(m,'navigation',.2);
+  if(m.role==='lookout'&&s.target&&!scene)gain(m,'lookout',.2);
+ }
+}
+function normalize(){let s=W.ship;normalizeFittings(s);
+ const occupied=Object.values(fittingSlots).find(slot=>s.deckPosition&&sameDeckTile(slot,s.deckPosition));
+ if(occupied)s.deckPosition={...occupied.access};
+ if(!isDeckWalkable(s.deckPosition))s.deckPosition={...deckStart};s.upgrades={sails:0,cargo:0,quarters:0,lookout:0,...s.upgrades};W.cartography??={surveyed:{...W.seen},sold:{},purchased:{}};W.cartography.surveyed??={...W.seen};W.cartography.sold??={};W.cartography.purchased??={};W.contracts??={active:null,completed:{}};W.contracts.completed??={};pendingService=null;if(!Array.isArray(s.sailors)){s.sailors=Array.from({length:Math.max(0,Number(s.crew)||0)},(_,n)=>makeSailor('legacy-'+n,'legacy-'+n))}for(let m of s.sailors){m.skills.repair??=m.skills.maintenance??20;m.skills.harvest??=m.skills.gathering??20;m.role=Object.hasOwn(ROLES,m.role)?m.role:'rest';m.work??=0;m.wageHours??=0;m.debt??=0;m.experience??={};m.contribution={food:0,wood:0,harvest:0,repair:0,...m.contribution}}W.hirePools??={};syncCrew();}
+function level(k){return W.ship.upgrades?.[k]||0}function vision(){return VISION+15*level('lookout')+lookoutBonus()}function crewLimit(){return fittingCrewLimit()}
+function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalize();rebuildChart();$('seed').value=seed;generate(0,0);const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
+function appendOutpost(cx, cy, islands) {
+  const blockX = Math.floor(cx / 2), blockY = Math.floor(cy / 2);
+  const candidates = [
+    [blockX * 2, blockY * 2], [blockX * 2 + 1, blockY * 2],
+    [blockX * 2, blockY * 2 + 1], [blockX * 2 + 1, blockY * 2 + 1]
+  ].filter(([x, y]) => Math.max(Math.abs(x), Math.abs(y)) > 1);
+  if (!candidates.length) return;
+
+  // Separate random streams preserve the original islands and make the result independent of visit order.
+  const roll = rng(W.seed + '|outpost-block|' + blockX + ',' + blockY);
+  const [x, y] = candidates[Math.floor(roll() * candidates.length)];
+  if (cx !== x || cy !== y) return;
+
+  const key = cx + ',' + cy, id = 'harbor:' + key;
+  if (islands.some(i => i.id === id)) return;
+  const r = rng(W.seed + '|outpost|' + key);
+  const prod = GOODS[Math.floor(r() * GOODS.length)];
+  const names = {wood:['des Pins', 'des Cèdres'], food:['des Pêcheurs', 'des Marées'], iron:['de la Forge', 'des Forges']};
+  const name = 'Comptoir ' + names[prod][Math.floor(r() * 2)] + ' (' + cx + ', ' + cy + ')';
+  islands.push({
+    id, name, x:cx * SIZE + 161 + r() * 22, y:cy * SIZE + 177 + r() * 23, shape:r(),
+    port:true, outpost:true, prod,
+    stock:Object.fromEntries(GOODS.map(g => [g, g === prod ? 62 : 30]))
+  });
+}
+
+function updatePortStocks(p) {
+  if (p.outpost) {
+    // Small local supply keeps isolated ports usable without diverting the starter merchants.
+    for (const g of GOODS) {
+      if (g === p.prod) {
+        if (p.stock[g] < 110) p.stock[g] = Math.min(110, p.stock[g] + 8);
+      } else {
+        p.stock[g] += clamp(16 - p.stock[g], -2, 2);
+      }
+    }
+    return;
+  }
+  for (const g of GOODS) p.stock[g] = Math.max(0, p.stock[g] - (g === p.prod ? 0 : 3));
+  p.stock[p.prod] = Math.min(180, p.stock[p.prod] + 12);
+}
+function generate(cx,cy){let key=cx+','+cy;if(W.chunks[key])return;const r=rng(W.seed+'|chunk|'+key);let a=[];if(cx===0&&cy===0){a=starters.map(p=>({...p,shape:r(),stock:p.port?Object.fromEntries(GOODS.map(g=>[g,g===p.prod?95:30])):null}));}else{const count=1+Math.floor(r()*3);for(let n=0;n<count;n++){let id=`${key}:${n}`;a.push({id,name:['Anse','Îlot','Île','Récif'][Math.floor(r()*4)]+' '+['du Vent','des Goélands','de Corail','des Sables','du Levant','des Roches'][Math.floor(r()*6)]+' '+Math.abs(hash(id)%997),x:cx*SIZE+35+(n%2)*100+r()*45,y:cy*SIZE+35+Math.floor(n/2)*100+r()*55,shape:r(),port:false,stock:null})}}appendOutpost(cx,cy,a);W.chunks[key]=a}
+function reveal(){let p=W.ship,cx=Math.floor(p.x/SIZE),cy=Math.floor(p.y/SIZE);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){let nearX=clamp(p.x,x*SIZE,(x+1)*SIZE),nearY=clamp(p.y,y*SIZE,(y+1)*SIZE);if(Math.hypot(p.x-nearX,p.y-nearY)<=vision()+20)generate(x,y)}for(let i of all())if(dist(i,p)<=vision()&&!W.cartography.surveyed[i.id]){W.seen[i.id]=true;W.cartography.surveyed[i.id]=true;W.stats.discoveries++;msg('Découverte : '+i.name)}for(let x=Math.floor((p.x-vision())/10);x<=Math.floor((p.x+vision())/10);x++)for(let y=Math.floor((p.y-vision())/10);y<=Math.floor((p.y+vision())/10);y++)if(!W.cells[x+','+y]&&dist(p,{x:x*10+5,y:y*10+5})<=vision()){W.cells[x+','+y]=1;indexChartCell(x,y)}}
+function price(p,g,side){let v=BASE[g]*Math.sqrt(40/Math.max(1,p.stock[g]));return Math.max(1,side==='buy'?Math.ceil(clamp(v,BASE[g]*.45,BASE[g]*3)*1.12):Math.floor(clamp(v,BASE[g]*.45,BASE[g]*3)*.88))}
+function near(){return all().find(i=>W.seen[i.id]&&dist(i,W.ship)<5)}function docked(){return !W.ship.target?near():null}function servicePort(){let p=docked();return p?.port&&(!scene||scene===p.id)?p:null}function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}function capacity(){return 65+20*level("cargo")}function trade(g,side){let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);render()}
+function move(o,t,speed){let d=dist(o,t);if(d<=speed){o.x=t.x;o.y=t.y;return true}o.x+=(t.x-o.x)*speed/d;o.y+=(t.y-o.y)*speed/d;return false}
+function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.target);if(dist(n,p)<0.001){n.at=p.id;n.target=null;if(n.goods){let v=price(p,n.goods,'sell')*n.qty;p.stock[n.goods]+=n.qty;n.gold+=v;W.stats.npcTrades++;msg(`${n.name} livre ${n.qty} ${NAMES[n.goods].toLowerCase()} à ${p.name}.`);n.goods=null;n.qty=0}n.wait=2}return}let src=island(n.at),best=null;for(let dst of pactPorts())if(dst.id!==src.id)for(let g of GOODS){let q=Math.min(12,Math.max(0,src.stock[g]-12),Math.floor(n.gold/price(src,g,'buy')));let margin=q*(price(dst,g,'sell')-price(src,g,'buy'))-Math.ceil(dist(src,dst)/20);if(q>0&&margin>0&&(!best||margin>best.margin))best={dst,g,q,margin}}if(best){n.gold-=best.q*price(src,best.g,'buy');src.stock[best.g]-=best.q;n.goods=best.g;n.qty=best.q;n.target=best.dst.id;n.at=null}else{n.wait=4}}
+function navigationSpeed(){let s=W.ship;return CONFIG.shipSpeed*(1+.2*level("sails"))*(1+navBonus())*(s.inv.food>0?1:.5)*(.55+.45*s.hp/100)}
+function advanceNavigation(dt){let s=W.ship,arrived=false;if(s.target&&!scene){if(move(s,s.target,navigationSpeed()*dt)){s.target=null;reveal();let i=near();if(i)msg('Arrivée : '+i.name);arrived=true}}for(let n of W.npcs)if(n.target)move(n,island(n.target),CONFIG.npcSpeed*dt);return arrived}
+function portShoreLeave() {
+  return !!scene && !!island(scene)?.port;
+}
+
+function consumeShipProvisions() {
+  const ship=W.ship;
+  ship.foodHours=(ship.foodHours||0)+1+ship.crew;
+  const consumed=Math.floor(ship.foodHours/CONFIG.foodPersonHours);
+  ship.foodHours%=CONFIG.foodPersonHours;
+  if(!consumed)return;
+  const before=ship.inv.food;
+  ship.inv.food=Math.max(0,before-consumed);
+  if(before>0&&ship.inv.food===0)msg('Les vivres sont épuisés : navigation ralentie.');
+}
+
+function tick() {
+  W.time++;
+  const inPort=portShoreLeave();
+  if(!inPort)consumeShipProvisions();
+  if(W.time%8===0)for(const p of ports())updatePortStocks(p);
+  if(!inPort)crewTick();
+  for(const n of W.npcs)npcTick(n);
+  reveal();
+  if(W.time%10===0)save(false);
+  render();
+}
+function repair() {
+  const ship=W.ship,cost=repairCost();
+  if(scene||ship.inv.wood<cost||ship.hp>=100)return;
+  ship.inv.wood-=cost;
+  ship.hp=Math.min(100,ship.hp+15+Math.floor(bestSkill('repair')/10));
+  msg('Réparation de la coque : '+cost+' bois.');
+  render();
+}
+function recruit(id){let s=W.ship,p=servicePort();if(!p||s.gold<CONFIG.hireCost||s.crew>=crewLimit())return;let pool=candidates(p),i=pool.people.findIndex(m=>m.id===id);if(i<0)return;let m=pool.people.splice(i,1)[0];s.gold-=CONFIG.hireCost;s.sailors.push(m);syncCrew();let serial=pool.serial++;pool.people.push(makeSailor(p.id+'-'+serial,p.id+'-'+serial));msg(m.name+' rejoint l’équipage. Affectez-lui une tâche.');render();save(false)}
+function addTestSailor(){let s=W.ship;if(members().length>=crewLimit())return;let id='test-'+Date.now();let m=makeSailor(id,id);m.name='Marin test';m.specialty='fishing';m.skills={navigation:1,fishing:3,lookout:1,repair:2,harvest:1};s.sailors.push(m);syncCrew();msg('Un marin de test rejoint gratuitement l’équipage pour valider l’autonomie.');render();save(false)}
+function dismiss(id){let s=W.ship,m=members().find(m=>m.id===id);if(!servicePort()||!m||m.debt||!confirm('Libérer '+m.name+' de son engagement ?'))return;s.sailors=s.sailors.filter(a=>a.id!==id);syncCrew();msg(m.name+' quitte l’équipage au port.');render();save(false)}
+function land(){let i=docked();if(!i)return;W.ship.target=null;resetDeck();scene=i.id;chartOnShore=false;localPos={x:0,y:0};path=[];pendingService=null;notice='';localGrid(i);msg('Débarquement : '+i.name);render()}
+const BOARD_AT_LANDING=Symbol('board at landing');
+
+function goBack() {
+  if(!scene)return;
+  closeServices();
+  walkTo(0,0,BOARD_AT_LANDING);
+}
+
+function walkTo(x,y,action=null) {
+  if(!scene)return;
+  const place=island(scene), cells=localGrid(place);
+  const walkable=(a,b)=>cells.some(c=>c.x===a&&c.y===b&&c.kind!=='rock'&&!SERVICES[c.kind]);
+  if(!walkable(x,y))return;
+  const queue=[{...localPos,steps:[]}], visited=new Set([localPos.x+','+localPos.y]);
+  for(let n=0;n<queue.length;n++) {
+    const current=queue[n];
+    if(current.x===x && current.y===y) {
+      path=current.steps;
+      pendingService=action;
+      notice=action===BOARD_AT_LANDING
+        ? (place.port?'Retour à bord · en chemin vers le quai.':'Retour à bord · en chemin vers la plage.')
+        : action?'Direction : '+SERVICES[action].label:'';
+      render();
+      finishWalk();
+      return;
+    }
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const nextX=current.x+dx,nextY=current.y+dy,key=nextX+','+nextY;
+      if(visited.has(key)||!walkable(nextX,nextY))continue;
+      visited.add(key);
+      queue.push({x:nextX,y:nextY,steps:[...current.steps,{x:nextX,y:nextY}]});
+    }
+  }
+  if(!path.length) {
+    notice='Chemin inaccessible.';
+    render();
+  }
+}
+
+function finishWalk() {
+  if(path.length||!pendingService)return;
+  const action=pendingService;
+  pendingService=null;
+  notice='';
+  if(action===BOARD_AT_LANDING) {
+    scene=null;
+    chartOnShore=false;
+    render();
+  } else openService(SERVICES[action].dialog);
+}
+
+function visitService(kind){let v=SERVICES[kind];if(!servicePort())return;if(!scene){openService(v.dialog);return}walkTo(v.entry.x,v.entry.y,kind)}
+
+function harvest() {
+  if(!scene||path.length)return;
+  const cell=localGrid(island(scene)).find(c=>c.x===localPos.x&&c.y===localPos.y);
+  if(!cell?.qty)return;
+  if(cell.kind==='clue') {
+    W.quest=1;
+    cell.qty=0;
+    msg('Témoignage retrouvé : '+W.story.clue);
+    render();
+    return;
+  }
+  const good=cell.kind==='tree'?'wood':'food';
+  if(!canStow(good))return;
+  W.ship.inv[good]++;
+  cell.qty--;
+  W.stats.harvest++;
+  let extra=0;
+  for(const sailor of active('harvest')) {
+    if(!cell.qty||!canStow(good))break;
+    cell.qty--;
+    W.ship.inv[good]++;
+    W.stats.harvest++;
+    sailor.contribution.harvest++;
+    gain(sailor,'harvest');
+    extra++;
+  }
+  msg('Récolte : '+NAMES[good]+(extra?' (+'+extra+' avec l’équipage)':''));
+  render();
+}
+function report(){if(W.quest!==1||!servicePort())return;W.quest=2;W.ship.gold+=65;msg('Témoignage remis au port. Récompense : 65 PO. La chronique est complétée.');render()}
+function snapshot() {
+  W.playerScene = scene;
+  W.playerDeck = deckVisible() || deckChartVisible();
+  W.playerLocalPos = localPos;
+  return JSON.stringify(W);
+}
+
+function save(manual = true) {
+  try {
+    localStorage.setItem(KEY, snapshot());
+    storageOK = true;
+    if (manual) {
+      msg('Sauvegarde locale enregistrée.');
+      render();
+    }
+  } catch (error) {
+    storageOK = false;
+    if (manual) {
+      msg('Stockage local indisponible dans ce navigateur.');
+      render();
+    }
+  }
+}
+
+function loadWorld(raw) {
+  const next = JSON.parse(raw);
+  if (!next?.stats || !next.ship?.inv || !next.chunks?.['0,0'] || !next.cells || !next.seen ||
+      !next.local || !Array.isArray(next.npcs) || !Array.isArray(next.log) || !next.story ||
+      typeof next.seed !== 'string' || !Number.isFinite(next.time) ||
+      ![next.ship.x, next.ship.y, next.ship.gold, next.ship.hp, ...GOODS.map(g => next.ship.inv[g])].every(Number.isFinite)) {
+    throw new Error('Sauvegarde Archipel invalide');
+  }
+  const target = next.ship.target;
+  if (target != null && ![target.x, target.y].every(Number.isFinite)) {
+    throw new Error('Cap de sauvegarde invalide');
+  }
+  const islands = Object.values(next.chunks).flat();
+  const ids = new Set(islands.map(i => i.id));
+  const nextScene = next.playerScene || null;
+  const nextPosition = next.playerLocalPos || {x:0, y:0};
+  const knownLocations = [nextScene, target?.portId, next.story.port, next.contracts?.active?.origin, next.contracts?.active?.destination,
+    ...next.npcs.map(n => n.target || n.at)];
+  if (!starters.every(i => ids.has(i.id)) || knownLocations.some(id => id && !ids.has(id)) ||
+      (nextScene && (!Number.isInteger(nextPosition.x) || !Number.isInteger(nextPosition.y) ||
+        [nextPosition.x,nextPosition.y].some(n => n < 0 || n > 6)))) {
+    throw new Error('Destinations de sauvegarde invalides');
+  }
+
+  const previous = {world:W, scene, localPos, path, notice, pendingService, chartCamera, chartOnShore, deckView};
+  try {
+    W = next;
+    W.ship.foodHours ??= 0;
+    normalize();
+    for (const [key, list] of Object.entries(W.chunks)) {
+      const [x,y] = key.split(',').map(Number);
+      appendOutpost(x, y, list);
+    }
+    rebuildChart();
+    scene = nextScene;
+    resetDeck(!scene && uiMode==='play' && next.playerDeck===true?'deck':'closed');
+    chartOnShore = false;
+    localPos = nextPosition;
+    path = [];
+    notice = '';
+    $('seed').value = W.seed;
+    render();
+  } catch (error) {
+    W = previous.world;
+    ({scene, localPos, path, notice, pendingService, chartOnShore} = previous);
+    resetDeck(previous.deckView);
+    if (W) {
+      rebuildChart();
+      syncChartMode();
+      chartCamera = previous.chartCamera;
+      $('seed').value = W.seed;
+      render();
+    }
+    throw error;
+  }
+}
+
+$('exportSave').onclick = () => {
+  const url = URL.createObjectURL(new Blob([snapshot()], {type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'archipel-sauvegarde.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('saveTransferStatus').textContent = 'Export de la partie en cours demandé au navigateur.';
+};
+$('importSave').onchange = async e => {
+  const input = e.target, file = input.files[0];
+  if (!file) return;
+  const status = $('saveTransferStatus');
+  try {
+    const raw = await file.text();
+    loadWorld(raw);
+    save(false);
+    status.textContent = storageOK ? 'Partie importée et enregistrée sur cet appareil.'
+      : 'Partie importée pour cette session. Le stockage local est indisponible.';
+  } catch (error) {
+    status.textContent = 'Ce fichier ne contient pas une sauvegarde Archipel valide.';
+  } finally {
+    input.value = '';
+  }
+};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const maritime = $('maritime');
+const fullscreenDialog = $('mapFullscreen');
+let labNativeFullscreen=false;
+const portList = $('knownPortsList');
+const CHART_CELL = 10;
+const CHART_ZOOM = 2.2;
+const chartSectors = new Map();
+let chartBounds = null;
+let chartMode = 'centered';
+let chartCamera = null;
+let chartDrag = null;
+let portRows = [];
+let mapLabels = [];
+
+function includePoint(bounds, x, y) {
+  if (!bounds) return {minX:x, minY:y, maxX:x, maxY:y};
+  bounds.minX = Math.min(bounds.minX, x);
+  bounds.minY = Math.min(bounds.minY, y);
+  bounds.maxX = Math.max(bounds.maxX, x);
+  bounds.maxY = Math.max(bounds.maxY, y);
+  return bounds;
+}
+
+function indexChartCell(x, y) {
+  const size = SIZE / CHART_CELL;
+  const sectorX = Math.floor(x / size), sectorY = Math.floor(y / size);
+  const key = sectorX + ',' + sectorY;
+  if (!chartSectors.has(key)) chartSectors.set(key, {x:sectorX * SIZE, y:sectorY * SIZE, cells:[]});
+  const worldX = x * CHART_CELL, worldY = y * CHART_CELL;
+  chartSectors.get(key).cells.push([worldX, worldY]);
+  chartBounds = includePoint(chartBounds, worldX, worldY);
+  includePoint(chartBounds, worldX + CHART_CELL, worldY + CHART_CELL);
+}
+
+function rebuildChart() {
+  chartSectors.clear();
+  chartBounds = null;
+  for (const key of Object.keys(W.cells)) indexChartCell(...key.split(',').map(Number));
+  chartCamera = null;
+}
+
+function fitChart(width, height, points) {
+  const ship = W.ship;
+  const b = includePoint(chartBounds ? {...chartBounds} : null, ship.x, ship.y);
+  for (const i of points) includePoint(b, i.x, i.y);
+  return {
+    x:(b.minX + b.maxX) / 2, y:(b.minY + b.maxY) / 2,
+    scale:Math.min(CHART_ZOOM, Math.max(1, width - 86) / Math.max(120, b.maxX - b.minX),
+      Math.max(1, height - 108) / Math.max(120, b.maxY - b.minY))
+  };
+}
+
+function mapView(points = all().filter(i => W.seen[i.id])) {
+  const width = map.clientWidth || 840, height = map.clientHeight || 500;
+  const camera = chartMode === 'global' ? chartCamera || fitChart(width, height, points)
+    : {x:W.ship.x, y:W.ship.y, scale:CHART_ZOOM * Math.min(1, width / 840, height / 500)};
+  const {x, y, scale} = camera;
+  return {width, height, camera, scale,
+    X:value => width / 2 + (value - x) * scale,
+    Y:value => height / 2 + (value - y) * scale,
+    worldX:value => x + (value - width / 2) / scale,
+    worldY:value => y + (value - height / 2) / scale};
+}
+
+function mapLabel(text, x, y, width, {size=12, color='#fff1d2', border='#496d7c'} = {}) {
+  ctx.font = '600 ' + size + 'px system-ui';
+  ctx.textAlign = 'center';
+  const w = Math.min(width - 12, ctx.measureText(text).width + 12);
+  x = clamp(x, w / 2 + 6, width - w / 2 - 6);
+  ctx.fillStyle = '#0c1e2bf5';
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - size - 3, w, size + 8, 5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y, w - 10);
+  return {left:x - w / 2, right:x + w / 2, top:y - size - 3, bottom:y + 5};
+}
+
+function drawBoat(x, y, sail, size = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.fillStyle = '#8d6247';
+  ctx.beginPath();
+  ctx.moveTo(-11, 3);
+  ctx.lineTo(11, 3);
+  ctx.lineTo(6, 9);
+  ctx.lineTo(-6, 9);
+  ctx.fill();
+  ctx.fillStyle = sail;
+  ctx.beginPath();
+  ctx.moveTo(0, -14);
+  ctx.lineTo(0, 2);
+  ctx.lineTo(9, 2);
+  ctx.fill();
+  ctx.fillRect(-1, -15, 2, 20);
+  ctx.restore();
+}
+
+function drawIsland(i, x, y, size) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.fillStyle = '#cfb67b';
+  ctx.beginPath();
+  for (let j = 0; j < 9; j++) {
+    const a = j * Math.PI * 2 / 9, r = 12 + 5 * Math.sin(j * 2.7 + i.shape * 8);
+    ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r * .75);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#76a375';
+  ctx.beginPath();
+  ctx.ellipse(0, -2, 10, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  if (i.port) {
+    ctx.fillStyle = i.id === 'p0' ? '#fff1aa' : '#f0d093';
+    ctx.fillRect(-5, -8, 10, 9);
+    ctx.fillStyle = '#bd7650';
+    ctx.beginPath();
+    ctx.moveTo(-8, -8);
+    ctx.lineTo(0, -15);
+    ctx.lineTo(8, -8);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawCourse(ship, view) {
+  const {X, Y} = view;
+  const tx = X(ship.target.x), ty = Y(ship.target.y);
+  ctx.strokeStyle = '#f6d293';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 5]);
+  ctx.beginPath();
+  ctx.moveTo(X(ship.x), Y(ship.y));
+  ctx.lineTo(tx, ty);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(tx, ty, 7, 0, Math.PI * 2);
+  ctx.moveTo(tx - 11, ty);
+  ctx.lineTo(tx + 11, ty);
+  ctx.moveTo(tx, ty - 11);
+  ctx.lineTo(tx, ty + 11);
+  ctx.stroke();
+}
+
+function drawChartWater(view, ship) {
+  const {width, height, X, Y, worldX, worldY, scale} = view;
+  ctx.fillStyle = '#142833';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#285468';
+  const left = worldX(0), right = worldX(width), top = worldY(0), bottom = worldY(height);
+  const step = CHART_CELL * scale;
+  for (const sector of chartSectors.values()) {
+    if (sector.x > right || sector.x + SIZE < left || sector.y > bottom || sector.y + SIZE < top) continue;
+    for (const [x, y] of sector.cells) ctx.fillRect(X(x), Y(y), step + .18, step + .18);
+  }
+  ctx.strokeStyle = '#8eb8c323';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 20; x < width; x += 43) {
+    for (let y = 18; y < height; y += 36) {
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 10, y);
+    }
+  }
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(X(ship.x), Y(ship.y), vision() * scale, 0, Math.PI * 2);
+  ctx.fillStyle = '#60a5ba55';
+  ctx.fill();
+  ctx.strokeStyle = '#bdd5db6b';
+  ctx.stroke();
+}
+
+function drawMap() {
+  if (!W || !chartVisible()) return;
+  const points = all().filter(i => W.seen[i.id]);
+  const view = mapView(points);
+  const {width, height, scale, X, Y} = view;
+  const density = Math.min(window.devicePixelRatio || 1, 2);
+  const pixelWidth = Math.round(width * density), pixelHeight = Math.round(height * density);
+  if (map.width !== pixelWidth) map.width = pixelWidth;
+  if (map.height !== pixelHeight) map.height = pixelHeight;
+  ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
+  const ship = W.ship, global = chartMode === 'global';
+  drawChartWater(view, ship);
+  if (ship.target) drawCourse(ship, view);
+  const markers = points.map(i => ({i, x:X(i.x), y:Y(i.y)}))
+    .filter(({x,y}) => x >= -16 && x <= width + 16 && y >= -16 && y <= height + 16);
+  const size = global ? clamp(scale * 1.22, .43, .95) : 1;
+  for (const {i,x,y} of markers) drawIsland(i, x, y, i.port ? Math.max(.69, size) : size);
+
+  mapLabels = [];
+  if (global) markers.sort((a,b) => Number(b.i.id === 'p0') - Number(a.i.id === 'p0') || Number(b.i.port) - Number(a.i.port));
+  for (const {i,x,y} of markers) {
+    const name = i.name + (W.cartography.purchased[i.id] && !W.cartography.surveyed[i.id] ? ' ?' : '');
+    ctx.font = '600 12px system-ui';
+    const half = Math.min(width - 12, ctx.measureText(name).width + 12) / 2;
+    const labelX = clamp(x, half + 6, width - half - 6);
+    const lineY = y > height - 42 ? y - 15 : y + 26 * size + 8;
+    if (global && mapLabels.some(r => r.right >= labelX - half - 3 && r.left <= labelX + half + 3
+      && r.bottom >= lineY - 17 && r.top <= lineY + 7)) continue;
+    const bounds = mapLabel(name, x, lineY, width, i.port ? {color:'#ffe5a9',border:'#a48150'} : {});
+    mapLabels.push({...bounds, island:i});
+  }
+
+  if (!global) {
+    for (const n of W.npcs) {
+      if (dist(n, ship) > vision()) continue;
+      drawBoat(X(n.x), Y(n.y), '#d2ded2', .85);
+      if (dist(n, ship) > 5) mapLabel(n.name, X(n.x), Y(n.y) - 16, width, {size:10});
+    }
+  }
+
+  drawBoat(X(ship.x), Y(ship.y), '#ffd16e');
+  if (global && X(ship.x) > 25 && X(ship.x) < width - 25 && Y(ship.y) > 28 && Y(ship.y) < height) {
+    mapLabel('Votre navire', X(ship.x), Y(ship.y) - 18, width, {size:11,border:'#ac874d'});
+  }
+  mapLabel('N ↑', 25, 25, width, {size:12,color:'#deedf0'});
+  const length = Math.pow(10, Math.floor(Math.log10(85 / scale)));
+  const ruler = (length * scale < 20 ? length * 5 : length);
+  const baseline = height - 14;
+  ctx.strokeStyle = '#d4e5e7';
+  ctx.lineWidth = 1.3;
+  ctx.beginPath();
+  ctx.moveTo(15, baseline - 3);
+  ctx.lineTo(15, baseline);
+  ctx.lineTo(15 + ruler * scale, baseline);
+  ctx.lineTo(15 + ruler * scale, baseline - 3);
+  ctx.stroke();
+  mapLabel(ruler.toLocaleString('fr-FR') + ' u', 15 + ruler * scale / 2, baseline - 8, width, {size:10,color:'#deedf0'});
+}
+
+function knownPorts() {
+  return ports().filter(p => p.id === 'p0' || W.seen[p.id])
+    .sort((a,b) => Number(b.id === 'p0') - Number(a.id === 'p0') || a.name.localeCompare(b.name, 'fr'));
+}
+
+function setCourse(target) {
+  if (scene) return;
+  const ship = W.ship;
+  ship.target = dist(ship, target) < .001 ? null : {x:target.x, y:target.y};
+  if (ship.target && target.port) {
+    ship.target.portId = target.id;
+    msg('Cap sur ' + target.name + '.');
+  }
+  render();
+  save(false);
+}
+
+function headToPort(id) {
+  const p = knownPorts().find(port => port.id === id);
+  if (p) setCourse(p);
+}
+
+function stopCourse() {
+  W.ship.target = null;
+  render();
+  save(false);
+}
+
+function sailingStatus() {
+  const ship = W.ship, target = ship.target;
+  const p = docked();
+  if (!target) return p ? (p.port ? 'À quai · ' : 'Au mouillage · ') + p.name : 'En mer';
+  const destination = target.portId && island(target.portId);
+  return (destination ? 'Cap sur ' + destination.name : 'Navigation en cours') +
+    ' · ' + Math.ceil(dist(ship, target) / navigationSpeed()) + ' s' + (paused ? ' · En pause' : '');
+}
+
+function updateMaritime() {
+  if (!chartVisible()) return;
+  const status = sailingStatus();
+  if ($('mapStatus').textContent !== status) $('mapStatus').textContent = status;
+  $('mapStop').hidden = !W.ship.target;
+  $('mapResume').hidden = !(paused && W.ship.target);
+  if ($('knownPorts').hidden) return;
+  const known = knownPorts();
+  if (known.length !== portRows.length || known.some((p,n) => portRows[n].id !== p.id || portRows[n].name !== p.name)) {
+    const focused = document.activeElement?.dataset.port;
+    portRows = known.map(p => {
+      const row = document.createElement('li');
+      const button = b(p.name, () => headToPort(p.id));
+      const detail = document.createElement('span');
+      button.dataset.port = p.id;
+      button.append(detail);
+      row.append(button);
+      return {id:p.id, name:p.name, row, detail, button};
+    });
+    portList.replaceChildren(...portRows.map(entry => entry.row));
+    portRows.find(entry => entry.id === focused)?.button.focus();
+  }
+  const current = docked();
+  for (let n = 0; n < known.length; n++) {
+    const p = known[n], {button, detail} = portRows[n];
+    const eta = Math.ceil(dist(W.ship, p) / navigationSpeed());
+    const here = current?.id === p.id, underway = W.ship.target?.portId === p.id;
+    const label = here ? 'À quai' : (underway ? 'En route · ' : '') + eta + ' s';
+    if (detail.textContent !== label) detail.textContent = label;
+    button.disabled = !!scene || here || underway;
+  }
+}
+
+function syncChartMode() {
+  const global = deckChartVisible();
+  const mode = global ? 'global' : 'centered';
+  if (chartMode !== mode) chartCamera = null;
+  chartMode = mode;
+  maritime.dataset.mode = mode;
+  $('mapChartTitle').hidden = !global;
+  $('mapBackToDeck').hidden = !global;
+  $('mapZoom').hidden = !global;
+}
+
+function zoomChart(factor) {
+  const {camera} = mapView();
+  chartCamera = {...camera, scale:clamp(camera.scale * factor, Math.min(.005, camera.scale), 4.4)};
+  drawMap();
+}
+
+function setExpanded(expanded) {
+  maritime.classList.toggle('is-expanded', expanded);
+  const button = $('mapFullscreenButton');
+  button.textContent = expanded ? 'Quitter le plein écran' : 'Plein écran';
+  button.setAttribute('aria-pressed', expanded);
+}
+
+async function toggleFullscreen() {
+  if (document.fullscreenElement === maritime) {
+    await document.exitFullscreen();
+    return;
+  }
+  if (fullscreenDialog.open) {
+    fullscreenDialog.close();
+    return;
+  }
+  if (maritime.requestFullscreen) {
+    try {
+      await maritime.requestFullscreen();
+      return;
+    } catch (error) {
+      // The in-page full-viewport mode also works when the browser declines fullscreen.
+    }
+  }
+  fullscreenDialog.append(maritime);
+  fullscreenDialog.showModal();
+  setExpanded(true);
+  $('mapFullscreenButton').focus();
+}
+
+document.addEventListener('fullscreenchange', () => {
+  const expanded=document.fullscreenElement===maritime;
+  if(!expanded && !labNativeFullscreen)return;
+  labNativeFullscreen=expanded;
+  setExpanded(expanded || fullscreenDialog.open);
+  if(!expanded && !fullscreenDialog.open && uiMode==='lab') $('mapFullscreenButton').focus({preventScroll:true});
+  drawMap();
+});
+fullscreenDialog.addEventListener('close', () => {
+  $('maritimeSlot').append(maritime);
+  setExpanded(false);
+  $('mapFullscreenButton').focus({preventScroll:true});
+  drawMap();
+});
+new ResizeObserver(drawMap).observe(map);
+
+$('mapBackToDeck').onclick = returnToDeck;
+$('mapHome').onclick = () => headToPort('p0');
+$('mapStop').onclick = stopCourse;
+$('mapResume').onclick = () => {paused = false; render()};
+$('mapFullscreenButton').onclick = toggleFullscreen;
+$('mapFit').onclick = () => {chartCamera = null; drawMap()};
+$('mapZoomIn').onclick = () => zoomChart(1.45);
+$('mapZoomOut').onclick = () => zoomChart(1 / 1.45);
+$('knownPortsButton').onclick = () => showPorts($('knownPorts').hidden);
+
+map.addEventListener('pointerdown', e => {
+  if (chartMode !== 'global' || !e.isPrimary || e.button !== 0) return;
+  chartDrag = {id:e.pointerId, x:e.clientX, y:e.clientY, camera:mapView().camera, moved:false};
+  map.setPointerCapture(e.pointerId);
+});
+map.addEventListener('pointermove', e => {
+  if (e.pointerId !== chartDrag?.id || !map.hasPointerCapture(e.pointerId)) return;
+  const dx = e.clientX - chartDrag.x, dy = e.clientY - chartDrag.y;
+  if (!chartDrag.moved && Math.hypot(dx, dy) < 6) return;
+  const start = chartDrag.camera;
+  chartDrag.moved = true;
+  map.classList.add('is-grabbing');
+  chartCamera = {x:start.x - dx / start.scale, y:start.y - dy / start.scale, scale:start.scale};
+  drawMap();
+});
+map.addEventListener('pointerup', () => map.classList.remove('is-grabbing'));
+map.addEventListener('pointercancel', () => {
+  chartDrag = null;
+  map.classList.remove('is-grabbing');
+});
+map.addEventListener('keydown', e => {
+  if (chartMode !== 'global') return;
+  const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if (!delta) return;
+  e.preventDefault();
+  const {camera} = mapView();
+  chartCamera = {...camera,x:camera.x + delta[0] * 45 / camera.scale,y:camera.y + delta[1] * 45 / camera.scale};
+  drawMap();
+});
+map.addEventListener('click', e => {
+  if (chartMode === 'global' && chartDrag?.moved) {chartDrag = null; return}
+  chartDrag = null;
+  const rect = map.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  const view = mapView();
+  const target = {x:view.worldX(x), y:view.worldY(y)};
+  let nearest = null, best = chartMode === 'global' ? 18 : 24;
+  for (const i of all()) {
+    if (!W.seen[i.id]) continue;
+    const distance = Math.hypot(view.X(i.x) - x, view.Y(i.y) - y);
+    if (distance < best) {nearest = i; best = distance}
+  }
+  const label = mapLabels.findLast(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  const point = best < 10 ? nearest : label?.island || nearest;
+  if (point || chartMode === 'centered') setCourse(point || target);
+});
+const CELL_X = 42, CELL_Y = 21, TILE_SCALE = 84 / 64;
+const iso = (x,y) => ({x:(x-y)*CELL_X, y:(x+y)*CELL_Y});
+const PORT_LAYOUT = 1;
+const spriteMasks = new Map();
+let localLabels = [];
+
+function localGrid(i) {
+  if (!W.local[i.id]) {
+    const roll = rng(W.seed + '|local|' + i.id);
+    const cells = [];
+    for (let y=0;y<7;y++) {
+      for (let x=0;x<7;x++) {
+        const v=roll();
+        const kind=x===0&&y===0?'landing':i.port?'street':v<.18?'tree':v<.28?'rock':v<.38?'food':'grass';
+        cells.push({x,y,kind,qty:kind==='tree'?3:kind==='food'?2:0});
+      }
+    }
+    if (i.id === 'i0') {
+      for (const cell of cells) {
+        if (((cell.y===0&&cell.x<=5)||(cell.x===5&&cell.y<=4)) && cell.kind==='rock') cell.kind='grass';
+      }
+      Object.assign(cells.find(c=>c.x===5&&c.y===4),{kind:'clue',qty:1});
+    }
+    W.local[i.id]=cells;
+  }
+  const cells = W.local[i.id];
+  if (i.port) arrangePort(i, cells);
+  return cells;
+}
+
+function arrangePort(port, cells) {
+  W.portLayouts ??= {};
+  if (W.portLayouts[port.id] === PORT_LAYOUT) return;
+  const tile = (x,y) => cells.find(c=>c.x===x && c.y===y);
+  const formerTree = tile(1,4), formerRock = tile(5,4);
+  if (!formerTree || !formerRock || cells.length!==49) throw new Error('Grille de port invalide');
+  // Clear the original service cells before placing each building and its approach.
+  for (const cell of cells) if (SERVICES[cell.kind]) cell.kind='street';
+  if (formerTree.kind==='tree' && !formerTree.qty) formerTree.kind='street';
+  if (formerRock.kind==='rock' && !formerRock.qty) formerRock.kind='street';
+  Object.assign(tile(0,5),{kind:'tree',qty:0});
+  Object.assign(tile(6,3),{kind:'rock',qty:0});
+  for (const [kind, service] of Object.entries(SERVICES)) {
+    Object.assign(tile(service.x,service.y),{kind,qty:0});
+    Object.assign(tile(service.entry.x,service.entry.y),{kind:'street',qty:0});
+  }
+  W.portLayouts[port.id]=PORT_LAYOUT;
+}
+
+function usableLocalPosition(cells) {
+  const tile = cells.find(t=>t.x===localPos.x && t.y===localPos.y);
+  if (!tile) throw new Error('Position d’exploration invalide');
+  if (SERVICES[tile.kind] || tile.kind==='rock') {
+    localPos = {...(SERVICES[tile.kind]?.entry || {x:0,y:0})};
+    path=[];
+    pendingService=null;
+  }
+  return cells.find(t=>t.x===localPos.x && t.y===localPos.y);
+}
+
+function localCamera() {
+  const width=local.clientWidth||840, height=local.clientHeight||500;
+  const scale=clamp(Math.min((width-18)/588,(height-18)/342),.01,1.65);
+  const ox=width/2, oy=height/2-107*scale;
+  return {width,height,scale,ox,oy,X:x=>ox+x*scale,Y:y=>oy+y*scale};
+}
+
+function diamond(x,y,hw,hh,fill,stroke) {
+  lx.beginPath();
+  lx.moveTo(x,y-hh);
+  lx.lineTo(x+hw,y);
+  lx.lineTo(x,y+hh);
+  lx.lineTo(x-hw,y);
+  lx.closePath();
+  lx.fillStyle=fill;
+  lx.fill();
+  if (stroke) {
+    lx.lineWidth=1.4;
+    lx.strokeStyle=stroke;
+    lx.stroke();
+  }
+}
+
+function drawLocalWater(width,height) {
+  const water=lx.createLinearGradient(0,0,width,height);
+  water.addColorStop(0,'#1c495b');
+  water.addColorStop(1,'#112e40');
+  lx.fillStyle=water;
+  lx.fillRect(0,0,width,height);
+  lx.lineWidth=1;
+  lx.strokeStyle='#9dc4c828';
+  lx.beginPath();
+  for(let y=22;y<height;y+=41) {
+    for(let x=14+(y%3)*8;x<width;x+=63) {
+      lx.moveTo(x,y);
+      lx.lineTo(x+10,y);
+    }
+  }
+  lx.stroke();
+}
+
+function drawLocalLabel(kind,service,view) {
+  const {x,y}=iso(service.x,service.y);
+  const atX=view.X(x), atY=view.Y(y-54)-4;
+  const fontSize=clamp(11*view.scale,11,15);
+  lx.font='600 '+fontSize+'px system-ui';
+  lx.textAlign='center';
+  const w=lx.measureText(service.label).width+14;
+  const h=fontSize+7;
+  const left=clamp(atX-w/2,4,view.width-w-4), top=clamp(atY-h,3,view.height-h-3);
+  lx.fillStyle='#102530f7';
+  lx.strokeStyle=pendingService===kind?'#f0c983':'#7e826d';
+  lx.lineWidth=1;
+  lx.beginPath();
+  lx.roundRect(left,top,w,h,4);
+  lx.fill();
+  lx.stroke();
+  lx.fillStyle='#fff0cc';
+  lx.fillText(service.label,left+w/2,top+fontSize+1);
+  lx.textAlign='left';
+  return {kind,left,right:left+w,top,bottom:top+h};
+}
+
+function drawLocal() {
+  if (!W || !scene || chartVisible()) return;
+  const port=island(scene), cells=localGrid(port);
+  const view=localCamera(), {width,height,scale,ox,oy}=view;
+  const density=Math.min(window.devicePixelRatio||1,2);
+  const px=Math.round(width*density), py=Math.round(height*density);
+  if(local.width!==px)local.width=px;
+  if(local.height!==py)local.height=py;
+  lx.setTransform(px/width,0,0,py/height,0,0);
+  drawLocalWater(width,height);
+  lx.save();
+  lx.translate(ox,oy);
+  lx.scale(scale,scale);
+  const sorted=[...cells].sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.x-b.x);
+  for(const cell of sorted) {
+    const {x,y}=iso(cell.x,cell.y);
+    const ground=cell.kind==='landing'?'sand':port.port?'street':'grass';
+    diamond(x,y,42,21,ground==='grass'?'#789366':'#b09a77');
+    sprite(ground,x,y);
+    if(cell.kind==='landing') diamond(x,y,34,17,port.port?'#a97541':'#d7bc84','#f0c476');
+    if(SERVICES[cell.kind]) diamond(x,y,34,17,'#766853','#dac6a0');
+  }
+  if(port.port) {
+    for(const [kind,service] of Object.entries(SERVICES)) {
+      const entry=iso(service.entry.x,service.entry.y);
+      diamond(entry.x,entry.y,27,13,pendingService===kind?'#ce9f5d':'#ac8960','#e8c699');
+    }
+  }
+  for(const step of path) {
+    const {x,y}=iso(step.x,step.y);
+    diamond(x,y,4.5,2.7,'#fff0ac');
+  }
+  for(const cell of sorted) {
+    const {x,y}=iso(cell.x,cell.y);
+    if(SERVICES[cell.kind])sprite(cell.kind,x,y);
+    else if(cell.kind==='tree')sprite(cell.qty||port.port?'tree':'stump',x,y);
+    else if(cell.kind==='rock')sprite('rock',x,y);
+    else if(cell.kind==='food'&&cell.qty)sprite('food',x,y);
+    else if(cell.kind==='clue')sprite(cell.qty?'clue':'clue_empty',x,y);
+    if(cell.x===localPos.x && cell.y===localPos.y) sprite('captain',x,y,1.08);
+  }
+  lx.restore();
+  localLabels=port.port?Object.entries(SERVICES).map(([kind,service])=>drawLocalLabel(kind,service,view)):[];
+}
+
+function insideServiceSprite(kind,service,x,y) {
+  const image=ASSETS[kind];
+  if(!image.image.complete||!image.image.naturalWidth)return false;
+  const pos=iso(service.x,service.y);
+  const left=Math.round(pos.x-image.anchor[0]*TILE_SCALE);
+  const top=Math.round(pos.y-image.anchor[1]*TILE_SCALE);
+  const u=Math.floor((x-left)/TILE_SCALE), v=Math.floor((y-top)/TILE_SCALE);
+  if(u<0||v<0||u>=image.width||v>=image.height)return false;
+  if(!spriteMasks.has(kind)) {
+    const bitmap=document.createElement('canvas');
+    bitmap.width=image.width;
+    bitmap.height=image.height;
+    const context=bitmap.getContext('2d',{willReadFrequently:true});
+    context.drawImage(image.image,0,0);
+    spriteMasks.set(kind,context.getImageData(0,0,image.width,image.height).data);
+  }
+  return spriteMasks.get(kind)[(v*image.width+u)*4+3]>64;
+}
+
+local.addEventListener('click', e=>{
+  if(!scene||chartVisible())return;
+  const box=local.getBoundingClientRect(), view=localCamera();
+  const sx=e.clientX-box.left, sy=e.clientY-box.top;
+  const x=(sx-view.ox)/view.scale, y=(sy-view.oy)/view.scale;
+  const tileX=Math.round((y/CELL_Y+x/CELL_X)/2),tileY=Math.round((y/CELL_Y-x/CELL_X)/2);
+  if(servicePort()) {
+    const label=localLabels.find(r=>sx>=r.left&&sx<=r.right&&sy>=r.top&&sy<=r.bottom);
+    const art=Object.entries(SERVICES).reverse().find(([kind,service])=>insideServiceSprite(kind,service,x,y));
+    const foundation=Object.entries(SERVICES).find(([,service])=>service.x===tileX&&service.y===tileY);
+    const kind=label?.kind||art?.[0]||foundation?.[0];
+    if(kind) {visitService(kind);return}
+  }
+  walkTo(tileX,tileY);
+});
+new ResizeObserver(drawLocal).observe(local);
+
+const playShell=$('playShell');
+const sharedDialogs=['marketDialog','recruitDialog','yardDialog','chartDialog','crewDialog'];
+const playDialogs=['shipDialog','journalDialog','gameMenuDialog','portActionsDialog','workshopDialog','fittingsDialog'];
+const mountedPanels={sceneSurface:['labSceneMount','playSceneMount'],ship:['labShipMount','playShipMount'],
+  story:['labStoryMount','playStoryMount'],log:['labLogMount','playLogMount'],saveTools:['labSaveMount','playSaveMount']};
+let uiMode='play';
+let chartOnShore=false;
+let contextKey='';
+
+function showPorts(show) {
+  $('knownPorts').hidden=!show;
+  $('knownPortsButton').setAttribute('aria-expanded',show);
+  $('playPorts').setAttribute('aria-pressed',show);
+  if(W)updateMaritime();
+  if (show && uiMode==='play' && window.innerHeight<520) {
+    requestAnimationFrame(()=>{
+      if (!$('knownPorts').hidden) $('knownPorts').scrollIntoView({block:'nearest'});
+    });
+  }
+}
+
+function setMode(mode) {
+  closeServices();
+  if (fullscreenDialog.open) fullscreenDialog.close();
+  uiMode=mode;
+  chartOnShore=false;
+  resetDeck();
+  const play=mode==='play';
+  showPorts(false);
+  for (const [id,mounts] of Object.entries(mountedPanels)) $(mounts[play?1:0]).append($(id));
+  for (const id of sharedDialogs) (play?playShell:$('labDialogs')).append($(id));
+  document.body.dataset.mode=mode;
+  $('playFullscreen').hidden=!document.fullscreenEnabled||!playShell.requestFullscreen;
+  if (W) render();
+}
+
+function chartVisible() {
+  return !deckVisible() && (!scene || (uiMode==='play' && chartOnShore));
+}
+
+function showGameDialog(id) {
+  closeServices();
+  $(id).showModal();
+}
+
+function openPortActions() {
+  const p=servicePort();
+  if (!p) return;
+  $('portActionsTitle').textContent='Services · '+p.name;
+  const list=$('portActionsList');
+  list.replaceChildren();
+  for (const [kind,service] of Object.entries(SERVICES)) {
+    const button=b(service.label,()=>{closeServices();visitService(kind)});
+    button.dataset.service=kind;
+    list.append(button);
+  }
+  if(W.quest===1)list.append(b('Remettre le témoignage',()=>{report();closeServices()}));
+  showGameDialog('portActionsDialog');
+}
+
+function renderGameHud() {
+  const s=W.ship;
+  $('playHud').innerHTML=[
+    ['Jour '+(1+Math.floor(W.time/24)),String(W.time%24).padStart(2,'0')+' h'+(paused?' · Pause':'')],
+    ['Or',s.gold+' PO'],['Vivres',s.inv.food],['Coque',s.hp+' %']
+  ].map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('');
+  $('playShip').setAttribute('aria-pressed',deckVisible() || deckChartVisible());
+  $('playPause').textContent=paused?'Reprendre':'Mettre en pause';
+  $('playPorts').setAttribute('aria-pressed',chartVisible() && !$('knownPorts').hidden);
+}
+
+function renderScene(p,service) {
+  syncChartMode();
+  const sailing=chartVisible(), aboard=deckVisible(), game=uiMode==='play';
+  const ashore=scene && island(scene);
+  const position=ashore && usableLocalPosition(localGrid(ashore));
+  const onResource=position && !ashore.port && ['tree','food','clue'].includes(position.kind);
+  const canHarvest=position?.qty && !path.length && (position.kind==='clue'||canStow(position.kind==='tree'?'wood':'food'));
+  const bought=(!scene && !W.ship.target)?Object.keys(W.cartography.purchased)
+    .filter(id=>!W.cartography.surveyed[id]&&island(id)):[];
+  $('maritimeSlot').classList.toggle('hide',!sailing);
+  $('portStage').classList.toggle('hide',sailing||aboard);
+  $('deckStage').classList.toggle('hide',!aboard);
+  local.classList.toggle('hide',sailing||aboard);
+  $('mapHome').disabled=!!scene;
+  $('mapHelp').textContent=scene
+    ? 'Carte de consultation. Remontez à bord pour prendre le cap.'
+    : chartMode==='global'
+      ? 'Faites glisser la carte pour l’explorer. Cliquez sur un repère connu pour prendre le cap.'
+      : 'Cliquez sur la carte pour prendre le cap. Les eaux sombres restent à explorer.';
+  if (aboard) {
+    updateDeckInfo();
+    updateDeckActors();
+    drawDeck();
+  } else if (!sailing) {
+    $('viewTitle').textContent=game?ashore.name:'Exploration — '+ashore.name;
+    $('hint').textContent=notice || (ashore.port
+      ? 'Escale en cours · vivres, soldes et entretien suspendus. Sélectionnez un bâtiment pour rejoindre son entrée.'
+      : 'Touchez une case pour marcher. Récoltez depuis la case atteinte.');
+    drawLocal();
+  } else {
+    updateMaritime();
+    drawMap();
+  }
+
+  const nextKey=JSON.stringify([W.seed,uiMode,scene,sailing,aboard,p?.id,service?.id,position?.kind,
+    Boolean(canHarvest),Boolean(path.length),bought,W.quest,paused]);
+  if (nextKey===contextKey)return;
+  contextKey=nextKey;
+  const context=$('context');
+  context.replaceChildren();
+  function action(label,fn,disabled=false,primary=false) {
+    const button=b(label,fn,disabled);
+    if(primary)button.classList.add('primary');
+    context.append(button);
+    return button;
+  }
+  if (ashore && sailing) {
+    action('Revenir à terre',()=>{chartOnShore=false;showPorts(false);render()},false,true);
+  } else if (ashore) {
+    if (!game || onResource) action(position.kind==='clue'?'Examiner le coffre':'Récolter',harvest,!canHarvest,game);
+    if (paused && path.length && game) action('Reprendre',()=>{paused=false;render()},false,true);
+  } else {
+    if (p) action(p.port?'Débarquer au port':'Débarquer sur l’île',land,false,game);
+    for(const id of bought) {
+      const i=island(id);
+      if(!game)action('Cap : '+i.name,()=>setCourse(i));
+    }
+  }
+  if(service && !(ashore&&sailing)) {
+    if(game)action('Services du port',openPortActions).id='playServices';
+    else for(const [kind,v] of Object.entries(SERVICES))action(v.label,()=>visitService(kind));
+    if(W.quest===1)action('Remettre le témoignage',report);
+  }
+  if(!game)action('Équipage',()=>openService('crewDialog'));
+}
+
+$('playPorts').onclick=()=>{
+  if(deckVisible()) {
+    resetDeck();
+    showPorts(true);
+    render();
+  } else if(scene) {
+    chartOnShore=!chartOnShore;
+    showPorts(chartOnShore);
+    render();
+  } else {
+    showPorts($('knownPorts').hidden);
+  }
+};
+$('playShip').onclick=openDeck;
+$('playJournal').onclick=()=>showGameDialog('journalDialog');
+$('playMenu').onclick=()=>{
+  $('playSaveStatus').textContent='';
+  showGameDialog('gameMenuDialog');
+};
+$('playCrew').onclick=()=>openService('crewDialog');
+$('playPause').onclick=()=>{
+  paused=!paused;
+  closeServices();
+  render();
+};
+$('playSave').onclick=()=>{
+  save();
+  $('playSaveStatus').textContent=storageOK?'Partie sauvegardée.':'Stockage local indisponible.';
+};
+$('playNew').onclick=()=>{
+  if(confirm('Commencer une nouvelle partie et remplacer la sauvegarde locale ?'))init('premiers-vents');
+};
+$('enterLab').onclick=async()=>{
+  if (document.fullscreenElement===playShell) {
+    closeServices();
+    await document.exitFullscreen().catch(()=>{});
+  }
+  setMode('lab');
+  $('leaveLab').focus();
+};
+$('leaveLab').onclick=()=>{
+  setMode('play');
+  $('playMenu').focus();
+};
+$('playFullscreen').onclick=async()=>{
+  try {
+    if (document.fullscreenElement===playShell) await document.exitFullscreen();
+    else await playShell.requestFullscreen();
+    $('playFeedback').hidden=true;
+  } catch (error) {
+    $('playFeedback').textContent='Le jeu remplit la fenêtre. Le navigateur a gardé ses barres visibles.';
+    $('playFeedback').hidden=false;
+  }
+};
+document.addEventListener('fullscreenchange',()=>{
+  const expanded=document.fullscreenElement===playShell;
+  const button=$('playFullscreen');
+  button.setAttribute('aria-pressed',expanded);
+  button.title=expanded?'Quitter le plein écran':'Plein écran';
+  button.setAttribute('aria-label',button.title);
+});
+
+const SAILOR_SPRITES=["data:image/png;base64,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", "data:image/png;base64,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", "data:image/png;base64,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", "data:image/png;base64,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"];
+const fittings = {
+  reserve:{label:'Réserve de vivres', gold:35, wood:2, effect:'+12 places réservées aux vivres'},
+  bench:{label:'Établi', gold:45, wood:3, effect:'Réparations à bord : 1 bois par intervention'},
+  bunks:{label:'Couchettes', gold:50, wood:4, effect:'+1 place dans l’équipage'}
+};
+const fittingSlots = {
+  aft:{label:'Arrière', x:1, y:3, access:{x:1,y:2}, crew:[[0,3],[1,4],[2,4],[1,2],[0,2],[2,2],[3,4]]},
+  fore:{label:'Avant', x:7, y:4, access:{x:6,y:4}, crew:[[6,4],[8,4],[8,3],[6,3],[7,2],[8,2],[9,3]]}
+};
+const fittingRoles={fishing:'reserve',repair:'bench',rest:'bunks'};
+let yardSlot='aft';
+
+function normalizeFittings(ship) {
+  const saved=ship.fittings;
+  const owned=new Set(Array.isArray(saved?.owned)?saved.owned.filter(key=>Object.hasOwn(fittings,key)):[]);
+  const slots={};
+  const placed=new Set();
+  for(const name of Object.keys(fittingSlots)) {
+    const key=saved?.slots?.[name];
+    slots[name]=Object.hasOwn(fittings,key)&&!placed.has(key)?key:null;
+    if(slots[name]) {
+      placed.add(key);
+      owned.add(key);
+    }
+  }
+  ship.fittings={slots,owned:[...owned]};
+}
+
+function deckFitting(slot) {
+  return W.ship.fittings.slots[slot];
+}
+
+function fittingLocation(key, slots=W.ship.fittings.slots) {
+  return Object.keys(fittingSlots).find(slot=>slots[slot]===key);
+}
+
+function reserveUsed(inventory=W.ship.inv, slots=W.ship.fittings.slots) {
+  return fittingLocation('reserve',slots)?Math.min(12,inventory.food):0;
+}
+
+function holdUsed(inventory, slots) {
+  return GOODS.reduce((total,g)=>total+inventory[g],0)-reserveUsed(inventory,slots);
+}
+
+function canStow(good, amount=1) {
+  const inventory={...W.ship.inv,[good]:W.ship.inv[good]+amount};
+  return holdUsed(inventory,W.ship.fittings.slots)<=capacity();
+}
+
+function repairCost() {
+  return fittingLocation('bench')?1:CONFIG.repairWood;
+}
+
+function fittingCrewLimit(slots=W.ship.fittings.slots) {
+  return 3+2*level('quarters')+Number(!!fittingLocation('bunks',slots));
+}
+
+function deckCrewLocation(role) {
+  const key=fittingRoles[role];
+  return key?fittingLocation(key):undefined;
+}
+
+function fittingPlan(slot,key) {
+  const ship=W.ship, owned=ship.fittings.owned, slots={...ship.fittings.slots};
+  const cost=key&&!owned.includes(key)?fittings[key]:{gold:0,wood:0};
+  const origin=key?fittingLocation(key,slots):null;
+  if(origin&&origin!==slot)slots[origin]=slots[slot];
+  slots[slot]=key;
+  const inventory={...ship.inv,wood:ship.inv.wood-cost.wood};
+  const overflow=holdUsed(inventory,slots)-capacity();
+  const limit=fittingCrewLimit(slots);
+  let reason='';
+  if(ship.gold<cost.gold||ship.inv.wood<cost.wood)reason='Or ou bois insuffisant.';
+  else if(ship.crew>limit)reason='Réduisez l’équipage à '+limit+' marins avant le retrait.';
+  else if(overflow>0)reason='Libérez '+overflow+' place'+(overflow===1?'':'s')+' dans la cale.';
+  return {slots,cost,inventory,reason};
+}
+
+function changeFitting(slot,key) {
+  if(!servicePort()||!Object.hasOwn(fittingSlots,slot)||(key!==null&&!Object.hasOwn(fittings,key))
+    ||deckFitting(slot)===key)return;
+  const plan=fittingPlan(slot,key);
+  if(plan.reason)return;
+  const ship=W.ship,old=deckFitting(slot);
+  ship.fittings.slots=plan.slots;
+  if(key&&!ship.fittings.owned.includes(key))ship.fittings.owned.push(key);
+  ship.gold-=plan.cost.gold;
+  ship.inv=plan.inventory;
+  msg(key?(fittings[key].label+' · emplacement '+fittingSlots[slot].label.toLowerCase()+'.')
+    :(fittings[old].label+' retiré du pont et conservé pour une prochaine installation.'));
+  save(false);
+  render();
+}
+
+function fittedButton(label,action,focusKey,disabled=false) {
+  const button=b(label,action,disabled);
+  button.dataset.fitFocus=focusKey;
+  return button;
+}
+
+function renderFittingsYard() {
+  const area=document.createElement('section');
+  area.id='fitters';
+  area.className='fitters';
+  const heading=document.createElement('h3');
+  heading.textContent='Aménagement du pont';
+  area.append(heading);
+  const tabs=document.createElement('div');
+  tabs.className='fit-slot-picker';
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label','Emplacement à aménager');
+  for(const [key,slot] of Object.entries(fittingSlots)) {
+    const installed=deckFitting(key), button=fittedButton(slot.label,()=>{yardSlot=key;render()},'slot-'+key);
+    button.dataset.fitSlot=key;
+    button.setAttribute('aria-pressed',yardSlot===key);
+    const name=document.createElement('small');
+    name.textContent=installed?fittings[installed].label:'Libre';
+    button.append(name);
+    tabs.append(button);
+  }
+  area.append(tabs);
+  const installed=deckFitting(yardSlot);
+  const removal=installed?fittingPlan(yardSlot,null):null;
+  if(installed) {
+    const controls=document.createElement('div');
+    controls.className='fit-removal';
+    const button=fittedButton('Retirer',()=>changeFitting(yardSlot,null),'remove',!!removal.reason);
+    button.dataset.fitRemove='';
+    controls.append(button);
+    if(removal.reason) {
+      const note=document.createElement('small');
+      note.id='fitRemovalReason';
+      note.textContent=removal.reason;
+      controls.append(note);
+    }
+    area.append(controls);
+  }
+
+  const cards=document.createElement('div');
+  cards.className='fit-cards';
+  for(const [key,module] of Object.entries(fittings)) {
+    const card=document.createElement('article');
+    const title=document.createElement('b'), effect=document.createElement('p');
+    title.textContent=module.label;
+    effect.textContent=module.effect;
+    const origin=fittingLocation(key), owned=W.ship.fittings.owned.includes(key);
+    const plan=fittingPlan(yardSlot,key);
+    const selected=installed===key;
+    const label=selected?'Installé ici':!owned
+      ? 'Installer · '+module.gold+' PO + '+module.wood+' bois'
+      : origin?(installed?'Échanger les places':'Déplacer ici'):'Réinstaller';
+    const button=fittedButton(label,()=>changeFitting(yardSlot,key),'module-'+key,selected||!!plan.reason);
+    button.dataset.fitModule=key;
+    button.setAttribute('aria-label',module.label+' · '+label);
+    card.append(title,effect,button);
+    if(!selected&&plan.reason) {
+      if(plan.reason===removal?.reason)button.setAttribute('aria-describedby','fitRemovalReason');
+      else {
+        const note=document.createElement('small');
+        note.textContent=plan.reason;
+        card.append(note);
+      }
+    }
+    cards.append(card);
+  }
+  area.append(cards);
+  return area;
+}
+
+function openFittings(slot) {
+  if(slot)yardSlot=slot;
+  const list=$('currentFittings');
+  list.replaceChildren();
+  for(const [key,placement] of Object.entries(fittingSlots)) {
+    const row=document.createElement('div'), label=document.createElement('b');
+    label.textContent=placement.label;
+    const module=deckFitting(key), text=document.createElement('span');
+    text.textContent=module?fittings[module].label+' · '+fittings[module].effect:'Emplacement libre';
+    row.append(label,text);
+    list.append(row);
+  }
+  $('fittingsYard').hidden=!servicePort();
+  showGameDialog('fittingsDialog');
+}
+
+$('deckFittings').onclick=()=>openFittings();
+$('fittingsYard').onclick=()=>{
+  openService('yardDialog');
+  $('fitters')?.querySelector('[aria-pressed="true"]')?.focus();
+};
+
+const deckCanvas=$('deckCanvas'), deckContext=deckCanvas.getContext('2d');
+const deckStart={x:2,y:2};
+const stations={
+  helm:{label:'Barre',x:8,y:1,access:{x:8,y:2}},
+  chart:{label:'Table des cartes',x:3,y:1,access:{x:3,y:2}},
+  hold:{label:'Cale',x:4,y:3,access:{x:4,y:2}},
+  workshop:{label:'Atelier',x:7,y:3,access:{x:7,y:2}}
+};
+const deckTiles=[];
+for(let x=0;x<=9;x++) {
+  for(let y=0;y<=4;y++) if((x>0&&x<9)||(y>0&&y<4))deckTiles.push({x,y});
+}
+const deckDuties={
+  navigation:[[8,0],[7,0],[7,1]],
+  lookout:[[9,1],[9,2],[8,2]],
+  fishing:[[2,4],[3,4],[4,4]],
+  repair:[[8,4],[6,4],[6,3]],
+  harvest:[[5,4],[5,3],[6,3]],
+  rest:[[1,1],[1,2],[2,1],[0,2],[0,3],[2,0],[1,0]]
+};
+// The posts occupied by decorative fixtures are shared with collision and pathfinding.
+const deckFixtures=[{x:5,y:1},{x:2,y:3}];
+const deckActors=new Map();
+const deckDirections=[[1,0],[0,1],[-1,0],[0,-1]];
+const captainStep=190, sailorStep=310;
+let deckView='closed', deckClock=0, deckLastPaint=0, deckLastStatus=0;
+let deckTrack=[], deckStep=null, deckPending=null, deckSelected=null;
+let deckLabels=[], deckSprites=[];
+const sailorSheets=SAILOR_SPRITES.map(src=>{const img=new Image();img.src=src;return img});
+
+function deckVisible() {
+  return deckView==='deck' && uiMode==='play' && !scene;
+}
+
+function deckChartVisible() {
+  return deckView==='chart' && uiMode==='play' && !scene;
+}
+
+function sameDeckTile(a,b) { return a.x===b.x && a.y===b.y }
+
+function isDeckWalkable(point) {
+  return point && Number.isInteger(point.x) && Number.isInteger(point.y)
+    && deckTiles.some(tile=>sameDeckTile(tile,point))
+    && !Object.values(stations).some(tile=>sameDeckTile(tile,point))
+    && !deckFixtures.some(tile=>sameDeckTile(tile,point))
+    && !Object.values(fittingSlots).some(tile=>sameDeckTile(tile,point));
+}
+
+function deckRoute(from,to) {
+  if(!isDeckWalkable(to))return null;
+  const queue=[{point:from,route:[]}], visited=new Set([from.x+','+from.y]);
+  for(let n=0;n<queue.length;n++) {
+    const {point,route}=queue[n];
+    if(sameDeckTile(point,to))return route;
+    for(const [dx,dy] of deckDirections) {
+      const tile={x:point.x+dx,y:point.y+dy}, key=tile.x+','+tile.y;
+      if(!isDeckWalkable(tile)||visited.has(key))continue;
+      visited.add(key);
+      queue.push({point:tile,route:[...route,tile]});
+    }
+  }
+  return null;
+}
+
+function resetDeck(view='closed') {
+  deckView=view;
+  deckTrack=[];
+  deckStep=null;
+  deckPending=null;
+  deckSelected=null;
+  deckActors.clear();
+}
+
+function openDeck() {
+  if(scene) {showGameDialog('shipDialog');return}
+  if(deckChartVisible()) {returnToDeck();return}
+  if(!deckVisible())resetDeck('deck');
+  render();
+}
+
+function closeDeck() {
+  resetDeck();
+  render();
+}
+
+function returnToDeck() {
+  if(!deckChartVisible())return;
+  deckView='deck';
+  render();
+  $('deckStage').querySelector('[data-station="chart"]').focus({preventScroll:true});
+}
+
+function walkDeck(tile,station=null) {
+  if(!deckVisible())return;
+  const route=deckRoute(deckStep?.to||W.ship.deckPosition,tile);
+  if(!route)return;
+  deckTrack=route;
+  deckPending=station;
+  deckSelected=null;
+  if(!deckStep && !route.length)finishDeckWalk();
+  else updateDeckInfo();
+}
+
+function finishDeckWalk() {
+  const station=deckPending;
+  deckPending=null;
+  if(station==='helm')closeDeck();
+  else if(station==='chart') {
+    deckView='chart';
+    render();
+    $('mapBackToDeck').focus({preventScroll:true});
+  }
+  else if(station==='hold')showGameDialog('shipDialog');
+  else if(station==='workshop')openWorkshop();
+  else if(Object.hasOwn(fittingSlots,station))openFittings(station);
+  if(deckVisible())updateDeckInfo();
+}
+
+function moveDeckCaptain() {
+  if(deckStep && deckClock>=deckStep.start+captainStep) {
+    W.ship.deckPosition=deckStep.to;
+    deckStep=null;
+  }
+  if(deckStep)return;
+  if(deckTrack.length) {
+    deckStep={from:W.ship.deckPosition,to:deckTrack.shift(),start:deckClock};
+  } else if(deckPending)finishDeckWalk();
+}
+
+function openWorkshop() {
+  const list=$('deckImprovements');
+  list.replaceChildren();
+  for(const [key,upgrade] of Object.entries(UPGRADES)) {
+    const row=document.createElement('li'), name=document.createElement('b'), effect=document.createElement('span');
+    name.textContent=upgrade.label+' · '+level(key)+'/2';
+    const next=level(key)+1;
+    effect.textContent=next>2?'Niveau maximal':next*upgrade.cost+' PO · '+next*upgrade.wood+' bois';
+    row.append(name,effect);
+    list.append(row);
+  }
+  $('deckYard').hidden=!servicePort();
+  showGameDialog('workshopDialog');
+}
+
+function deckRole(sailor) {
+  if(sailor.debt || !Object.hasOwn(deckDuties,sailor.role))return 'rest';
+  if(sailor.role==='fishing' && docked())return 'rest';
+  if(sailor.role==='repair' && (W.ship.hp>CONFIG.repairThreshold || W.ship.inv.wood<repairCost()))return 'rest';
+  return sailor.role;
+}
+
+function crewWaypoint(role, index) {
+  const slot=deckCrewLocation(role);
+  const choices=slot?fittingSlots[slot].crew:deckDuties[role];
+  const [x,y]=choices[((index%choices.length)+choices.length)%choices.length];
+  return {x,y};
+}
+
+function updateDeckActors() {
+  const sailors=members();
+  if(deckActors.size!==sailors.length) {
+    const current=new Set(sailors.map(s=>s.id));
+    for(const id of deckActors.keys())if(!current.has(id))deckActors.delete(id);
+  }
+  for(const [index,sailor] of sailors.entries()) {
+    const role=deckRole(sailor), slot=deckCrewLocation(role), existing=deckActors.get(sailor.id);
+    const actor=existing||{role,slot,position:crewWaypoint(role,index),next:deckClock+900+index*300,beat:0,path:[],step:null};
+    if(actor.step && deckClock>=actor.step.start+sailorStep) {
+      actor.position=actor.step.to;
+      actor.step=null;
+    }
+    if(actor.role!==role||actor.slot!==slot) {
+      actor.role=role;
+      actor.slot=slot;
+      actor.path=deckRoute(actor.step?.to||actor.position,crewWaypoint(role,index))||[];
+      actor.next=deckClock+1400;
+    }
+    if(!paused && !actor.step) {
+      if(!actor.path.length && deckClock>=actor.next) {
+        actor.beat++;
+        actor.path=deckRoute(actor.position,crewWaypoint(role,index+actor.beat))||[];
+        actor.next=deckClock+(role==='rest'?3100:2200)+index*120;
+      }
+      if(actor.path.length)actor.step={from:actor.position,to:actor.path.shift(),start:deckClock};
+    }
+    deckActors.set(sailor.id,actor);
+  }
+}
+
+function updateDeckInfo() {
+  const selected=deckSelected && members().find(m=>m.id===deckSelected);
+  const caption=selected?selected.name+' · '+ROLES[selected.role]+' · '+roleStatus(selected)
+    :deckPending?'Vers '+(stations[deckPending]||fittingSlots[deckPending]).label
+    :'Sélectionnez une case ou un équipement pour vous y rendre.';
+  const status=sailingStatus()+(paused&&!W.ship.target?' · En pause':'');
+  if($('deckSailing').textContent!==status)$('deckSailing').textContent=status;
+  if($('deckHint').textContent!==caption)$('deckHint').textContent=caption;
+  $('deckSailor').hidden=!selected;
+  $('deckResume').hidden=!paused||!(deckStep||deckTrack.length);
+  for(const button of $('deckStage').querySelectorAll('[data-station]')) {
+    button.setAttribute('aria-pressed',deckPending===button.dataset.station);
+  }
+}
+
+function frameDeck(now,dt) {
+  if(!deckVisible())return;
+  if(!paused) {
+    deckClock+=dt*1000;
+    moveDeckCaptain();
+  }
+  if(!deckVisible())return;
+  if(now-deckLastPaint>=45) {
+    updateDeckActors();
+    drawDeck();
+    deckLastPaint=now;
+  }
+  if(now-deckLastStatus>=220) {
+    updateDeckInfo();
+    deckLastStatus=now;
+  }
+}
+
+$('leaveDeck').onclick=()=>closeDeck();
+$('deckYard').onclick=()=>openService('yardDialog');
+$('deckResume').onclick=()=>{paused=false;render()};
+$('deckSailor').onclick=()=>{
+  openService('crewDialog');
+  [...$('crewContent').querySelectorAll('[data-sailor]')].find(select=>select.dataset.sailor===deckSelected)?.focus();
+};
+for(const button of $('deckStage').querySelectorAll('[data-station]')) {
+  button.onclick=()=>walkDeck(stations[button.dataset.station].access,button.dataset.station);
+}
+
+deckCanvas.addEventListener('keydown',e=>{
+  const delta={ArrowDown:[1,0],ArrowLeft:[0,1],ArrowUp:[-1,0],ArrowRight:[0,-1]}[e.key];
+  if(!delta)return;
+  e.preventDefault();
+  const here=deckStep?.to||W.ship.deckPosition;
+  walkDeck({x:here.x+delta[0],y:here.y+delta[1]});
+});
+new ResizeObserver(()=>{if(deckVisible())drawDeck()}).observe(deckCanvas);
+const deckOutline=[[-.5,.5],[.5,-.5],[8.5,-.5],[9.5,.5],[10.65,1.5],[10.95,2],[10.65,2.5],
+  [9.5,3.5],[8.5,4.5],[.5,4.5],[-.5,3.5],[-1.05,2]].map(([x,y])=>iso(x,y));
+
+function deckCamera() {
+  const width=deckCanvas.clientWidth||840, height=deckCanvas.clientHeight||500;
+  const scale=clamp(Math.min((width-15)/610,(height-16)/365),.01,1.7);
+  const ox=width/2-105*scale, oy=height/2-126*scale;
+  return {width,height,scale,ox,oy,X:x=>ox+x*scale,Y:y=>oy+y*scale};
+}
+
+function deckShape(points,fill,stroke,width=1) {
+  const c=deckContext;
+  c.beginPath();
+  points.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));
+  c.closePath();
+  c.fillStyle=fill;
+  c.fill();
+  if(stroke) {c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+}
+
+function deckLine(points,color,width=1) {
+  const c=deckContext;
+  c.beginPath();
+  points.forEach(([x,y],n)=>n?c.lineTo(x,y):c.moveTo(x,y));
+  c.strokeStyle=color;
+  c.lineWidth=width;
+  c.stroke();
+}
+
+function deckOval(x,y,rx,ry,color) {
+  const c=deckContext;
+  c.beginPath();
+  c.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+  c.fillStyle=color;
+  c.fill();
+}
+
+function deckDiamond(x,y,r,fill,border) {
+  deckShape([[x-r,y],[x,y-r/2],[x+r,y],[x,y+r/2]],fill,border,1.4);
+}
+
+function drawDeckWater(view) {
+  const c=deckContext,{width,height}=view;
+  const water=c.createLinearGradient(0,0,width,height);
+  water.addColorStop(0,'#1b4755');
+  water.addColorStop(1,'#0e293a');
+  c.fillStyle=water;
+  c.fillRect(0,0,width,height);
+  const drift=W.ship.target?(deckClock/125)%58:0;
+  c.beginPath();
+  for(let y=18;y<height;y+=41) {
+    for(let x=14+(y%3)*8-drift;x<width;x+=58) {
+      c.moveTo(x,y);
+      c.lineTo(x+10,y);
+    }
+  }
+  c.strokeStyle='#92c3cc29';
+  c.lineWidth=1;
+  c.stroke();
+  if(W.ship.target) {
+    c.save();
+    c.globalAlpha=.52;
+    const {x,y}=iso(0,2);
+    const sx=view.X(x),sy=view.Y(y);
+    deckLine([[sx-9,sy+19],[sx-48,sy+7],[sx-77,sy+20]],'#90c2c6',1.8);
+    deckLine([[sx-2,sy+29],[sx-45,sy+22],[sx-64,sy+32]],'#5a96aa',1.4);
+    c.restore();
+  }
+}
+
+function drawDeckHull() {
+  const outline=deckOutline.map(p=>[p.x,p.y]);
+  const underside=outline.map(([x,y])=>[x,y+40]);
+  deckShape(underside,'#432a22','#201d1c',3);
+  for(let n=0;n<outline.length;n++) {
+    const a=outline[n], b=outline[(n+1)%outline.length];
+    if(a[0]<b[0])continue;
+    deckShape([a,b,[b[0],b[1]+39],[a[0],a[1]+39]],n%2?'#70422d':'#5e3a2a','#392a23',2.2);
+    deckLine([[a[0],a[1]+16],[b[0],b[1]+16]],'#ae7850',3);
+    deckLine([[a[0],a[1]+26],[b[0],b[1]+26]],'#412e27',2);
+  }
+  deckShape(outline,'#9b6945','#342822',4);
+  const timber=['#b5875e','#bd9166','#a97953','#b5885a'];
+  for(const tile of deckTiles) {
+    const {x,y}=iso(tile.x,tile.y);
+    deckDiamond(x,y,42,timber[(tile.x*3+tile.y)%timber.length],'#764e38');
+    for(let line=0;line<2;line++) {
+      const t=13+line*14;
+      deckLine([[x-42+t,y-t/2],[x+t,y+21-t/2]],'#67503b53',1.15);
+    }
+    deckOval(x+13,y+1,1.2,1.0,'#593e2c99');
+  }
+  const stem=iso(10.95,2), bow=iso(9.5,2);
+  deckLine([[bow.x,bow.y],[stem.x,stem.y]],'#60442f',3);
+  deckLine([...outline,outline[0]],'#51362a',5.5);
+  deckLine([...outline,outline[0]].map(([x,y])=>[x,y-2]),'#d3a376',2.1);
+  for(const {x,y} of deckOutline) {
+    deckLine([[x,y],[x,y-9]],'#6c4a31',4);
+    deckOval(x,y-9,2.4,1.8,'#e5bf91');
+  }
+}
+
+function deckWheel(x,y) {
+  deckDiamond(x,y,29,'#7c5134','#dbad70');
+  deckLine([[x,y],[x,y-26]],'#593925',9);
+  const centerY=y-28;
+  deckOval(x,centerY,16,16,'#472c22');
+  deckOval(x,centerY,12,12,'#d9aa6d');
+  deckOval(x,centerY,9,9,'#714931');
+  for(let i=0;i<8;i++) {
+    const a=i*Math.PI/4;
+    deckLine([[x+Math.cos(a)*3,centerY+Math.sin(a)*3],
+      [x+Math.cos(a)*18,centerY+Math.sin(a)*18]],'#b77e4b',2.6);
+  }
+  deckOval(x,centerY,4.2,4.2,'#e8c589');
+  if(level('lookout')) {
+    deckLine([[x+22,y+3],[x+22,y-25-level('lookout')*5]],'#5b4230',4);
+    deckOval(x+22,y-22-level('lookout')*5,5.5,6.6,level('lookout')===2?'#fff0a7':'#f0aa61');
+  }
+}
+
+function deckCrate(x,y,scale=1) {
+  const dx=16*scale,dy=8*scale,h=16*scale;
+  deckShape([[x-dx,y-dy],[x,y],[x,y+h],[x-dx,y-dy+h]],'#694933','#4a3829');
+  deckShape([[x,y],[x+dx,y-dy],[x+dx,y-dy+h],[x,y+h]],'#95653e','#4a3829');
+  deckShape([[x-dx,y-dy],[x,y-2*dy],[x+dx,y-dy],[x,y]],'#c69a68','#614739');
+  deckLine([[x-9*scale,y-5*scale],[x+6*scale,y-13*scale]],'#88603f',Math.max(1,2*scale));
+}
+
+function deckParchment(x,y,workshop=false) {
+  deckOval(x,y+5,27,10,'#4c352a54');
+  deckLine([[x-21,y-2],[x-21,y-20]],'#583a28',5);
+  deckLine([[x+14,y+3],[x+14,y-14]],'#62432d',5);
+  deckLine([[x+25,y-4],[x+25,y-18]],'#62432d',4);
+  deckShape([[x-28,y-16],[x+8,y-5],[x+30,y-16],[x+30,y-23],[x+8,y-12],[x-28,y-23]],'#704b34','#483529');
+  deckShape([[x-28,y-23],[x-7,y-35],[x+30,y-23],[x+8,y-12]],workshop?'#b57e4a':'#d6ae77','#5d4330',1.4);
+  if(workshop) {
+    deckLine([[x-12,y-27],[x+9,y-19]],'#4d3c31',4);
+    deckLine([[x+4,y-29],[x+15,y-24]],'#c9d5d0',5);
+    deckLine([[x-17,y-24],[x-7,y-20]],'#b6c8c0',2);
+  } else {
+    deckShape([[x-17,y-23],[x-3,y-31],[x+20,y-23],[x+6,y-16]],'#f6e1ab','#ac9462');
+    deckLine([[x-10,y-23],[x-1,y-22],[x+4,y-25],[x+11,y-22]],'#5d8a85',1.6);
+  }
+}
+
+function deckHatch(x,y) {
+  deckDiamond(x,y,34,'#564131','#e4bc88');
+  deckDiamond(x,y,28,'#372e26','#8b6848');
+  for(let n=-2;n<=2;n++) {
+    deckLine([[x-13+n*5,y+5+n*2],[x+13+n*5,y-7+n*2]],'#9a7857',2);
+  }
+}
+
+function deckMast(x,y) {
+  const sails=level('sails'), height=115+sails*8;
+  deckOval(x,y+4,18,8,'#4e372a80');
+  deckLine([[x,y+3],[x,y-height]],'#64422e',9);
+  deckLine([[x-2,y-2],[x-2,y-height]],'#cb9964',2.4);
+  deckLine([[x-35,y-65],[x+54,y-108-sails*8]],'#63452e',5);
+  deckShape([[x-32,y-62],[x+52,y-105-sails*8],[x+43+sails*7,y-66],[x+7,y-45],[x-21,y-46]],
+    sails===2?'#dfd5ab':'#e8d9b8','#a99674',1.6);
+  deckLine([[x-8,y-64],[x+7,y-46]],'#c1b090',1.5);
+  deckLine([[x+21,y-77],[x+28,y-54]],'#c1b090',1.5);
+  deckShape([[x,y-height],[x+30+sails*5,y-height+6],[x+3,y-height+14]],sails?'#b96b4a':'#8c4741','#673931');
+  deckLine([[x-33,y-62],[x-45,y-12],[x-20,y]],'#513e33',1.6);
+}
+
+function deckBunks(x,y) {
+  const rooms=1+level('quarters');
+  for(let n=0;n<rooms;n++) {
+    const lift=n*9;
+    deckShape([[x-18,y-lift],[x-5,y-10-lift],[x+19,y-2-lift],[x+5,y+7-lift]],
+      n%2?'#86a39a':'#a66e52','#705646',1.5);
+    deckLine([[x-17,y-lift],[x-6,y-7-lift]],'#e5d3ab',2.2);
+  }
+}
+
+function actorPoint(position,step,duration) {
+  if(!step)return {...position,phase:-1,direction:0};
+  const t=clamp((deckClock-step.start)/duration,0,1);
+  const dx=step.to.x-step.from.x, dy=step.to.y-step.from.y;
+  return {x:step.from.x+t*dx,y:step.from.y+t*dy,phase:t,direction:dx>0?0:dy>0?1:dx<0?2:3};
+}
+
+function drawDeckCharacter(point,sailor,view) {
+  const tile=iso(point.x,point.y), {x,y}=tile;
+  const selected=sailor && sailor.id===deckSelected;
+  deckOval(x,y+2,12,5,selected?'#f7d58ec0':sailor?'#49362665':'#f0cc865f');
+  const c=deckContext;
+  c.imageSmoothingEnabled=false;
+  if(sailor) {
+    const img=sailorSheets[sailor.portrait%sailorSheets.length]||sailorSheets[0];
+    const animation=point.phase<0?0:Math.min(3,Math.floor(point.phase*4));
+    if(img.complete&&img.naturalWidth) {
+      c.drawImage(img,animation*64,point.direction*64,64,64,x-32,y-53,64,64);
+    }
+    deckSprites.push({sailor,left:view.X(x)-12,right:view.X(x)+12,top:view.Y(y-41),bottom:view.Y(y+7)});
+  } else {
+    const img=ASSETS.captain.image;
+    if(img.complete&&img.naturalWidth) {
+      const bounce=point.phase<0?0:Math.sin(point.phase*Math.PI)*3;
+      c.drawImage(img,x-35,y-58-bounce,70,70);
+    }
+  }
+}
+
+function drawDeckLabel(key, station, view) {
+  const c=deckContext,{x,y}=iso(station.x,station.y);
+  const size=clamp(view.scale*12,11,14);
+  c.font='600 '+size+'px system-ui';
+  const w=c.measureText(station.label).width+14,h=size+7;
+  const left=clamp(view.X(x)-w/2,4,view.width-w-4);
+  const lift=key==='hold'?21:44;
+  const top=clamp(view.Y(y-lift)-h-3,3,view.height-h-3);
+  c.beginPath();
+  c.roundRect(left,top,w,h,4);
+  c.fillStyle='#102530f7';
+  c.fill();
+  c.strokeStyle=deckPending===key?'#f3d09a':'#8b8469';
+  c.lineWidth=1;
+  c.stroke();
+  c.textAlign='center';
+  c.fillStyle='#fff0cc';
+  c.fillText(station.label,left+w/2,top+size+1);
+  return {key,left,right:left+w,top,bottom:top+h};
+}
+
+function drawFitting(slot,x,y) {
+  const key=deckFitting(slot);
+  deckDiamond(x,y,33,key?'#806448':'#a98456',deckPending===slot?'#f4cf89':'#d6b283');
+  if(!key) {
+    deckDiamond(x,y,23,'#a98456','#725640');
+    deckLine([[x-8,y],[x+8,y]],'#e4c291',2);
+    return;
+  }
+  if(key==='reserve') {
+    deckCrate(x-9,y-9,.81);
+    deckCrate(x+16,y-18,.72);
+    deckShape([[x-23,y-13],[x-8,y-21],[x+6,y-16],[x-10,y-8]],'#668b86','#3a625f');
+    deckOval(x+13,y-17,4,2,'#efe0b3');
+  } else if(key==='bench') {
+    deckParchment(x,y,true);
+    deckShape([[x+13,y-22],[x+20,y-25],[x+26,y-22],[x+26,y-17],[x+19,y-15],[x+13,y-17]],
+      '#527f82','#354f55',1.2);
+    deckLine([[x+23,y-20],[x+30,y-23]],'#e5b16a',2);
+  } else {
+    deckLine([[x-18,y+5],[x-18,y-25]],'#684533',4);
+    deckLine([[x+19,y+1],[x+19,y-27]],'#684533',4);
+    for(let n=0;n<2;n++) {
+      const lift=4+n*14;
+      deckShape([[x-21,y-lift],[x-7,y-10-lift],[x+22,y-4-lift],[x+7,y+6-lift]],
+        n?'#aa7869':'#62918e','#684938',1.8);
+      deckLine([[x-19,y-lift],[x-9,y-7-lift]],'#e5cead',3);
+    }
+  }
+}
+
+function pickFitting(view,sx,sy,tile) {
+  return Object.keys(fittingSlots).find(key=>{
+    const slot=fittingSlots[key];
+    if(sameDeckTile(slot,tile))return true;
+    if(!deckFitting(key))return false;
+    const at=iso(slot.x,slot.y);
+    return Math.abs(sx-view.X(at.x))<=22*view.scale && sy>=view.Y(at.y-29) && sy<=view.Y(at.y+8);
+  });
+}
+
+function drawDeck() {
+  if(!deckVisible())return;
+  const c=deckContext,view=deckCamera(), {width,height,scale,ox,oy}=view;
+  const density=Math.min(window.devicePixelRatio||1,2);
+  const px=Math.round(width*density),py=Math.round(height*density);
+  if(deckCanvas.width!==px)deckCanvas.width=px;
+  if(deckCanvas.height!==py)deckCanvas.height=py;
+  c.setTransform(px/width,0,0,py/height,0,0);
+  drawDeckWater(view);
+  c.save();
+  c.translate(ox,oy);
+  c.scale(scale,scale);
+  drawDeckHull();
+  for(const station of Object.values(stations)) {
+    const {x,y}=iso(station.access.x,station.access.y);
+    deckDiamond(x,y,23,'#be9b66','#d9bd83');
+  }
+  for(const tile of deckTrack) {
+    const {x,y}=iso(tile.x,tile.y);
+    deckDiamond(x,y,5,'#fff0af');
+  }
+  const furniture={helm:deckWheel,chart:deckParchment,hold:(x,y)=>{
+    deckHatch(x,y);
+    for(let n=0;n<level('cargo');n++)deckCrate(x+25+n*9,y-14-n*7,.46);
+  },workshop:(x,y)=>deckParchment(x,y,true)};
+  const objects=Object.entries(stations).map(([key,tile])=>({...tile,draw:furniture[key]}));
+  objects.push({...deckFixtures[0],draw:deckMast});
+  objects.push({...deckFixtures[1],draw:deckBunks});
+  for(const [key,slot] of Object.entries(fittingSlots)) {
+    objects.push({...slot,draw:(x,y)=>drawFitting(key,x,y)});
+  }
+  const captain=actorPoint(W.ship.deckPosition,deckStep,captainStep);
+  for(const sailor of members()) {
+    const actor=deckActors.get(sailor.id);
+    if(!actor)continue;
+    const point=actorPoint(actor.position,actor.step,sailorStep);
+    objects.push({...point,draw:()=>drawDeckCharacter(point,sailor,view)});
+  }
+  objects.push({...captain,draw:()=>drawDeckCharacter(captain,null,view)});
+  deckSprites=[];
+  objects.sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.x-b.x);
+  for(const object of objects) {
+    const at=iso(object.x,object.y);
+    object.draw(at.x,at.y);
+  }
+  c.restore();
+  deckLabels=Object.entries(stations).map(([key,station])=>drawDeckLabel(key,station,view));
+}
+
+deckCanvas.addEventListener('click',e=>{
+  if(!deckVisible())return;
+  const rect=deckCanvas.getBoundingClientRect(), view=deckCamera();
+  const sx=e.clientX-rect.left,sy=e.clientY-rect.top;
+  const inChip=r=>sx>=r.left&&sx<=r.right&&sy>=r.top&&sy<=r.bottom;
+  const label=deckLabels.find(inChip);
+  const x=(sx-view.ox)/view.scale,y=(sy-view.oy)/view.scale;
+  const tile={x:Math.round((y/CELL_Y+x/CELL_X)/2),y:Math.round((y/CELL_Y-x/CELL_X)/2)};
+  const key=label?.key || Object.keys(stations).find(k=>sameDeckTile(stations[k],tile));
+  if(key) {walkDeck(stations[key].access,key);return}
+  const fitting=pickFitting(view,sx,sy,tile);
+  if(fitting) {walkDeck(fittingSlots[fitting].access,fitting);return}
+  const picked=deckSprites.findLast(inChip);
+  if(picked) {
+    deckSelected=picked.sailor.id;
+    updateDeckInfo();
+  } else walkDeck(tile);
+});
+function closeServices(){for(const id of [...sharedDialogs,...playDialogs])if($(id).open)$(id).close()}
+function openService(id){if(id!=='crewDialog'&&!servicePort())return;closeServices();$(id).showModal();refreshServices()}
+function roleStatus(m){if(m.debt)return 'Solde impayée : travail suspendu ('+m.debt+' PO)';if(portShoreLeave())return 'En escale';let s=W.ship;switch(m.role){case 'fishing':return !docked()&&!scene?(canStow('food')?'Pêche en cours · '+Math.floor(m.work)+'/'+Math.ceil(fishHours(m))+' h':'Cale pleine'):'Pêche disponible en mer, même à l’arrêt';case 'navigation':return 'Bonus individuel +'+(m.skills.navigation*.25).toFixed(1)+' % (meilleur navigateur)';case 'lookout':return 'Portée individuelle +'+Math.round(m.skills.lookout*.2)+' u (meilleure vigie)';case 'repair':return s.hp>CONFIG.repairThreshold?'Coque en bon état':s.inv.wood<repairCost()?'Bois insuffisant':'Réparation · '+m.work+'/4 h';case 'harvest':return 'Aide à récolter 1 unité supplémentaire par action à terre';default:return 'Disponible, au repos'}}
+function crewCard(m,hire=false){let d=document.createElement('div');d.className='crew-card';let head=document.createElement('div');head.className='crew-head';let avatar=document.createElement('img');avatar.className='crew-avatar';avatar.alt='';avatar.src=CREW_ART[m.portrait%CREW_ART.length];let info=document.createElement('div');info.innerHTML='<b>'+esc(m.name)+'</b><br><small>Spécialité : '+SKILLS[m.specialty]+' · '+CONFIG.wagePerDay+' PO/jour</small>';head.append(avatar,info);d.append(head);let skills=document.createElement('div');skills.className='skills';for(let [k,label] of Object.entries(SKILLS)){let item=document.createElement('div');item.className='skill';item.innerHTML='<span>'+label+'</span><b>'+m.skills[k]+'</b>';skills.append(item)}d.append(skills);if(hire){d.append(b('Engager · '+CONFIG.hireCost+' PO',()=>recruit(m.id),W.ship.gold<CONFIG.hireCost||members().length>=crewLimit()));return d}let label=document.createElement('label');label.textContent='Affectation';let select=document.createElement('select');select.setAttribute('aria-label','Affectation de '+m.name);select.dataset.sailor=m.id;for(let [k,v] of Object.entries(ROLES)){let o=document.createElement('option');o.value=k;o.textContent=v;select.append(o)}select.value=m.role;select.onchange=()=>{let value=select.value;select.blur();setRole(m.id,value)};label.append(select);d.append(label);let status=document.createElement('p');status.className=m.debt?'bad':'good';status.textContent=roleStatus(m);d.append(status);let rep=document.createElement('small');rep.textContent='Bilan : '+m.contribution.food+' vivres pêchés · '+m.contribution.harvest+' ressources récoltées · '+m.contribution.repair+' % de coque restaurés';d.append(rep);if(servicePort()){let r=document.createElement('div');r.className='row';r.append(b('Libérer au port',()=>dismiss(m.id),!!m.debt));d.append(r)}return d}
+function refreshCrew(){let c=$('crewContent'),focus=document.activeElement?.dataset.sailor;if(focus&&c.contains(document.activeElement)){// Ne pas interrompre un choix dans le menu natif durant un tick.
+ return}c.replaceChildren();let ms=members(),paid=ms.filter(m=>!m.debt),fish=active('fishing').reduce((n,m)=>n+24/fishHours(m),0),cost=ms.length*CONFIG.wagePerDay;let p=document.createElement('div');p.innerHTML=`<p><b>${ms.length}/${crewLimit()} marins</b> · Solde ${cost} PO/jour · ${ms.length+1} vivres/jour</p><p class="muted">Pêche en mer : ~${fish.toFixed(1)} vivres/jour · Navigation +${(navBonus()*100).toFixed(1)} % · Vigie +${lookoutBonus()} u · ${paid.length} marin(s) sans arriéré.</p>${uiMode==='lab'?'<p class="muted">Pour tester l’autonomie, affectez un marin à Pêche ou Navigation puis avancez le temps.</p>':''}`;c.append(p);if(!ms.length){let info=document.createElement('div');info.className='crew-card';info.innerHTML='<b>Aucun marin recruté</b><p class="muted">Recrutez des marins dans la taverne d’un port.</p>';let row=document.createElement('div');row.className='row';if(servicePort())row.append(b('Ouvrir la taverne',()=>openService('recruitDialog')));if(uiMode==='lab')row.append(b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()));info.append(row);c.append(info)}for(let m of ms)c.append(crewCard(m))}
+
+function canUpgrade(k){let s=W.ship,u=UPGRADES[k],n=level(k);return !!servicePort()&&n<2&&s.gold>=u.cost*(n+1)&&s.inv.wood>=u.wood*(n+1)&&s.inv.iron>=u.iron*(n+1)}
+function upgrade(k){if(!canUpgrade(k))return;let s=W.ship,u=UPGRADES[k],mult=level(k)+1;s.gold-=u.cost*mult;s.inv.wood-=u.wood*mult;s.inv.iron-=u.iron*mult;s.upgrades[k]=mult;reveal();msg(u.label+' amélioré (niveau '+mult+').');render()}
+function yardRepair(){let s=W.ship,cost=Math.ceil(100-s.hp);if(!servicePort()||!cost||s.gold<cost)return;s.gold-=cost;s.hp=100;msg('Coque réparée au chantier naval : '+cost+' PO.');render()}
+function chartOffer(){let p=servicePort();if(!p)return null;let unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b)||a.id.localeCompare(b.id));if(!unknown.length){generate(1,0);unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b))}return unknown[0]||null}
+function buyChart(id){let s=W.ship,i=island(id);if(!servicePort()||s.gold<18||!i||W.seen[id])return;s.gold-=18;W.seen[id]=true;W.cartography.purchased[id]=true;msg('Carte achetée : '+i.name+' (position connue, non explorée).');render()}
+function sellCharts(){if(!servicePort())return;let ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&!island(id)?.port&&island(id));if(!ids.length)return;for(let id of ids)W.cartography.sold[id]=true;W.ship.gold+=ids.length*12;msg(ids.length+' relevé(s) vendu(s) : '+ids.length*12+' PO.');render()}
+function refreshYard(p) {
+  const s=W.ship, content=$('yardContent'), dialog=$('yardDialog');
+  const focus=content.contains(document.activeElement)?document.activeElement.dataset.fitFocus:null;
+  const scroll=dialog.scrollTop;
+  $('yardTitle').textContent='Chantier naval — '+p.name;
+  content.innerHTML=`<p class="muted">Or : ${s.gold} PO · Bois : ${s.inv.wood} · Coque : ${s.hp}%</p>
+    <div class="row"><b>Réparation complète</b><span>${100-s.hp} PO</span></div>`;
+  content.append(b('Réparer au chantier',yardRepair,s.hp>=100||s.gold<100-s.hp),renderFittingsYard());
+  for(const [key,item] of Object.entries(UPGRADES)) {
+    const n=level(key),mult=n+1,row=document.createElement('div');
+    row.className='upgrade';
+    row.innerHTML=`<b>${item.label} · niveau ${n}/2</b><p class="muted">${item.desc}</p>
+      <p>${n===2?'Amélioration maximale':`${item.cost*mult} PO + ${item.wood*mult} bois`}</p>`;
+    row.append(b(n===2?'Maximum atteint':'Améliorer',()=>upgrade(key),!canUpgrade(key)));
+    content.append(row);
+  }
+  if(focus) {
+    const active=[...content.querySelectorAll('[data-fit-focus]')].find(button=>button.dataset.fitFocus===focus);
+    const next=active&&!active.disabled?active:content.querySelector('[data-fit-slot][aria-pressed="true"]');
+    next?.focus({preventScroll:true});
+  }
+  dialog.scrollTop=scroll;
+}
+function refreshChart(p){let c=$('chartContent'),offer=chartOffer(),s=W.ship,ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&island(id)&&!island(id).port);$('chartTitle').textContent='Cartographe — '+p.name;c.innerHTML=`<p>Votre trésorerie : ${s.gold} PO.</p><h3>Carte nautique</h3><p>${offer?'Une carte révèle une destination encore inconnue sur votre carte maritime. La visite reste à faire.':'Aucune nouvelle carte disponible.'}</p>`;if(offer)c.append(b('Acheter une carte (18 PO)',()=>buyChart(offer.id),s.gold<18));let div=document.createElement('div');div.className='upgrade';div.innerHTML=`<h3>Vendre ses relevés</h3><p>${ids.length} île(s) personnellement découverte(s), non vendue(s). Une seule vente par île.</p>`;div.append(b('Vendre les relevés ('+ids.length*12+' PO)',sellCharts,!ids.length));c.append(div);let known=Object.keys(W.cartography.purchased).filter(id=>island(id));if(known.length){let d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Destinations acquises</h3>';for(let id of known){let i=island(id),r=document.createElement('p');r.textContent=i.name+' — '+(W.cartography.surveyed[id]?'visitée':'à découvrir')+' · '+Math.round(dist(W.ship,i))+' unités';d.append(r);if(!scene)d.append(b('Naviguer vers '+i.name,()=>{closeServices();setCourse(i)}));}if(scene)d.append(document.createTextNode('Retournez à bord pour choisir le cap vers ces destinations.'));c.append(d)}}
+function offerContract(p){if(p.outpost)return null;let dest=pactPorts().filter(i=>i.id!==p.id).sort((a,b)=>a.stock[p.prod]-b.stock[p.prod]||a.id.localeCompare(b.id))[0];return dest?{origin:p.id,destination:dest.id,good:p.prod,qty:5,reward:5*BASE[p.prod]+25}:null}
+function acceptContract(){let p=servicePort();if(!p||W.contracts.active||W.contracts.completed[p.id])return;let c=offerContract(p);if(!c)return;W.contracts.active=c;msg('Contrat accepté : livrer '+c.qty+' '+NAMES[c.good].toLowerCase()+' à '+island(c.destination).name+'.');render()}
+function deliverContract(){let p=servicePort(),c=W.contracts.active,s=W.ship;if(!p||!c||p.id!==c.destination||s.inv[c.good]<c.qty)return;s.inv[c.good]-=c.qty;p.stock[c.good]+=c.qty;s.gold+=c.reward;W.contracts.completed[c.origin]=true;W.contracts.active=null;msg('Contrat livré : '+c.reward+' PO.');render()}
+function contractPanel(p){let c=W.contracts.active||offerContract(p),d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Contrat de transport</h3>';if(!W.contracts.active&&W.contracts.completed[p.id]){d.append(document.createTextNode('Contrat de ce port déjà réalisé.'));return d}if(!c)return d;let t=document.createElement('p');t.textContent=`Livrer ${c.qty} ${NAMES[c.good].toLowerCase()} à ${island(c.destination).name} · ${c.reward} PO. La cargaison est à acquérir par vos soins.`;d.append(t);if(W.contracts.active){d.append(b('Livrer la cargaison',deliverContract,p.id!==c.destination||W.ship.inv[c.good]<c.qty));let a=b('Abandonner le contrat',()=>{W.contracts.active=null;msg('Contrat abandonné.');render()});d.append(a)}else d.append(b('Accepter le contrat',acceptContract));return d}
+function refreshServices(){let p=servicePort(),s=W.ship;if($('crewDialog').open)refreshCrew();if(!p){for(let id of ['marketDialog','recruitDialog','yardDialog','chartDialog'])if($(id).open)$(id).close();return}if($('yardDialog').open)refreshYard(p);if($('chartDialog').open)refreshChart(p);if($('marketDialog').open){$('marketTitle').textContent='Marché — '+p.name;$('marketBalance').textContent=`Or : ${s.gold} PO · Cale : ${load()}/${capacity()} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}`;let m=$('market');let focused=document.activeElement?.dataset.trade; m.innerHTML='<table><thead><tr><th>Produit</th><th>Stock port</th><th>Votre cale</th><th>Achat / vente (unité)</th><th>Transaction</th></tr></thead><tbody></tbody></table>';let tb=m.querySelector('tbody');for(let g of GOODS){let tr=document.createElement('tr');tr.innerHTML=`<td>${NAMES[g]}</td><td>${p.stock[g]}</td><td>${s.inv[g]}</td><td>${price(p,g,'buy')} / ${price(p,g,'sell')} PO</td><td class="trade-buttons"></td>`;let buy=b('Acheter 5',()=>trade(g,'buy'),p.stock[g]<5||s.gold<5*price(p,g,'buy')||!canStow(g,5)),sell=b('Vendre 5',()=>trade(g,'sell'),s.inv[g]<5);buy.dataset.trade=g+'buy';sell.dataset.trade=g+'sell';tr.lastElementChild.append(buy,sell);tb.append(tr)}if(focused){let el=m.querySelector(`[data-trade="${focused}"]`);if(el&&!el.disabled)el.focus()}}if($('recruitDialog').open){$('recruitTitle').textContent='Taverne — '+p.name;let c=$('recruitContent');c.innerHTML=`<p>Choisissez un marin selon ses compétences. Une fois recruté, il est disponible dans la gestion d’équipage.</p><p class="muted">${members().length}/${crewLimit()} marins · ${s.gold} PO · ${CONFIG.hireCost} PO de recrutement · ${CONFIG.wagePerDay} PO/jour · 1 vivre/jour par marin.</p>`;for(let m of candidates(p).people)c.append(crewCard(m,true));if(!p.outpost)c.append(contractPanel(p))}}
+
+for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p><p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();if(uiMode==='play')renderGameHud();else{$('traffic').innerHTML=W.npcs.map(n=>`<div class="row"><span>${esc(n.name)}<br><small>${n.goods?`${n.qty} ${NAMES[n.goods]}`:'Cale vide'}</small></span><small>${n.target?'→ '+esc(island(n.target).name):'À '+esc(island(n.at).name)}</small></div>`).join('');$('debug').innerHTML=`<p>Seed : ${esc(W.seed)}<br>Secteurs générés : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
+$('return').onclick=goBack;$('new').onclick=()=>{if(confirm('Créer un nouveau monde et remplacer la sauvegarde locale ?'))init($('seed').value.trim()||'premiers-vents')};$('pause').onclick=()=>{paused=!paused;render()};$('step').onclick=()=>{advanceNavigation(CONFIG.tickMs/1000);tick();if(paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}};$('save').onclick=()=>save();window.addEventListener('beforeunload',()=>save(false));setMode('play');try {
+  const saved=localStorage.getItem(KEY);
+  const legacy=saved?null:localStorage.getItem(LEGACY_KEY);
+  if(saved||legacy) {
+    loadWorld(saved||legacy);
+    if(legacy)save(false);
+  } else init('premiers-vents');
+} catch(error) {
+  init('premiers-vents');
+}setInterval(()=>{if(!paused)tick()},CONFIG.tickMs);
+let lastFrame=performance.now(),lastReveal=lastFrame,lastHint=0;
+function frame(now) {
+  const dt = Math.min(.1, Math.max(0, (now - lastFrame) / 1000));
+  lastFrame = now;
+  if (!paused) {
+    const moving = !!W.ship.target && !scene;
+    const arrived = advanceNavigation(dt);
+    if (moving && now - lastReveal >= 100) {
+      reveal();
+      lastReveal = now;
+    }
+    if (arrived) {
+      render();
+      save(false);
+    } else if (!scene && (moving || (chartMode === 'centered' && W.npcs.some(n => n.target)))) {
+      drawMap();
+      if (moving && now - lastHint >= 200) {
+        updateMaritime();
+        lastHint = now;
+      }
+    }
+  }
+  frameDeck(now,dt);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);setInterval(()=>{if(!paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}},CONFIG.walkMs);
+</script></body></html>
