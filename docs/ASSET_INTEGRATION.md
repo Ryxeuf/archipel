@@ -170,5 +170,7 @@ Le contenu de l’archive Pilot 02 est conservé dans `data/assets/archipel-art-
 
 **Vérifié hors jeu :** 16 trames présentes et non coupées ; 21 tuiles de dimensions exactes ; assemblage 7 × 7 sans trou intérieur ni chevauchement de pixels opaques. La scène de prévisualisation est artificielle. Les cycles de marche, les raccords à l'échelle de la caméra, la cohérence artistique et les interactions sont à valider dans le moteur. Les textures de sol sont générées procéduralement, dans la palette cible. Aucun changement de code ni de sauvegarde à ce stade.
 
-Priorité : intégrer un test de terrain (grass, sand, street), puis une variante de marin, avec fallback historique. Ne pas remplacer l'identité visuelle de tous les membres par le même personnage ; ne pas changer les biomes ni la topologie. Les vêtements et outils modulaires, les états de ressources épuisées et les autres transitions restent à produire.
+Le témoin `?art=pilot02` incorpore les tuiles d’herbe, de sable, de rue et les trois raccords 06, 0c et 0e autour de la case de débarquement sauvage. Les textures viennent directement du pack conservé sous `data/`. Le pipeline vérifie leur format, leur ancrage et leur masque alpha commun. Si une tuile échoue au chargement, toute la scène utilise les sols historiques. Voir [la recette terrain et les captures](TEST_GRAPHICS_G1.md).
+
+La prochaine validation de personnage portera sur une seule variante de marin. Les vêtements et outils modulaires, les états de ressources épuisées et les autres transitions restent à produire.
 
