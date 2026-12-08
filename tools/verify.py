@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITES = (
     'consolidation', 'construction', 'combat', 'adventures', 'progression',
     'pilot_resource_states',
-    'capabilities', 'expedition', 'economy', 'voyage_edges', 'pilot_assets', 'pilot_terrain',
+    'capabilities', 'expedition', 'economy', 'voyage_edges', 'pilot_assets', 'pilot_terrain', 'pilot_deck',
 )
 
 

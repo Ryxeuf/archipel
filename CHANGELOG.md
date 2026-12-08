@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.13.1 — Mobilier du pont dans les modes Pilot
+
+- Les modes `?art=pilot01` et `?art=pilot02` illustrent la Table des cartes, la réserve de vivres, l’établi installé et les couchettes installées.
+- Les sprites suivent les cases, les entrées et l’ordre de dessin du pont. Le dessin historique prend le relais si une image est indisponible.
+
 ## v0.13 — Consolidation du MVP
 
 - Le journal des missions regroupe le suivi des contrats, des aventures, de la patrouille, du chantier et de la prochaine escale.

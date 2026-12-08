@@ -1,12 +1,12 @@
 # Archipel
 
-Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.13**.
+Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.13.1**.
 
 ## Jouer hors ligne
 
 Ouvrir [index.html](index.html) dans un navigateur récent. Ce fichier contient le jeu et ses sprites. Le navigateur stocke la partie localement et le menu **Transférer une sauvegarde** permet de l’exporter en JSON.
 
-Pour essayer le témoin graphique, ajouter `?art=pilot01` à l’adresse du fichier, puis débarquer à Port-Libre ou sur l’île des Brumes. L’ouverture normale utilise les sprites historiques. Les [captures et résultats du témoin](docs/TEST_GRAPHICS_G0.md) couvrent les deux catalogues.
+Pour voir le mobilier du pont, ajouter `?art=pilot02` à l’adresse du fichier puis ouvrir **Navire**. La Table des cartes est visible dès le départ. La réserve, l’établi et les couchettes apparaissent après leur installation au chantier. Le mobilier est aussi disponible avec `?art=pilot01`. L’ouverture normale utilise les dessins historiques. [Captures et vérifications du pont](docs/TEST_GRAPHICS_G2.md).
 
 La v0.13 reprend les sauvegardes antérieures accessibles dans le même stockage. Si le navigateur isole les fichiers HTML, exporter la partie en JSON depuis l’ancienne version puis l’importer dans la nouvelle. Les versions antérieures sont disponibles aux tags [v0.12](https://github.com/Ryxeuf/archipel/tree/v0.12), [v0.11](https://github.com/Ryxeuf/archipel/tree/v0.11), [v0.10](https://github.com/Ryxeuf/archipel/tree/v0.10), [v0.9.2](https://github.com/Ryxeuf/archipel/tree/v0.9.2), [v0.9.1](https://github.com/Ryxeuf/archipel/tree/v0.9.1), [v0.9](https://github.com/Ryxeuf/archipel/tree/v0.9), [v0.8](https://github.com/Ryxeuf/archipel/tree/v0.8) et [v0.7.2](https://github.com/Ryxeuf/archipel/tree/v0.7.2).
 

@@ -53,7 +53,7 @@ def active_world_from_v012(browser, game, scratch):
     browser.check("return !!localStorage.getItem('archipel-mvp-v9')&&!localStorage.getItem('archipel-mvp-v10')")
     browser.go(game)
     version, title, mode, key = browser.js('return [CONFIG.version,document.title,uiMode,KEY]')
-    assert (version, mode, key) == ('0.13', 'play', 'archipel-mvp-v10') and title.endswith(f'— {version}'), (version, title, mode, key)
+    assert tuple(map(int,version.split('.'))) >= (0,13) and mode=='play' and key=='archipel-mvp-v10' and title.endswith(f'— {version}'), (version, title, mode, key)
     browser.js('paused=true;render()')
     check_mixed_world(browser, previous)
     browser.check("return !!localStorage.getItem(KEY)&&!localRecoveryRaw()")

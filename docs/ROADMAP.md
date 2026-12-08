@@ -65,12 +65,12 @@ En parallèle de v0.9.1/v0.9.2, préparer les huit planches sources (72 visuels,
 
 - G0 — Importer les sources et l'inventaire, nettoyer l'alpha, découper et normaliser les PNG ; produire un manifeste d'assets et une chaîne d'incorporation hors ligne reproductible.
 - G1 — Scène témoin Port-Libre et île sauvage : ressources et bâtiments, tuiles raccordables, états épuisés, lisibilité et interactions préservées.
-- G2 — Pont et équipements : mobilier, stations, modules et profondeur, sans changer l'empreinte logique ni les effets des équipements.
+- G2 — Pont et équipements : Table des cartes, réserve, établi et couchettes dans le témoin. Les cases, la profondeur et les effets des équipements sont conservés. [Recette du pont](TEST_GRAPHICS_G2.md).
 - G3 — Personnages : portraits puis atlas de marche quatre directions, quatre trames par direction, identité et équipement découplés des compétences ; calques modulaires progressivement.
 - G4 — Étendre aux visuels d'aventures, de combat et de construction au rythme des fonctionnalités correspondantes.
 
 **Critères de validation :** intégrer progressivement en conservant les sprites historiques en secours ; comparer les scènes sur ordinateur et mobile ; vérifier ancrages, transparence, ordre de profondeur, clics et cheminements, sauvegarde, poids et performances ; conserver le HTML autonome sans réseau et réussir les tests de non-régression. Voir [le guide d'intégration détaillé](ASSET_INTEGRATION.md).
 
-**État du pilote** — Huit planches copiées et vérifiées, huit objets normalisés et quatre ressources disponibles dans le premier témoin G1 avec `?art=pilot01`. Port-Libre et l’île des Brumes ont été testés hors ligne sur ordinateur et mobile simulé. Le détourage des bâtiments, les nouveaux états épuisés, les raccords du terrain et la calibration du mobilier restent à traiter. Voir [le rapport G0/G1](TEST_GRAPHICS_G0.md).
+**État du pilote** — Huit planches copiées et vérifiées, huit objets normalisés et quatre ressources disponibles dans le premier témoin G1 avec `?art=pilot01`. Port-Libre et l’île des Brumes ont été testés hors ligne sur ordinateur et mobile simulé. Le détourage des bâtiments, les nouveaux états épuisés, les raccords du terrain restent à traiter. Voir [le rapport G0/G1](TEST_GRAPHICS_G0.md).
 
 **Pilot 02** — Le témoin G1 incorpore six tuiles du pack et trois variantes pour le raccord eau-sable au débarcadère sauvage. Port-Libre et l’île des Brumes ont été testés hors ligne sur ordinateur et mobile simulé. L’atlas de marche de 16 trames reste candidat pour une variante de marin en G3. Voir [la recette terrain](TEST_GRAPHICS_G1.md) et [le guide des assets](ASSET_INTEGRATION.md#8-art-pack-pilot-02--premières-ressources-normalisées).

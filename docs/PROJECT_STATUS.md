@@ -1,4 +1,8 @@
-# État du projet — v0.13
+# État du projet — v0.13.1
+
+Le témoin graphique du pont affiche les sprites de la Table des cartes, de la réserve, de l’établi et des couchettes avec `?art=pilot01` ou `?art=pilot02`. Les sauvegardes utilisent toujours le format v10. [Recette du pont](TEST_GRAPHICS_G2.md).
+
+## Référence v0.13
 
 Le prototype solo hors ligne rassemble la navigation, le commerce, les missions, l’équipage, les aventures, le combat et la construction. Le journal des missions suit les activités en cours. Les sauvegardes v0.12 sont reprises en v10 et le démarrage essaie une sauvegarde antérieure lorsqu’une clé récente est illisible.
 
@@ -96,4 +100,4 @@ La version jouable couvre l’acceptation d’une mission maritime à Port-Libre
 
 ## Pilote graphique G0/G1 en cours
 
-Huit PNG préparés, dont quatre visibles à Port-Libre et sur l’île des Brumes avec `?art=pilot01`. Recette Chromium réussie hors ligne sur ordinateur et mobile simulé. Le mobilier préparé attend sa calibration sur le pont. [Rapport, captures et commandes](TEST_GRAPHICS_G0.md).
+Huit PNG préparés, dont quatre visibles à Port-Libre et sur l’île des Brumes avec `?art=pilot01`. Recette Chromium réussie hors ligne sur ordinateur et mobile simulé. La recette du mobilier sur le pont figure dans le rapport G2. [Rapport, captures et commandes](TEST_GRAPHICS_G0.md).
