@@ -11,7 +11,7 @@
 | v0.12 | Construction navale et artisanat — livrée |
 | v0.13 | Consolidation du MVP gameplay — livrée |
 | v0.13.1 | Premier mobilier graphique du pont — livrée |
-| v0.14 — P0 | Économie et chaînes de production — à spécifier |
+| v0.14 — P0 | Économie et chaînes de production — conception validée, [spécification v0.14](specs/V0.14.md), non implémentée |
 | v0.15 — P0 | Autonomie des PNJ et gestion humaine de l’équipage — à spécifier |
 | v0.16 — P1 | Piraterie, combat libre et abordage — à spécifier |
 | v0.17 — P1 | Réputation et factions — à spécifier |
@@ -83,16 +83,14 @@ La conception est menée séparément de l’implémentation : documenter les ar
 
 ## v0.14 — Économie et chaînes de production (P0)
 
-**Objectif :** des besoins et opportunités qui résultent de l’activité du monde, non de scripts déclenchés uniquement par le joueur.
+Les sept ateliers de conception économique sont validés (134 décisions, 8 décembre 2026). [Référentiel cible](design/ECONOMY.md). [Spécification fonctionnelle et recette](specs/V0.14.md). La conception est terminée pour ce périmètre ; l'implémentation n'a pas commencé. Les paramètres restent à calibrer.
 
-- v0.14a : définir un catalogue limité de matières premières, produits transformés et consommables, les recettes, capacités de stockage, coûts, cycles de production et besoins des établissements. Réutiliser en priorité bois, fer, vivres, planches et ferrures ; tout nouvel item attend un arbitrage de conception.
-- v0.14b : faire consommer les intrants réellement disponibles, produire uniquement lorsque les conditions sont réunies, tracer les sources et puits de marchandises et de monnaie. Les marchés et ateliers du joueur et des PNJ partagent les mêmes règles. Définir les prix, stocks de sécurité, budgets, pertes et mécanismes de reprise ; pas de création cachée de ressources.
-- v0.14c : rendre le trafic marchand sensible aux besoins, prix, coûts et risques ; découpler l’activité régionale de la découverte personnelle du joueur. Simuler d’abord l’archipel initial et une région bornée, puis définir l’activation déterministe des secteurs distants sans révéler la carte.
-- v0.14d : laboratoire économique, historique des flux, pénuries, prix et rentabilité ; première demande d’approvisionnement observable, sans système complet de contrats dynamiques (v0.18).
+- A : fondations, inventaires et gisements communs, recettes, établissements fixes.
+- B : marchés locaux, offres et réservations, propriété/localisation, entrepôts simples, population agrégée, travail/salaires, monnaie et fiscalité simple, migration.
+- C : trafic autonome sans déclenchement par découverte, ordres simples, pénurie et reprise.
+- D : temps configurable, rattrapage simulé, laboratoire, UI et recette 30/90 jours. Les contrôles et le laboratoire commencent dès A.
 
-**Validation :** chaîne de transformation avec intrants manquants puis réapprovisionnement ; conservation des stocks et fonds hors sources/puits explicites ; aucun stock négatif ni double vente ; route rentable et route déficitaire ; pénurie consécutive à une interruption de trafic, puis reprise ; simulation de 30 et 90 jours avec et sans intervention du joueur, reproductible à graine et commandes identiques ; découverte sans réinitialisation de l’économie ; reprise des sauvegardes et accessibilité de la boucle initiale.
-
-**À arbitrer avant développement :** granularité des ressources, acteurs propriétaires des stocks et fonds, travail nécessaire à la production, modèle de prix, économie des ports non découverts, limites des pénuries et de la faillite. Les taux et recettes restent provisoires.
+Critères bloquants : conservation comptable, aucune duplication ni stock négatif, événements déterministes, pénurie/reprise réelle, compatibilité sauvegardes et parcours existants, HTML autonome et mobile. Voir les 26 scénarios de recette dans le cahier des charges (A01–D08). Aucun backend. La cadence expérimentale 4 h/jour n'est pas la cadence par défaut livrée.
 
 ## v0.15 — Autonomie des PNJ et gestion humaine de l’équipage (P0)
 
@@ -129,6 +127,24 @@ Dépend des recettes v0.14 et des besoins de combat v0.16. Étendre coques et mo
 Intégrer les systèmes précédents et finaliser le laboratoire commencé en v0.14. Tester plusieurs graines et horizons, économie sans intervention, comportements concurrents, événements de rupture et reprise après absence simulée. Mesurer temps de simulation, mémoire et taille de sauvegarde. Identifier les invariants, commandes, événements et données à transférer côté serveur ; arbitrer le modèle temporel et les conflits entre acteurs avant le réseau.
 
 **Critère de passage vers le serveur :** règles fondamentales documentées et validées ; boucles jouables de marchand, explorateur et pirate ; absence de blocage économique systémique dans les scénarios de référence ; simulations reproductibles, sauvegardes migrables et tests de régression réussis. L’équilibrage final reste itératif.
+
+## Chantiers complémentaires validés en cible (non numérotés)
+
+À planifier par dépendances et valeur de gameplay ; ne pas en faire des prérequis automatiques de l'alpha. La consolidation v0.20 porte sur les fonctionnalités effectivement livrées. Priorités proposées, non arbitrages de calendrier.
+
+| Priorité | Chantier | Prérequis / contenu |
+| --- | --- | --- |
+| P1 | Entrepreneuriat et gestion déléguée | v0.14–0.15 ; acquisition, location, création, revente, faillite/liquidation, reprise, responsabilité limitée et garanties |
+| P1 | Temps avancé et hivernage | v0.15–0.16 ; quarts, besoins, ordres conditionnels répétés, sécurité contextuelle et absences |
+| P1 | Ressources et filières approfondies | v0.14–0.15 ; prospection, replantation, outils/usure, qualité, péremption, nouveaux biens |
+| P1 | Droits d'exploitation et fiscalité régionale | v0.17 ; concessions, réglementation, contrebande, collectivités |
+| P2 | Finance et banques | v0.14 + propriété ; monnaie physique, garde/placement, crédit financé, lettres de change, faillites, frappe et éventuel change |
+| P2 | Démographie et migrations | v0.14–0.15 ; population, transport de passagers, logements, besoins et mobilité |
+| P2 | Immobilier et construction terrestre | entrepreneuriat + droits ; terrains, bâtiments, capacités, reconversion |
+| P2 | Développement des localités | démographie + construction ; croissance, déclin, abandon, reprise, chroniques |
+| P3 | Territoires et colonisation | localités + factions ; hors périmètre immédiat |
+
+v0.18 doit intégrer le financement réel des missions, le transport pour tiers et la circulation datée des informations. v0.20 vérifiera la cohérence des niveaux de simulation, les absences et l'équilibrage ; toute fonctionnalité non livrée reste un chantier futur, pas une promesse de version.
 
 ## Phase serveur persistante puis v1.0
 

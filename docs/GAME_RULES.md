@@ -1,5 +1,7 @@
 # Règles du jeu et équilibre
 
+Les sections historiques ci-dessous décrivent les règles livrées jusqu'à v0.13.1. Les nouvelles règles cibles validées le 8 décembre 2026 ne remplacent pas encore le comportement du prototype. Voir [référentiel économique](design/ECONOMY.md) et [spécification v0.14](specs/V0.14.md).
+
 | Paramètre | Valeur |
 | --- | --- |
 | Vitesse de base de L’Éclaireur | 24 unités par seconde réelle |
@@ -91,3 +93,14 @@ Depuis le poste Atelier sur le pont, deux bois donnent une planche et deux fers 
 | Coque fine | 60 | ×1,12 | 3 planches, 3 ferrures et 65 PO, 12 heures de jeu |
 
 La commande progresse au chantier d’origine, à bord ou après le débarquement. Elle est suspendue lorsque le navire quitte le quai. Le chantier d’origine accepte une annulation et rembourse les pièces si la cale peut les reprendre. Une coque terminée rejoint les modèles disponibles. Le changement de coque se fait à quai et demande assez de place pour la cargaison déjà embarquée. L’intégrité, l’équipage et les aménagements sont conservés.
+
+## Règles cibles validées — économie et temps (non livrées)
+- Population agrégée, PNJ importants persistants et individualisation sans duplication ; établissements avec patrimoine, trésorerie, responsable et personnel propres. Même règles fondamentales joueur/PNJ, sans classes ni points d'action.
+- Marchés locaux intermédiaires, offres réelles et prix des acteurs, transactions immédiates/différées/directes, réservation des fonds et stocks, propriété séparée du lieu et de la garde ; transport physique, entrepôts, délégation et propriété libre.
+- Ressources déterministes, persistantes et distinctes de la connaissance ; renouvellement conditionnel, épuisement minier, réserves communes, recettes avec temps/intrants/travail/équipement. Qualité, conservation, droits et replantation à étendre.
+- Travail et revenus financent consommation réelle ; effectifs limités, contrats et salaires négociables, progression par pratique, repos, aspirations, mobilité et automatisation.
+- Monnaie commune initiale, hybride à terme, transferts réels, sources/puits explicites, récompenses provisionnées, trésors existants ; fiscalité avec bénéficiaires, banques et crédits financés à planifier ; pas de plafond arbitraire.
+- Temps commun, ordres persistants, activités passives réelles, autonomie encadrée, protection contextuelle sans immunité de déconnexion, hivernage et journal ; simulation multi-échelle et activation unique indépendante de la découverte. Hypothèse expérimentale : 4 h réelles par jour de jeu (×6), non figée ; cadence livrée inchangée.
+- Entreprises évolutives, difficultés, faillite/reprise, responsabilité limitée par défaut, croissance par actifs réels ; démographie et localités dynamiques, résilience explicite, histoire persistante sans omniscience.
+
+La liste normative des 134 décisions et les modalités cibles sont dans les sept documents de [conception économique](design/ECONOMY.md). La v0.14 ne couvre que le socle borné défini dans [son cahier des charges](specs/V0.14.md) ; les chiffres de référence sont provisoires. Ne pas appliquer les règles futures aux sauvegardes actuelles tant que la version correspondante n'est pas livrée.

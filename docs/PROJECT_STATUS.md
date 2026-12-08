@@ -2,6 +2,10 @@
 
 Le témoin graphique du pont affiche les sprites de la Table des cartes, de la réserve, de l’établi et des couchettes avec `?art=pilot01` ou `?art=pilot02`. Les sauvegardes utilisent toujours le format v10. [Recette du pont](TEST_GRAPHICS_G2.md).
 
+## Conception économique (8 décembre 2026)
+
+Les 134 principes des sept ateliers sont validés. [Référentiel de conception](design/ECONOMY.md), [spécification v0.14](specs/V0.14.md) et [roadmap](ROADMAP.md). Aucun changement du jeu ni de sauvegarde : la version livrée reste v0.13.1. Les règles futures et paramètres de test ne constituent pas une recette exécutée.
+
 ## Référence v0.13
 
 Le prototype solo hors ligne rassemble la navigation, le commerce, les missions, l’équipage, les aventures, le combat et la construction. Le journal des missions suit les activités en cours. Les sauvegardes v0.12 sont reprises en v10 et le démarrage essaie une sauvegarde antérieure lorsqu’une clé récente est illisible.
@@ -9,7 +13,7 @@ Le prototype solo hors ligne rassemble la navigation, le commerce, les missions,
 ## Périmètre de la v0.13
 
 - La partie utilise un emplacement local par navigateur. La récupération dépend de la présence d’une version locale encore lisible. L’export JSON reste disponible et la vérification mobile utilise Chromium en émulation tactile.
-- La phase suivante porte sur l’architecture serveur persistante. [Vérifications de la v0.13](TEST_REPORT_V0.13.md).
+- La phase suivante porte sur la v0.14 du prototype économique, avant l’architecture serveur persistante. [Vérifications de la v0.13](TEST_REPORT_V0.13.md).
 
 ## Référence v0.12
 
