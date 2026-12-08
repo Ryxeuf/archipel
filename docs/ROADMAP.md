@@ -11,6 +11,7 @@
 | v0.12 | Construction navale et artisanat |
 | v0.13 | Consolidation du MVP gameplay |
 | En parallèle | Structuration progressive du moteur |
+| En parallèle | Art Pack Pilot 01 : pipeline et intégration progressive des sprites ([spécifications](ASSET_INTEGRATION.md)) |
 | Phase suivante | Architecture serveur persistante |
 | v1.0 | Première alpha multijoueur |
 
@@ -41,4 +42,18 @@ Objectif : faire du recrutement un choix qui ouvre de nouvelles possibilités, a
 **Critères de validation :** progression liée à une activité réellement effectuée, formation sans duplication ni progression gratuite en boucle, conservation des compétences en sauvegarde, capacité nouvellement acquise utilisable sans le formateur et intérêt mesurable de la délégation.
 
 Les aventures de la v0.10 et les étapes suivantes conservent leur périmètre et leur numérotation. Les deux sous-versions sont planifiées et ne constituent pas une déclaration de fonctionnalités livrées.
+
+## Chantier graphique transversal — Art Pack Pilot 01
+
+En parallèle de v0.9.1/v0.9.2, préparer les huit planches sources (72 visuels, dont 13 personnages statiques et des variantes). Intégrer le pilote après stabilisation des compétences et avant/pendant les aventures de v0.10, sans bloquer les livraisons métier ni modifier la numérotation des versions.
+
+- G0 — Importer les sources et l'inventaire, nettoyer l'alpha, découper et normaliser les PNG ; produire un manifeste d'assets et une chaîne d'incorporation hors ligne reproductible.
+- G1 — Scène témoin Port-Libre et île sauvage : ressources et bâtiments, tuiles raccordables, états épuisés, lisibilité et interactions préservées.
+- G2 — Pont et équipements : mobilier, stations, modules et profondeur, sans changer l'empreinte logique ni les effets des équipements.
+- G3 — Personnages : portraits puis atlas de marche quatre directions, quatre trames par direction, identité et équipement découplés des compétences ; calques modulaires progressivement.
+- G4 — Étendre aux visuels d'aventures, de combat et de construction au rythme des fonctionnalités correspondantes.
+
+**Critères de validation :** intégrer progressivement en conservant les sprites historiques en secours ; comparer les scènes sur ordinateur et mobile ; vérifier ancrages, transparence, ordre de profondeur, clics et cheminements, sauvegarde, poids et performances ; conserver le HTML autonome sans réseau et réussir les tests de non-régression. Voir [le guide d'intégration détaillé](ASSET_INTEGRATION.md).
+
+**État :** sources graphiques générées et inspectées, pack brut à importer depuis la conversation, traitement et intégration à réaliser. Ce chantier ne constitue pas une version du jeu livrée.
 
