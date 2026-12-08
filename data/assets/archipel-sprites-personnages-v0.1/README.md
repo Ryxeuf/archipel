@@ -1,0 +1,1 @@
+Sprites provisoires dessinés par programme. 4 variantes humaines, 4 directions et 4 images de marche. Les portraits sont intégrés dans la v0.5. Les animations seront utilisées avec les scènes de navire et les PNJ physiques en v0.6.

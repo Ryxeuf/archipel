@@ -1,0 +1,258 @@
+{
+  "pack": "archipel-art-pilot-01",
+  "status": "raw-reference-only",
+  "coordinate_order": "row-major; intended layout only, NOT verified pixel rectangles; crop manually after alpha cleanup",
+  "sheets": [
+    {
+      "path": "assets/raw/pilot-01/terrain-environment.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "46a23c573fb2ad479e6b0210783c68ae224eaed51272fbaa2e74b49738c0aad5",
+      "layout_hint": {
+        "columns": 4,
+        "rows": 4,
+        "cells": [
+          "shallow_water",
+          "deep_water",
+          "sand",
+          "grass",
+          "dirt",
+          "rock_tile",
+          "sand_grass",
+          "grass_rock",
+          "palm",
+          "tree",
+          "bush",
+          "driftwood",
+          "stone_node",
+          "berry_bush",
+          null,
+          null
+        ]
+      },
+      "alpha_pct": {
+        "0": 56.44,
+        "0_to_8": 64.26,
+        "9_to_239": 3.35,
+        "240_to_255": 32.38
+      },
+      "status": "crop-and-cleanup-required"
+    },
+    {
+      "path": "assets/raw/pilot-01/crew-01.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "0cb2e5a7828e044f56fb3aa9febfc3a867f562d670e8765967c6be3ee99235b4",
+      "layout_hint": {
+        "columns": 5,
+        "rows": 1,
+        "cells": [
+          "captain",
+          "navigator",
+          "fisher",
+          "carpenter",
+          "deckhand"
+        ]
+      },
+      "alpha_pct": {
+        "0": 67.01,
+        "0_to_8": 70.99,
+        "9_to_239": 3.16,
+        "240_to_255": 25.85
+      },
+      "status": "crop-and-cleanup-required"
+    },
+    {
+      "path": "assets/raw/pilot-01/ship-furniture.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "60971d2a8ed884f821c7960ff21048b1dfbba0d2a1bb6beb4375740c8adfd880",
+      "layout_hint": {
+        "columns": 3,
+        "rows": 2,
+        "cells": [
+          "sloop",
+          "cargo_crates",
+          "barrels",
+          "chart_table",
+          "workbench",
+          "bunk_beds"
+        ]
+      },
+      "alpha_pct": {
+        "0": 53.3,
+        "0_to_8": 57.87,
+        "9_to_239": 2.45,
+        "240_to_255": 39.68
+      },
+      "status": "crop-and-cleanup-required"
+    },
+    {
+      "path": "assets/raw/pilot-01/port-buildings.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "1d3ebd6853dfc22639a749044ecb0dda400e493977014152e3436caf15f2ff2c",
+      "layout_hint": {
+        "columns": 3,
+        "rows": 2,
+        "cells": [
+          "tavern",
+          "market",
+          "shipyard",
+          "cartographer",
+          "dock_segment",
+          "anchor_sign"
+        ]
+      },
+      "alpha_pct": {
+        "0": 0.06,
+        "0_to_8": 3.97,
+        "9_to_239": 50.81,
+        "240_to_255": 45.22
+      },
+      "status": "background-removal-or-regeneration-required"
+    },
+    {
+      "path": "assets/raw/pilot-01/deck-modules.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "5ee29c7fffcaf7f0fbbc09e1cd86300130df5be09489f24421225561f3ad5c1d",
+      "layout_hint": {
+        "columns": 3,
+        "rows": 3,
+        "cells": [
+          "helm",
+          "furled_mast",
+          "cargo_hatch",
+          "food_reserve",
+          "fishing_station",
+          "compact_workshop",
+          "bunk_corner",
+          "anchor_winch",
+          "deck_lantern"
+        ]
+      },
+      "alpha_pct": {
+        "0": 28.59,
+        "0_to_8": 54.98,
+        "9_to_239": 3.85,
+        "240_to_255": 41.17
+      },
+      "status": "crop-and-cleanup-required"
+    },
+    {
+      "path": "assets/raw/pilot-01/harbor-props.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "bb8e862f5c4ba3709fe9a0c6c9f775450678534bc938592351c6ec2a36d900f2",
+      "layout_hint": {
+        "columns": 4,
+        "rows": 3,
+        "cells": [
+          "bollard",
+          "dock_ladder",
+          "rope_coil",
+          "lantern_post",
+          "fish_crate",
+          "produce_crates",
+          "rolled_net",
+          "blank_sign",
+          "water_barrel",
+          "mooring_buoy",
+          "burlap_sacks",
+          "market_table"
+        ]
+      },
+      "alpha_pct": {
+        "0": 46.56,
+        "0_to_8": 59.11,
+        "9_to_239": 3.23,
+        "240_to_255": 37.66
+      },
+      "status": "crop-and-cleanup-required"
+    },
+    {
+      "path": "assets/raw/pilot-01/crew-02.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "e293a3d9981dfd8fcb3a9455eeb7065d3579bf85a32d112c83831b85f1f1a665",
+      "layout_hint": {
+        "columns": 4,
+        "rows": 2,
+        "cells": [
+          "navigation_apprentice",
+          "quartermaster",
+          "cook",
+          "older_cartographer",
+          "dockworker",
+          "sailor_woman",
+          "young_fisher",
+          "veteran_boatswain"
+        ]
+      },
+      "alpha_pct": {
+        "0": 49.24,
+        "0_to_8": 54.22,
+        "9_to_239": 3.37,
+        "240_to_255": 42.41
+      },
+      "status": "crop-and-cleanup-required"
+    },
+    {
+      "path": "assets/raw/pilot-01/island-resources.png",
+      "size": [
+        1448,
+        1086
+      ],
+      "mode": "RGBA",
+      "sha256": "4dba00fffaa09765f21cb2544e7c0c018f67d197c28fe014c1574938d1c6b341",
+      "layout_hint": {
+        "columns": 4,
+        "rows": 3,
+        "cells": [
+          "coconut_palm",
+          "banana_plant",
+          "berry_bush",
+          "driftwood_pile",
+          "stone_node",
+          "ore_node",
+          "shell_cluster",
+          "water_cache",
+          "abandoned_camp",
+          "treasure_chest",
+          "herb_patch",
+          "fishing_cache"
+        ]
+      },
+      "alpha_pct": {
+        "0": 54.18,
+        "0_to_8": 59.9,
+        "9_to_239": 3.03,
+        "240_to_255": 37.07
+      },
+      "status": "crop-and-cleanup-required"
+    }
+  ],
+  "element_count": 72
+}

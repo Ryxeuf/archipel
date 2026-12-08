@@ -1,0 +1,25 @@
+{
+  "version": "0.1",
+  "frame": [
+    64,
+    64
+  ],
+  "anchor": [
+    32,
+    53
+  ],
+  "directions": [
+    "SE",
+    "SW",
+    "NW",
+    "NE"
+  ],
+  "frames": 4,
+  "frameDurationMs": 180,
+  "sheets": [
+    "marin_0_walk.png",
+    "marin_1_walk.png",
+    "marin_2_walk.png",
+    "marin_3_walk.png"
+  ]
+}

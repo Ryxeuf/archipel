@@ -1,0 +1,426 @@
+{
+  "version": "pilot-02",
+  "status": "candidate-not-integrated",
+  "projection": "2:1",
+  "character": {
+    "file": "characters/sailor-reference-walk.png",
+    "source": "../../raw/pilot-02/sailor-reference.png",
+    "source_sha256": "67aa94fedbe2ca73289966ab48a61465177d91142c4ae5bce520b0484fc87ec6",
+    "size": [
+      256,
+      256
+    ],
+    "frame": [
+      64,
+      64
+    ],
+    "anchor": [
+      32,
+      53
+    ],
+    "directions": [
+      "SE",
+      "SW",
+      "NW",
+      "NE"
+    ],
+    "directionOrder": [
+      "dx>0",
+      "dy>0",
+      "dx<0",
+      "dy<0"
+    ],
+    "framesPerDirection": 4,
+    "idleFrame": 0,
+    "previewFrameMs": 180,
+    "warning": "Fixed costumes; visual walk cycle is a generated candidate, not validated in game."
+  },
+  "tiles": {
+    "atlas": "terrain/terrain-atlas.png",
+    "size": [
+      448,
+      96
+    ],
+    "tileSize": [
+      64,
+      32
+    ],
+    "anchor": [
+      32,
+      16
+    ],
+    "tiles": {
+      "grass": {
+        "file": "terrain/grass.png",
+        "rect": [
+          0,
+          0,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "sand": {
+        "file": "terrain/sand.png",
+        "rect": [
+          64,
+          0,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "dirt": {
+        "file": "terrain/dirt.png",
+        "rect": [
+          128,
+          0,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "street": {
+        "file": "terrain/street.png",
+        "rect": [
+          192,
+          0,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "deck-wood": {
+        "file": "terrain/deck-wood.png",
+        "rect": [
+          256,
+          0,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "water-shallow": {
+        "file": "terrain/water-shallow.png",
+        "rect": [
+          320,
+          0,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "water-deep": {
+        "file": "terrain/water-deep.png",
+        "rect": [
+          384,
+          0,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-01": {
+        "file": "terrain/grass-sand-01.png",
+        "rect": [
+          0,
+          32,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-02": {
+        "file": "terrain/grass-sand-02.png",
+        "rect": [
+          64,
+          32,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-03": {
+        "file": "terrain/grass-sand-03.png",
+        "rect": [
+          128,
+          32,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-04": {
+        "file": "terrain/grass-sand-04.png",
+        "rect": [
+          192,
+          32,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-05": {
+        "file": "terrain/grass-sand-05.png",
+        "rect": [
+          256,
+          32,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-06": {
+        "file": "terrain/grass-sand-06.png",
+        "rect": [
+          320,
+          32,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-07": {
+        "file": "terrain/grass-sand-07.png",
+        "rect": [
+          384,
+          32,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-08": {
+        "file": "terrain/grass-sand-08.png",
+        "rect": [
+          0,
+          64,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-09": {
+        "file": "terrain/grass-sand-09.png",
+        "rect": [
+          64,
+          64,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-0a": {
+        "file": "terrain/grass-sand-0a.png",
+        "rect": [
+          128,
+          64,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-0b": {
+        "file": "terrain/grass-sand-0b.png",
+        "rect": [
+          192,
+          64,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-0c": {
+        "file": "terrain/grass-sand-0c.png",
+        "rect": [
+          256,
+          64,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-0d": {
+        "file": "terrain/grass-sand-0d.png",
+        "rect": [
+          320,
+          64,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      },
+      "grass-sand-0e": {
+        "file": "terrain/grass-sand-0e.png",
+        "rect": [
+          384,
+          64,
+          64,
+          32
+        ],
+        "anchor": [
+          32,
+          16
+        ],
+        "footprint": [
+          1,
+          1
+        ]
+      }
+    },
+    "transition": {
+      "family": "grass-sand",
+      "bitOrder": [
+        "u0v0",
+        "u1v0",
+        "u1v1",
+        "u0v1"
+      ],
+      "1": "grass",
+      "0": "sand",
+      "0x0": "sand",
+      "0xf": "grass"
+    },
+    "seamGeometryTest": "7x7: 49 x 1024 opaque pixels; no overlaps or interior holes"
+  }
+}
