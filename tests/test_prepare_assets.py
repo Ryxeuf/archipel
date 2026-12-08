@@ -35,11 +35,15 @@ class PrepareAssetsTest(unittest.TestCase):
             copied = prepare_assets.ROOT / manifest["sourceRoot"] / name
             self.assertEqual(copied.read_bytes(), (originals / name).read_bytes())
             self.assertEqual(hashlib.sha256(copied.read_bytes()).hexdigest(), digest)
-        self.assertEqual(len(manifest["assets"]), 8)
+        self.assertEqual(set(manifest["stateSourceSha256"]), {"stump.png", "clue_empty.png"})
+        for name, digest in manifest["stateSourceSha256"].items():
+            path = prepare_assets.ROOT / manifest["sourceRoot"] / "states" / name
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+        self.assertEqual(len(manifest["assets"]), 10)
         registry = json.JSONDecoder().raw_decode(
             output["src/assets.generated.js"].decode().split("const PILOT_ASSETS = ", 1)[1]
         )[0]
-        self.assertEqual(set(registry), {"tree", "rock", "food", "clue"})
+        self.assertEqual(set(registry), {"tree", "rock", "food", "clue", "stump", "clue_empty"})
         for key, asset in registry.items():
             self.assertEqual(base64.b64decode(asset["src"].split(",", 1)[1], validate=True),
                              output[f"assets/processed/pilot-01/{key}.png"])

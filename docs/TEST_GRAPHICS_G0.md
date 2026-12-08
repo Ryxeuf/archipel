@@ -72,7 +72,7 @@ Les huit rectangles, gabarits et points de contact sont éditables dans `assets/
 
 | Visuel | Reprise attendue |
 | --- | --- |
-| Souche, coffre ouvert/vide et buisson cueilli | Produire des variantes assorties au palmier, au coffre et aux baies. Le jeu affiche la souche et le coffre vide historiques, et retire le buisson quand il est épuisé. |
+| Souche, coffre ouvert/vide et buisson cueilli | La [recette G1](TEST_GRAPHICS_G1.md#souche-et-coffre-vidé) couvre les nouvelles variantes de la souche et du coffre vide. Le jeu retire le buisson quand il est épuisé. |
 | Taverne, marché, chantier naval et cartographe | Détourer sur un véritable canal alpha, ou régénérer si le damier est fusionné à la silhouette. Contrôler aussi le tronçon de quai et le panneau de la planche. |
 | Tuiles de sol, rue, quai, planches et eau | Les blocs Pilot 01 demandent des surfaces planes et des raccords 2:1. Éprouver d’abord les 21 tuiles candidates Pilot 02 en jeu, puis compléter les raccords manquants, notamment eau/sable. |
 | Personnages | Les 13 poses Pilot 01 servent de références pour les portraits et costumes. Éprouver l’atlas candidat Pilot 02 en mouvement avant de produire d’autres atlas à quatre directions et quatre trames par direction. |

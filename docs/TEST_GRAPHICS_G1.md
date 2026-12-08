@@ -59,3 +59,21 @@ PYTHONDONTWRITEBYTECODE=1 python3 tests/test_pilot_terrain.py \
 ```
 
 Le raccord est limité au débarcadère sauvage. Le pack fournit aussi des candidats pour le pont et la marche, à valider dans leurs chantiers respectifs.
+
+## Souche et coffre vidé
+
+Dans les témoins `?art=pilot01` et `?art=pilot02`, une souche assortie au palmier apparaît après la dernière coupe. L’examen du coffre révèle un coffre ouvert et vide. Les images historiques restent disponibles pour le mode standard et en secours. Les baies épuisées disparaissent selon la règle existante.
+
+| Écran | Sprites historiques | Pilot 01 |
+| --- | --- | --- |
+| Ordinateur, 1440 × 1000, DPR 1 | [Avant](screenshots/depleted-desktop-before.png) | [Après](screenshots/depleted-desktop-after.png) |
+| Mobile simulé, 390 × 844 CSS, DPR 2 | [Avant](screenshots/depleted-mobile-before.png) | [Après](screenshots/depleted-mobile-after.png) |
+
+Les mêmes états épuisés, position et caméra sont repris dans les captures. La recette hors ligne vérifie l’épuisement du bois et des baies, l’examen du coffre, le dessin des deux nouveaux PNG et le repli si leur décodage échoue. Le dessin médian reste à 3,2 ms sur ordinateur et passe de 2,5 à 2,4 ms sur mobile simulé. Le HTML autonome passe de 392 990 à 402 793 octets (+9 803 octets). Les deux PNG normalisés pèsent 7 150 octets au total.
+
+```sh
+reference=$(mktemp -d)
+git show 5eb0f39:index.html > "$reference/index.html"
+PYTHONDONTWRITEBYTECODE=1 python3 tests/test_pilot_resource_states.py \
+  --before "$reference/index.html" --screenshots
+```

@@ -1,0 +1,26 @@
+{
+  "pack": "archipel-pilot-01-resource-states",
+  "origin": "ImageGen, using the normalized Pilot 01 sprites as references",
+  "sheets": [
+    {
+      "path": "stump.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "0d859c81aa11001360ec64ea7e4fab18857b97d52bc6106b46f690b6b7ac5561",
+      "reference": "assets/processed/pilot-01/tree.png"
+    },
+    {
+      "path": "clue_empty.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "sha256": "a90e34a45a31118287cb2fbc5e9b24e3b8e56f5e75875b296c1a65b8597bd19d",
+      "reference": "assets/processed/pilot-01/clue.png"
+    }
+  ]
+}

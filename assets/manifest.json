@@ -10,6 +10,10 @@
     "crew-02.png": "e293a3d9981dfd8fcb3a9455eeb7065d3579bf85a32d112c83831b85f1f1a665",
     "island-resources.png": "4dba00fffaa09765f21cb2544e7c0c018f67d197c28fe014c1574938d1c6b341"
   },
+  "stateSourceSha256": {
+    "stump.png": "0d859c81aa11001360ec64ea7e4fab18857b97d52bc6106b46f690b6b7ac5561",
+    "clue_empty.png": "a90e34a45a31118287cb2fbc5e9b24e3b8e56f5e75875b296c1a65b8597bd19d"
+  },
   "alphaMin": 96,
   "assets": [
     {
@@ -151,6 +155,76 @@
       "legacyKey": "clue",
       "fallback": "clue",
       "sha256": "4b61801b946f3db7e1111696ff70f12a884512cf267af17e714684cd3b499121"
+    },
+    {
+      "id": "pilot01.stump",
+      "file": "assets/processed/pilot-01/stump.png",
+      "source": "states/stump.png",
+      "crop": [
+        396,
+        857,
+        849,
+        1196
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        16,
+        35,
+        48,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1.3125,
+      "state": "pilot",
+      "animation": null,
+      "legacyKey": "stump",
+      "fallback": "stump",
+      "sha256": "f965582f847334a68fd3f215aa06a00239bcd9188dc7a93e0fb9413a4a740afe"
+    },
+    {
+      "id": "pilot01.clue_empty",
+      "file": "assets/processed/pilot-01/clue_empty.png",
+      "source": "states/clue_empty.png",
+      "crop": [
+        280,
+        259,
+        984,
+        1022
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        11,
+        12,
+        53,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1.3125,
+      "state": "pilot",
+      "animation": null,
+      "legacyKey": "clue_empty",
+      "fallback": "clue_empty",
+      "sha256": "3cc6b68bbf599f062908e98bb0a0a4913ba980d1dc76471d2117952b85309c4f"
     },
     {
       "id": "pilot01.chart_table",

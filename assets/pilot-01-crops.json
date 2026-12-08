@@ -20,6 +20,16 @@
     "legacyKey": "clue"
   },
   {
+    "key": "stump", "source": "states/stump.png",
+    "crop": [396, 857, 849, 1196], "maxSize": [32, 24], "contact": [16, 18],
+    "legacyKey": "stump"
+  },
+  {
+    "key": "clue_empty", "source": "states/clue_empty.png",
+    "crop": [280, 259, 984, 1022], "maxSize": [44, 46], "contact": [21, 41],
+    "legacyKey": "clue_empty"
+  },
+  {
     "key": "chart_table", "source": "ship-furniture.png",
     "crop": [0, 592, 496, 1070], "maxSize": [58, 52], "contact": [28, 47]
   },

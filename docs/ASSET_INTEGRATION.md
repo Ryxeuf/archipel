@@ -6,6 +6,8 @@ Le premier lot G0 produit huit PNG normalisés. Le témoin G1 intègre quatre re
 
 Les huit originaux et leur inventaire sont conservés sous `data/assets/archipel-art-pilot-01-sources/assets/raw/pilot-01/`. Le pipeline lit leurs copies à l’identique dans `assets/raw/pilot-01/` et vérifie les SHA-256 avant toute découpe. Les identifiants de cellules servent de repères. Les rectangles réellement calibrés sont dans `assets/pilot-01-crops.json`.
 
+Les deux planches complémentaires d’états épuisés sont conservées sous `assets/raw/pilot-01/states/`, avec leur propre inventaire et les références visuelles utilisées. Le pipeline vérifie leurs SHA-256, puis normalise la souche et le coffre vidé sur le même cadre et le même pivot que le premier lot. Les deux états utilisent les clés de dessin existantes `stump` et `clue_empty`. Voir [les captures des états épuisés](TEST_GRAPHICS_G1.md#souche-et-coffre-vidé).
+
 | Planche | Disposition indicative | Nombre | Statut |
 | --- | --- | ---: | --- |
 | terrain-environment.png | 4 × 4, 2 cellules vides | 14 | découpe, raccords et normalisation |
