@@ -57,3 +57,4 @@ En parallèle de v0.9.1/v0.9.2, préparer les huit planches sources (72 visuels,
 
 **État :** sources graphiques générées et inspectées, pack brut à importer depuis la conversation, traitement et intégration à réaliser. Ce chantier ne constitue pas une version du jeu livrée.
 
+**Pilot 02 — préparation technique partielle réalisée :** un atlas de marche candidat (16 trames 64 × 64) et 21 tuiles isométriques normalisées, dont 14 transitions herbe/sable. Test géométrique 7 × 7 réussi hors jeu. Archive à importer depuis la conversation, puis tester le terrain (G1) et une variante de marin (G3) en conservant les assets historiques. Voir [le guide, section 8](ASSET_INTEGRATION.md#8-art-pack-pilot-02--premières-ressources-normalisées). Les tests en jeu, les calques modulaires et les états de ressources restent à faire.
