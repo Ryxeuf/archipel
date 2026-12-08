@@ -31,7 +31,7 @@ def migrate_archipel_092(browser, game, scratch):
     browser.check("return !!localStorage.getItem('archipel-mvp-v6')&&!localStorage.getItem('archipel-mvp-v7')")
     browser.go(game)
     version, title, mode, key = browser.js('return [CONFIG.version,document.title,uiMode,KEY]')
-    assert (version, mode, key) == ('0.10', 'play', 'archipel-mvp-v7') and title.endswith(f'— {version}'), (version, title, mode, key)
+    assert tuple(map(int,version.split('.'))) >= (0,10) and mode=='play' and title.endswith(f'— {version}'), (version, title, mode, key)
     migrated = browser.js(f"""paused=true;
       return {{captain:W.captain.skills, role:W.captain.role, experience:W.captain.experience,
         training:W.training, gold:W.ship.gold, cap:W.ship.target?.portId, route:W.ship.target?.route,
@@ -43,7 +43,7 @@ def migrate_archipel_092(browser, game, scratch):
         'stops': old['voyage']['stops'], 'mission': 'in_progress', 'time': old['time'], 'sailorXP': 3,
         'market': 11, 'stage': 'available', 'saved': True,
     }, migrated
-    report('Migration du tag v0.9.2 vers v7 avec acquis, leçon, marché, mission et cap engagé')
+    report(f'Migration du tag v0.9.2 vers {key.rsplit("-",1)[-1]} avec acquis, leçon, marché, mission et cap engagé')
 
 
 def deterministic_wreck(browser):

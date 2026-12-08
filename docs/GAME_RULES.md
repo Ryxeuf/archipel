@@ -67,3 +67,15 @@ La simulation d’expédition recalcule la pêche, l’entretien et les variatio
 - **Le dernier fanal** se prend à Port-Libre. L’épave se fouille à bord, navire immobile, dans un rayon de 10 unités. Les coordonnées de l’épave ou de l’île indiquent le but sans découvrir les eaux autour. Le coffre nécessite de marcher jusqu’à sa case et contient 90 PO.
 - Les rencontres se déclenchent après 280 puis 950 unités réellement parcourues. Les pêcheurs vendent trois vivres pour 12 PO. Le caboteur achète trois bois pour 24 PO. Une offre est visible jusqu’à 120 unités et les transactions sont possibles jusqu’à 85 unités. Le capitaine peut stopper le navire depuis le journal. Une offre traitée, refusée ou dépassée sort du parcours.
 - La mer est maniable pendant les 24 premières heures de jeu. Un bulletin déterministe est ensuite établi toutes les 12 heures. Il applique **×1,00** en mer maniable, **×1,12** par vent portant, **×0,87** par calme plat ou **×0,72** sous les grains. Le multiplicateur s’applique après les voiles, le navigateur, la faim et la coque. Le simulateur compte les bulletins du trajet et suppose un départ sans attente entre les étapes.
+
+## Combat naval en v0.11
+
+La patrouille se signale à une distance de 310 à 410 unités de Port-Libre. Le capitaine doit rester à bord, immobiliser le navire à 12 unités ou moins de la cible et disposer de plus de 15 % de coque. La cible a 84 points de coque.
+
+| Choix | Effet du tour |
+| --- | --- |
+| Offensive | Retire 28 points à l’adversaire. S’il survit, il retire 14 points au navire du capitaine. |
+| Protection | Retire 14 points à l’adversaire. S’il survit, il retire 5 points au navire du capitaine. |
+| Retrait | Termine le contrat et reprend la navigation depuis la position du combat. |
+
+La victoire verse 85 PO. Une défaite ramène la coque à 15 % et retire jusqu’à 20 PO. Le navire reste sur place après chaque issue. La navigation et les réparations sont suspendues pendant l’affrontement. Les rations, les soldes et l’horloge suivent les règles en mer.

@@ -1,0 +1,45 @@
+<dialog id="combatDialog" aria-labelledby="combatDialogTitle">
+  <div class="row">
+    <h2 id="combatDialogTitle">Combat naval</h2>
+    <button id="combatClose" type="button" data-close="combatDialog">Fermer ×</button>
+  </div>
+  <section class="combat-panel" aria-labelledby="combatTitle">
+    <h3 id="combatTitle"></h3>
+    <p id="combatStatus" class="combat-status" role="status"></p>
+    <p id="combatSummary"></p>
+    <p id="combatPosition" class="combat-position" hidden></p>
+    <dl id="combatHulls" class="combat-hulls" hidden>
+      <div>
+        <dt id="combatOwnLabel">Votre coque</dt>
+        <dd>
+          <strong id="combatOwnHull"></strong>
+          <progress id="combatOwnMeter" max="100" aria-labelledby="combatOwnLabel"></progress>
+        </dd>
+      </div>
+      <div>
+        <dt id="combatEnemyLabel">Coque du corsaire</dt>
+        <dd>
+          <strong id="combatEnemyHull"></strong>
+          <progress id="combatEnemyMeter" aria-labelledby="combatEnemyLabel"></progress>
+        </dd>
+      </div>
+    </dl>
+    <p id="combatRound" class="muted" hidden></p>
+    <div class="toolbar combat-actions">
+      <button id="combatAccept" type="button" class="primary" hidden>Accepter le signalement</button>
+      <button id="combatCourse" type="button" hidden>Mettre le cap</button>
+      <button id="combatStop" type="button" hidden>Stopper le navire</button>
+      <button id="combatEngage" type="button" class="primary" hidden>Engager le combat</button>
+      <button id="combatPress" type="button" hidden>
+        Mettre la pression
+        <small id="combatPressImpact"></small>
+      </button>
+      <button id="combatGuard" type="button" hidden>
+        Manœuvre prudente
+        <small id="combatGuardImpact"></small>
+      </button>
+      <button id="combatRetreat" type="button" hidden>Se replier</button>
+    </div>
+    <p id="combatFeedback" class="combat-feedback muted" role="status" hidden></p>
+  </section>
+</dialog>

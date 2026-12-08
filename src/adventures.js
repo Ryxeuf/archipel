@@ -228,7 +228,7 @@ function recordAdventurePassage(distance) {
 }
 
 function activeEncounter() {
-  if (scene) return null;
+  if (scene || W.combat?.stage==='engaged') return null;
   const event = W.adventureTraffic.events.find(item => item.status === 'active');
   if (!event || dist(W.ship, event) > ENCOUNTER_EXPIRY) return null;
   const {name, description, offer} = ADVENTURE_ENCOUNTERS.find(item => item.id === event.id);

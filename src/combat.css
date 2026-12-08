@@ -1,0 +1,24 @@
+#combatDialog > .row { align-items:flex-start; margin-bottom:10px; }
+#combatClose { flex:none; white-space:nowrap; }
+.combat-panel { border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:#122631; }
+.combat-panel h3 { margin:0 0 5px; }
+.combat-panel p { margin:6px 0; }
+.combat-status { color:#b8eee6; font-size:12px; font-weight:600; }
+.combat-status-engaged, .combat-status-defeat { color:#f3c9a7; }
+.combat-position, #combatBearing { color:#f4dfb8; font-variant-numeric:tabular-nums; }
+#combatBearing { width:auto; }
+.combat-hulls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:10px 0; }
+.combat-hulls[hidden] { display:none; }
+.combat-hulls > div { background:#0b1b25; border:1px solid var(--line); border-radius:5px; padding:6px 8px; }
+.combat-hulls dt { color:var(--muted); font-size:12px; }
+.combat-hulls dd { margin:3px 0 0; color:#f4dfb8; font-variant-numeric:tabular-nums; }
+.combat-hulls progress { display:block; width:100%; height:.65rem; margin-top:4px; accent-color:#79cacf; }
+#combatEnemyMeter { accent-color:#da9d73; }
+.combat-actions { align-items:stretch; }
+.combat-actions:not(:has(button:not([hidden]))) { display:none; }
+#playShell .combat-actions button { min-height:40px; white-space:normal; }
+.combat-actions small { display:block; margin-top:3px; color:var(--muted); }
+.combat-feedback { color:#f3c9a7; }
+@media (max-width:360px) {
+  .combat-actions button { flex:1 1 100%; }
+}

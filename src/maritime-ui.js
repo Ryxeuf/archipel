@@ -43,6 +43,8 @@ function chartPoints() {
   const points=new Map(all().filter(place=>W.seen[place.id]).map(place=>[place.id,place]));
   for(const port of missionMapDestinations())points.set(port.id,{...(island(port.id)||port),mission:true});
   for(const place of adventureMapMarkers())points.set(place.id,{...points.get(place.id),...place});
+  const patrol=combatDestination();
+  if(patrol)points.set(patrol.id,patrol);
   return [...points.values()];
 }
 
@@ -393,7 +395,8 @@ function refreshChartDestination() {
 }
 
 function syncMaritimeControls() {
-  $('mapMissionLegend').hidden=!activeMaritimeMissions().length&&!adventureDestination();
+  $('mapMissionLegend').hidden=!activeMaritimeMissions().length&&!adventureDestination()&&!combatDestination();
+  $('mapCombatLegend').hidden=!combatDestination();
   $('openExpedition').hidden=!deckChartVisible();
   const resume=!!W.voyage.stops.length&&W.voyage.status!=='underway'&&!scene;
   const resumeButton=$('mapVoyageResume');
@@ -411,6 +414,7 @@ function updateMaritimeDialogs() {
   if($('expeditionDialog').open)renderExpedition();
   if($('chartDestinationDialog').open)refreshChartDestination();
   if($('adventuresDialog').open)renderAdventures();
+  if($('combatDialog').open)renderCombat();
 }
 
 $('playMissions').onclick=()=>showMissions();

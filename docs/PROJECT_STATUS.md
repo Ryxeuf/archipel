@@ -1,4 +1,13 @@
-# État du projet — v0.10
+# État du projet — v0.11
+
+La Patrouille des Brisants est accessible depuis Port-Libre. Le combat est facultatif. La progression, les dommages et le règlement de la prime font partie de la sauvegarde v8.
+
+## Périmètre de la v0.11
+
+- Un contrat de patrouille par partie, avec un affrontement à tours et trois issues. L’abordage, la réputation et les attaques contre le trafic commercial restent hors de cette boucle.
+- Le jeu reste autonome et le contrôle mobile utilise l’émulation Chromium. [Vérifications de la v0.11](TEST_REPORT_V0.11.md).
+
+## Référence v0.10
 
 La piste **Le dernier fanal** relie Port-Libre à une épave puis à un coffre sur une île. Le journal et la carte accompagnent la traversée. Deux rencontres permettent d’échanger en mer. La météo détermine la vitesse du joueur et entre dans la prévision d’expédition. Les sauvegardes v0.9.2 sont reprises en v7.
 

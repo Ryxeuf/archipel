@@ -7,7 +7,7 @@
 | v0.9.1 | Compétences, capacités et délégation — livrée |
 | v0.9.2 | Apprentissage, formation et spécialisation de l’équipage — livrée |
 | v0.10 | Aventures, épaves, trésors, météo et rencontres — livrée |
-| v0.11 | Piraterie et combat naval |
+| v0.11 | Piraterie et combat naval — livrée |
 | v0.12 | Construction navale et artisanat |
 | v0.13 | Consolidation du MVP gameplay |
 | En parallèle | Structuration progressive du moteur |
@@ -45,7 +45,11 @@ Objectif : faire du recrutement un choix qui ouvre de nouvelles possibilités, a
 
 La piste **Le dernier fanal** relie une rumeur à Port-Libre, une épave et un trésor à terre. Les repères conservés avec la sauvegarde utilisent les cartes existantes. Deux rencontres commerciales à portée et un bulletin déterministe ajoutent des décisions pendant la traversée. La météo influe sur le mouvement et les estimations d’expédition.
 
-La v0.11 est la prochaine étape du jeu. Le chantier graphique conserve son calendrier transversal.
+## v0.11 — Piraterie et combat naval
+
+La Patrouille des Brisants introduit un affrontement à tours depuis la carte maritime. La coque et la trésorerie conservent les conséquences du combat. La navigation reprend depuis la position de l’affrontement.
+
+La v0.12 est la prochaine étape du jeu. Le chantier graphique se poursuit en parallèle.
 
 ## Chantier graphique transversal — Art Pack Pilot 01
 

@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.11 — Piraterie et combat naval
+
+- À Port-Libre, un signalement mène à la Patrouille des Brisants. La position du corsaire dépend de la graine et apparaît sur la carte après acceptation.
+- Le combat s’engage volontairement à l’arrêt. À chaque tour, le capitaine choisit une offensive, la protection de la coque ou le retrait. Une victoire rapporte 85 PO. Les dommages, l’issue et le paiement sont sauvegardés.
+- Les sauvegardes v0.10 sont reprises en v8. La patrouille s’ajoute aux missions, aux aventures et à la circulation commerciale.
+
 ## v0.10 — Aventures, épaves, trésors, météo et rencontres
 
 - **Le dernier fanal** part d’une rumeur à Port-Libre. Il mène à une épave puis à un coffre sur une véritable île du monde. Les coordonnées des étapes sont déterministes et le coffre peut être ouvert une seule fois.

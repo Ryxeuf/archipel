@@ -33,7 +33,7 @@ function consumeShipProvisions(ship=W.ship,report=msg) {
 
 function crewTick(ship=W.ship,{
   captain=ship===W.ship?W.captain:null, atSea=!docked()&&!scene, traveling=!!ship.target&&!scene,
-  aboard=!scene, report=msg
+  aboard=!scene, repairs=true, report=msg
 }={}) {
   const events={wagesPaid:0,wagesDue:0,fishCaught:0,woodUsed:0,repairAmount:0};
   const woodCost=repairCost(ship);
@@ -67,7 +67,7 @@ function crewTick(ship=W.ship,{
         if(ship.inv.food===1)report(worker.name+' a pêché de quoi ravitailler le navire.');
       }
     }
-    if(worker.role==='repair') {
+    if(worker.role==='repair' && repairs) {
       if(ship.hp<=CONFIG.repairThreshold && ship.inv.wood>=woodCost) {
         worker.work++;
         if(worker.work>=4) {
