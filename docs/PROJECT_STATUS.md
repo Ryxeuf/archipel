@@ -6,6 +6,10 @@ Le témoin graphique du pont affiche les sprites de la Table des cartes, de la r
 
 Les 134 principes des sept ateliers sont validés. [Référentiel de conception](design/ECONOMY.md), [spécification v0.14](specs/V0.14.md) et [roadmap](ROADMAP.md). Aucun changement du jeu ni de sauvegarde : la version livrée reste v0.13.1. Les règles futures et paramètres de test ne constituent pas une recette exécutée.
 
+## Conception humaine v0.15 (non livrée)
+
+Les neuf ateliers sont validés : 307 principes, plus arbitrage incapacité temporaire sans mortalité définitive en v0.15. Total de 441 principes recensés avec la v0.14. [Référentiel](design/NPC_AUTONOMY.md), [spécification](specs/V0.15.md), [backlog de 43 tickets](specs/V0.15_BACKLOG.md). La réalisation dépend de la recette v0.14, encore non implémentée sur main au moment de ce commit. Aucun développement ni test du jeu exécuté pour cette consolidation ; version jouable v0.13.1, sauvegarde v10 inchangée. Les coefficients et fixtures sont des propositions.
+
 ## Référence v0.13
 
 Le prototype solo hors ligne rassemble la navigation, le commerce, les missions, l’équipage, les aventures, le combat et la construction. Le journal des missions suit les activités en cours. Les sauvegardes v0.12 sont reprises en v10 et le démarrage essaie une sauvegarde antérieure lorsqu’une clé récente est illisible.

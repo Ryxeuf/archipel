@@ -12,7 +12,7 @@
 | v0.13 | Consolidation du MVP gameplay — livrée |
 | v0.13.1 | Premier mobilier graphique du pont — livrée |
 | v0.14 — P0 | Économie et chaînes de production — conception validée, [spécification v0.14](specs/V0.14.md), non implémentée |
-| v0.15 — P0 | Autonomie des PNJ et gestion humaine de l’équipage — à spécifier |
+| v0.15 — P0 | Autonomie des PNJ et gestion humaine de l’équipage — conception validée, [spécification v0.15](specs/V0.15.md), non implémentée |
 | v0.16 — P1 | Piraterie, combat libre et abordage — à spécifier |
 | v0.17 — P1 | Réputation et factions — à spécifier |
 | v0.18 — P1 | Missions émergentes et circulation de l’information — à spécifier |
@@ -94,19 +94,30 @@ Critères bloquants : conservation comptable, aucune duplication ni stock négat
 
 ## v0.15 — Autonomie des PNJ et gestion humaine de l’équipage (P0)
 
-Dépend de v0.14. Donner aux personnages une identité persistante, des traits, préférences et objectifs, puis introduire fatigue, moral, loyauté et repos avec délégation et alertes plutôt que microgestion permanente. Étendre les compétences et l’apprentissage aux capitaines PNJ. Utiliser une sélection d’objectifs par utilité et des états d’exécution explicables ; commencer par commerce, recrutement, ravitaillement et entretien. Prévoir arbitrage des tâches concurrentes, échecs et réévaluation. Les blessures et conséquences de combat seront approfondies en v0.16. Une IA générative n’est pas requise.
+Dépend de la v0.14 reçue. Neuf ateliers validés : 307 principes, plus arbitrage incapacité temporaire (mortalité définitive reportée). [Référentiel](design/NPC_AUTONOMY.md), [spécification](specs/V0.15.md), [backlog de 43 tickets](specs/V0.15_BACKLOG.md). Conception terminée pour le périmètre borné ; réalisation non commencée.
 
-**Validation :** deux profils prennent des décisions distinctes sous les mêmes contraintes ; un PNJ peut mener une boucle rentable sans joueur ; absence de double affectation ou progression gratuite ; repos et délégation utiles ; pénurie ou impayé entraîne une réaction intelligible, avec possibilité de récupération ; décisions reproductibles et sauvegardées.
+- A : identité, personnalité et valeurs.
+- B : mémoire, connaissances et projections.
+- C : aspirations, motivations et objectifs.
+- D : Utility AI, planification bornée, exécution persistante.
+- E : besoins, fatigue, moral, blessures simples et incapacité temporaire.
+- F : relations, loyauté, confiance et réputation locale simple.
+- G : recrutement, apprentissage, carrières et mobilité réelle.
+- H : commandement, quarts, tâches, mandats et succession opérationnelle.
+- I : coopération, griefs et organisations existantes.
+- J : laboratoire, migration et recette, transversal dès A.
+
+**Validation :** conservation économique et démographique, décisions déterministes et limitées aux connaissances, aucun double emploi ni dépassement de mandat, progression réelle, reprise après échec et sauvegarde, solo et parcours historiques préservés, simulations 30/90 jours multi-graines, HTML hors ligne et mobile. Pas de LLM obligatoire, de mortalité définitive, de nouveau combat ni de flotte complète. Les valeurs sont expérimentales. Les extensions restent dans les chantiers suivants.
 
 ## v0.16 — Piraterie, combat libre et abordage (P1)
 
-Dépend de v0.15. Interception des navires réellement simulés, choix d’engager, fuir ou se rendre ; tester un combat tactique avec distance, orientation, armes, munitions, équipage et dégâts localisés. Introduire le transfert de cargaison et l’abordage minimal après validation du combat naval. Définir blessures, naufrage, mort et récupération avant d’appliquer des pertes irréversibles. Conserver l’affrontement scénarisé existant comme régression.
+Dépend de v0.15. Interception des navires réellement simulés, choix d’engager, fuir ou se rendre ; tester un combat tactique avec distance, orientation, armes, munitions, équipage et dégâts localisés. Introduire le transfert de cargaison et l’abordage minimal après validation du combat naval. Étendre le socle de blessures et d'incapacité de v0.15 ; définir naufrage, capture, récupération et arbitrer la mortalité définitive avant toute perte irréversible liée à la mort. Conserver l’affrontement scénarisé existant comme régression.
 
 **Validation :** confrontation non scénarisée entre acteurs, fuite viable, munitions et dommages persistants, butin transféré sans duplication, conséquences sur le trafic et les stocks, reprise de navigation et sauvegarde pendant les phases autorisées. Pas de PvP réseau.
 
 ## v0.17 — Réputation et factions (P1)
 
-Dépend de v0.16. Introduire quelques factions régionales et des relations distinctes par acteur ; tracer actes observés, témoins, signalements et propagation de l’information. Réputation locale, réactions commerciales et portuaires, primes et possibilités de réhabilitation. Pas de géopolitique complète ni de conquête.
+Dépend de v0.16. Étendre les relations et la réputation locale de v0.15 ; introduire quelques factions régionales et des relations distinctes par acteur ; tracer actes observés, témoins, signalements et propagation de l’information. Réputation locale, réactions commerciales et portuaires, primes et possibilités de réhabilitation. Pas de géopolitique complète ni de conquête.
 
 **Validation :** une attaque connue modifie les relations concernées sans omniscience globale ; une action non observée ne génère pas automatiquement une sanction universelle ; accès alternatif aux services essentiels, règles identiques pour les PNJ.
 
@@ -142,6 +153,9 @@ Intégrer les systèmes précédents et finaliser le laboratoire commencé en v0
 | P2 | Démographie et migrations | v0.14–0.15 ; population, transport de passagers, logements, besoins et mobilité |
 | P2 | Immobilier et construction terrestre | entrepreneuriat + droits ; terrains, bâtiments, capacités, reconversion |
 | P2 | Développement des localités | démographie + construction ; croissance, déclin, abandon, reprise, chroniques |
+| P2 | Organisations et flottes avancées | v0.15 + entrepreneuriat + v0.17–0.18 ; compagnies, gouvernance, parts, fusion/scission, mandats en cascade, coordination distante |
+| P2 | Santé et cycle de vie avancés | v0.15–0.16 + démographie ; eau/nutrition, maladies, séquelles, vieillissement, mortalité à arbitrer, héritage |
+| P2 | Mobilité professionnelle avancée | v0.15 + entrepreneuriat ; joueur salarié d'un PNJ, aisance liée à pratique, retraite et carrières avancées |
 | P3 | Territoires et colonisation | localités + factions ; hors périmètre immédiat |
 
 v0.18 doit intégrer le financement réel des missions, le transport pour tiers et la circulation datée des informations. v0.20 vérifiera la cohérence des niveaux de simulation, les absences et l'équilibrage ; toute fonctionnalité non livrée reste un chantier futur, pas une promesse de version.

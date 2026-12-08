@@ -104,3 +104,19 @@ La commande progresse au chantier d’origine, à bord ou après le débarquemen
 - Entreprises évolutives, difficultés, faillite/reprise, responsabilité limitée par défaut, croissance par actifs réels ; démographie et localités dynamiques, résilience explicite, histoire persistante sans omniscience.
 
 La liste normative des 134 décisions et les modalités cibles sont dans les sept documents de [conception économique](design/ECONOMY.md). La v0.14 ne couvre que le socle borné défini dans [son cahier des charges](specs/V0.14.md) ; les chiffres de référence sont provisoires. Ne pas appliquer les règles futures aux sauvegardes actuelles tant que la version correspondante n'est pas livrée.
+
+## Règles cibles validées — autonomie humaine v0.15 (non livrées)
+
+Les 307 principes des neuf ateliers, en complément des 134 principes économiques, sont recensés dans [le référentiel](design/NPC_AUTONOMY.md). [Spécification v0.15](specs/V0.15.md) et [tickets](specs/V0.15_BACKLOG.md). Les règles historiques restent celles de la version livrée.
+
+- Identités persistantes, métiers et fonctions évolutifs, personnalité continue, traits non redondants, valeurs et compétences indépendantes ; individualisation sans duplication.
+- Aspirations multiples, objectifs mesurables, plans adaptables, satisfaction et possibilité d'échec ; aucun bonus de monnaie ou XP pour simple accomplissement.
+- Utility AI, planification orientée objectifs et états persistants, contraintes métier strictes, décisions reproductibles, réservations et mandats ; mêmes opérations pour joueur et PNJ, aucun LLM obligatoire.
+- Connaissances individuelles, provenance, dates, confiance, contradictions, partage explicite et mémoire consolidée ; aucune omniscience ni perte d'acquis par oubli.
+- Relations directionnelles multidimensionnelles, confiance spécialisée, loyauté, réputation locale par témoins, consentement et engagements distincts des sentiments.
+- Travail, formation, mobilité et patrimoine réels ; reconversion et départ sans suppression ; aucune classe ni promotion automatique.
+- Navire organisation humaine et matérielle, hiérarchie adaptable, postes et quarts, priorités, délégation et budgets bornés, succession opérationnelle sans transfert de propriété, solo préservé.
+- Besoins automatisés, fatigue, moral, stress et santé distincts, soins et récupération réels, capacités temporaires distinctes de maîtrise. **Incapacité temporaire en v0.15 ; mortalité définitive à arbitrer ultérieurement.**
+- Coopération volontaire, objectifs collectifs, autorité et réservations, conflits contextualisés, organisations persistantes ; gouvernances complexes, factions et flottes reportées selon roadmap.
+
+Le périmètre immédiat ne couvre pas toutes les règles cibles. La v0.15 dépend de la recette v0.14 ; pas de serveur, nouvelle filière, mort permanente, entreprise complète ni combat libre. Les paramètres et modalités de réalisation sont des propositions testables, pas des arbitrages chiffrés définitifs.
