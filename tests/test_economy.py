@@ -40,7 +40,7 @@ def migrate_archipel_08(browser, game, scratch):
       localStorage.removeItem(KEY);
       localStorage.setItem('archipel-mvp-v3', arguments[0]);
       window.addEventListener('beforeunload',event=>event.stopImmediatePropagation(),true);
-      return ['archipel-mvp-v4','archipel-mvp-v5'].includes(KEY)&&!localStorage.getItem(KEY);""", fixture.read_text())
+      return LEGACY_KEYS.includes('archipel-mvp-v3')&&KEY!=='archipel-mvp-v3'&&!localStorage.getItem(KEY);""", fixture.read_text())
     browser.go(game)
     browser.check("""paused=true;
       const legacy=arguments[0], oldShip=legacy.ship, mission=maritimeMission(MARITIME_MISSION_ID);

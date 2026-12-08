@@ -29,3 +29,9 @@ Le trafic des comptoirs complète les routes des quatre navires marchands du pac
 Le capitaine peut quitter Port-Libre seul, consulter ses cartes et tracer des caps manuels. Une mission active indique le relèvement et la distance sur la carte maritime. La taverne et l’écran Équipage rendent visible l’autre choix du joueur. Un navigateur qualifié peut tracer un cap direct, préparer la suite des escales et estimer leur coût en vivres et en soldes, selon son niveau. Lui attribuer ce poste engage un membre d’équipage qui pourrait autrement pêcher ou effectuer les réparations.
 
 Le trajet commencé se poursuit quand le marin change de poste ou cesse de travailler. Le joueur peut conserver l’itinéraire pour plus tard, poursuivre en caps manuels ou rentrer à Port-Libre. Les prévisions avancées décrivent les ressources et l’état du navire au départ, en tenant compte des affectations effectives.
+
+## Pratique et transmission en v0.9.2
+
+Passer du temps en mer avec un capitaine à la navigation développe progressivement son autonomie. Les spécialistes embauchés restent immédiatement opérationnels et peuvent enseigner ce qu’ils savent. Apprendre à quai prend du temps et mobilise deux personnes au repos. Une fois le cap automatique maîtrisé par le capitaine, son navigateur peut être affecté à la pêche, à la vigie ou à l’entretien. Les seuils de 40 et 60 continuent de distinguer les spécialistes.
+
+Le travail utile fournit la progression. Aller plus loin fait progresser la navigation et la vigie. Prendre un poisson, réparer la coque ou remplir la cale sur une île fait progresser le métier associé. La leçon est la première activité à deux participants et fournit une base pour les futurs postes collectifs.

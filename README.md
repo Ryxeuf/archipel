@@ -1,12 +1,16 @@
 # Archipel
 
-Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.9.1**.
+Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.9.2**.
 
 ## Jouer hors ligne
 
 Ouvrir [index.html](index.html) dans un navigateur récent. Ce fichier contient le jeu et ses sprites. Le navigateur stocke la partie localement et le menu **Transférer une sauvegarde** permet de l’exporter en JSON.
 
-La v0.9.1 reprend les sauvegardes antérieures accessibles dans le même stockage. Si le navigateur isole les fichiers HTML, exporter la partie en JSON depuis l’ancienne version puis l’importer dans la nouvelle. Les versions antérieures sont disponibles aux tags [v0.9](https://github.com/Ryxeuf/archipel/tree/v0.9), [v0.8](https://github.com/Ryxeuf/archipel/tree/v0.8) et [v0.7.2](https://github.com/Ryxeuf/archipel/tree/v0.7.2).
+La v0.9.2 reprend les sauvegardes antérieures accessibles dans le même stockage. Si le navigateur isole les fichiers HTML, exporter la partie en JSON depuis l’ancienne version puis l’importer dans la nouvelle. Les versions antérieures sont disponibles aux tags [v0.9.1](https://github.com/Ryxeuf/archipel/tree/v0.9.1), [v0.9](https://github.com/Ryxeuf/archipel/tree/v0.9), [v0.8](https://github.com/Ryxeuf/archipel/tree/v0.8) et [v0.7.2](https://github.com/Ryxeuf/archipel/tree/v0.7.2).
+
+## Former l’équipage
+
+Recruter un navigateur à la taverne de Port-Libre. À bord et à quai, ouvrir **Équipage**, mettre le capitaine et le marin au repos, puis sélectionner **Navigation**, le marin comme formateur et le capitaine comme élève. Une leçon demande quatre heures de jeu. Le menu indique l’avancement et les éventuelles interruptions. Après la leçon, les participants peuvent reprendre leurs affectations.
 
 ## Essayer la première expédition
 
@@ -26,4 +30,4 @@ La v0.9.1 reprend les sauvegardes antérieures accessibles dans le même stockag
 
 Modifier les sections historiques dans `index.html` et les nouveaux modules dans `src/`. Pour réintégrer les modules dans le fichier autonome, exécuter `python3 tools/embed.py`. Vérifier ensuite avec `python3 tools/embed.py --check`.
 
-Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le prototype. Les résultats et les commandes de vérification figurent dans le [rapport de tests v0.9.1](docs/TEST_REPORT_V0.9.1.md).
+Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le prototype. Les résultats et les commandes de vérification figurent dans le [rapport de tests v0.9.2](docs/TEST_REPORT_V0.9.2.md).

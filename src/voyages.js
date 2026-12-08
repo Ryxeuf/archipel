@@ -143,16 +143,17 @@ function previewVoyage(stops = voyageStops()) {
 var forecastVoyage = (() => {
   const quietVoyageReport = () => {};
 
-  function forecastVoyageHour(ship, traveling) {
+  function forecastVoyageHour(ship, captain, traveling) {
     const foodUsed = consumeShipProvisions(ship, quietVoyageReport);
     const {fishCaught, wagesPaid, wagesDue, woodUsed, repairAmount} = crewTick(ship, {
-      atSea: traveling, traveling, report: quietVoyageReport
+      captain, atSea: traveling, traveling, aboard: true, report: quietVoyageReport
     });
     return {foodUsed, fishCaught, wages: wagesPaid, wagesDue, woodUsed, repairAmount};
   }
 
   function forecastVoyageProvisions() {
     const ship = structuredClone(W.ship);
+    const captain = structuredClone(W.captain);
     const day = DAY_HOURS;
     const horizon = 365 * day;
     const people = 1 + ship.crew;
@@ -161,13 +162,14 @@ var forecastVoyage = (() => {
     let hours = 0;
     while (hours < day || (autonomyHours === null && hours < horizon)) {
       // Once nobody can fish, the remaining supply depends only on the ration clock.
-      if (!ship.sailors.some(sailor => sailor.role === 'fishing' && sailor.debt <= ship.gold)) {
+      if (![captain, ...members(ship)].some(actor => actor.role === 'fishing' && actor.debt <= ship.gold &&
+          workDecision('fishing', {...actor, debt: 0}).allowed)) {
         const personHours = ship.inv.food * CONFIG.foodPersonHours - (ship.foodHours || 0);
         const emptyAt = hours + Math.ceil(personHours / people);
         if (autonomyHours === null && emptyAt <= horizon) autonomyHours = emptyAt;
         break;
       }
-      const {fishCaught} = forecastVoyageHour(ship, true);
+      const {fishCaught} = forecastVoyageHour(ship, captain, true);
       hours++;
       if (hours <= day) dailyFishing += fishCaught;
       if (ship.inv.food === 0 && autonomyHours === null) autonomyHours = hours;
@@ -177,6 +179,7 @@ var forecastVoyage = (() => {
 
   function simulateVoyage(stops) {
     const ship = structuredClone(W.ship);
+    const captain = structuredClone(W.captain);
     const tickSeconds = CONFIG.tickMs / 1000;
     let untilTick = tickSeconds;
     let origin = W.ship;
@@ -191,20 +194,18 @@ var forecastVoyage = (() => {
       };
       let remaining = leg.distance;
       while (remaining > 0) {
-        const speed = navigationSpeed(ship);
-        const secondsToPort = remaining / speed;
-        if (secondsToPort < untilTick - 1e-9) {
-          leg.seconds += secondsToPort;
-          untilTick -= secondsToPort;
+        const passage = advancePassage(ship, captain, remaining, untilTick);
+        remaining -= passage.distance;
+        leg.seconds += passage.seconds;
+        const arrived = remaining === 0;
+        if (arrived && passage.seconds < untilTick - 1e-9) {
+          untilTick -= passage.seconds;
           break;
         }
 
         // An arrival on a tick feeds the crew at the quay, where they cannot fish.
-        const arrived = secondsToPort <= untilTick + 1e-9;
-        leg.seconds += arrived ? secondsToPort : untilTick;
-        remaining = arrived ? 0 : remaining - speed * untilTick;
         untilTick = tickSeconds;
-        const hour = forecastVoyageHour(ship, !arrived);
+        const hour = forecastVoyageHour(ship, captain, !arrived);
         leg.foodUsed += hour.foodUsed;
         leg.fishCaught += hour.fishCaught;
         leg.wages += hour.wages;

@@ -278,16 +278,29 @@ body[data-mode="play"] #playShell {
   #tradeBookBack { margin-left:auto; }
 }
 
-#crewCapabilities { padding:0 0 10px; margin:0 0 10px; border-bottom:1px solid var(--line); }
+#crewCapabilities, #crewTraining { padding:0 0 10px; margin:0 0 10px; border-bottom:1px solid var(--line); }
 .captain-skills { display:grid; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)); gap:5px; margin:5px 0 8px; }
 .captain-skills div { background:#122631; border:1px solid var(--line); border-radius:5px; padding:5px 7px; }
 .captain-skills dt { font-size:11px; color:var(--muted); }
 .captain-skills dd { margin:0; color:#f4dfb8; font-variant-numeric:tabular-nums; }
+.skill-progress { display:block; margin-top:2px; font-size:11px; line-height:1.35; color:var(--muted); }
+.crew-choice { display:grid; gap:4px; min-width:0; color:var(--muted); font-size:12px; }
+.crew-choice select { width:100%; min-width:0; }
+#crewCapabilities > .crew-choice { max-width:260px; margin:6px 0 8px; }
+.training-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:8px; }
+#crewTraining p { margin:6px 0; }
+.training-status { color:#b8eee6; font-variant-numeric:tabular-nums; }
+#crewTraining progress { width:100%; height:.65rem; accent-color:#79cacf; }
+.training-actions { margin-top:8px; }
 .navigation-abilities { list-style:none; margin:6px 0 0; padding:0; }
 .navigation-abilities li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px; padding:4px 0; }
 .navigation-abilities li span, .sailor-capability { font-size:12px; }
 .ability-ready { color:#b8eee6; }
 .sailor-capability { display:block; margin:6px 0; }
+.crew-practice { margin:8px 0; font-size:12px; }
+.crew-practice summary { cursor:pointer; }
+.crew-practice dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 8px; margin:6px 0; }
+.crew-practice dd { margin:0; color:var(--muted); }
 #expeditionCapabilityStatus { display:grid; gap:2px; margin:8px 0; font-size:12px; }
 #expeditionCapabilityStatus p { margin:0; }
 #mapCapabilityStatus { color:#f3c9a7; }
@@ -488,10 +501,10 @@ body[data-mode="play"] #playShell {
   <p id="saveTransferStatus" role="status"></p>
 </details></div></div></aside></div></main><div id="labDialogs"><dialog id="marketDialog" aria-labelledby="marketTitle"><div class="row"><h2 id="marketTitle">Marché</h2><button data-close="marketDialog" aria-label="Fermer le marché">Fermer ×</button></div><p id="marketBalance" class="muted"></p>
         <details id="marketEconomy"><summary>Production, besoins et arrivages</summary><div id="marketEconomyBody"></div></details>
-        <button id="marketTradeBook" type="button">Carnet des marchés</button><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><section id="crewCapabilities" aria-label="Compétences et capacités"></section><div id="crewContent"></div></dialog></div><script>
+        <button id="marketTradeBook" type="button">Carnet des marchés</button><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><section id="crewCapabilities" aria-label="Compétences et capacités"></section><section id="crewTraining" aria-label="Formation à quai"></section><div id="crewContent"></div></dialog></div><script>
 'use strict';
 const $=id=>document.getElementById(id), map=$('map'), local=$('local'), ctx=map.getContext('2d'), lx=local.getContext('2d');
-const CONFIG={projectName:'Archipel',version:'0.9.1',tickMs:4000,walkMs:180,shipSpeed:24,npcSpeed:1.25,foodPersonHours:24,wagePerDay:3,hireCost:30,repairThreshold:90,repairWood:2};
+const CONFIG={projectName:'Archipel',version:'0.9.2',tickMs:4000,walkMs:180,shipSpeed:24,npcSpeed:1.25,foodPersonHours:24,wagePerDay:3,hireCost:30,repairThreshold:90,repairWood:2};
 $('version').textContent='v'+CONFIG.version;$('projectName').textContent=CONFIG.projectName.toUpperCase();document.title=CONFIG.projectName+' — '+CONFIG.version;$('clockHelp').textContent=`Simulation locale : ${CONFIG.tickMs/1000} s réelles = 1 h de jeu ; une journée = ${CONFIG.tickMs*24/1000} s. Aucun serveur ni progression page fermée.`;
 const ASSETS={"grass":{"file":"grass.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABcElEQVR4nN2ZuQ3CMBSGXyQkCo4WiYIFmIAF6Jgg8zEBHQswAQtQINFyFFRQRA8ZY4L9/A6HrwInsfn++EqowJBlvXrg5+16U1n8hp5Foyg+Xwyd0qZMOwjVxsLi7+x3VwDQC0KlkRhxH60gRCuniPtIByFSKYe4j1QQrJVJiPtwB5FdibuUSYr7cAVBvjj1bk/7EwAAON5P1CaD5AaRfFEp4j7UIKJP1hjfHKQG8fOkksXbeldsEF8PdlXc51cQH4Uli+fwLYjXlxxxrYmOAz+IalmvHqPxAAAAZvO0RaFL4i6HfbN1uZxv7z2AGkRXcMUBml4QnAP+LYiQOB5rXQVKCCJnmLWJI1H7AIsgpMWRpJ1gCT2ijRRxhPQsUFoQFHEk62nQOogccYTlfUBOEJSxziGOsN261CCsxRH2visxNCTEEbHByxGEpDgiPntRgtAQR9Sm75ggNMUR9fUrFISFOGK2k3GDsBAvBvd/BQueZmofyMTAFXsAAAAASUVORK5CYII="},"sand":{"file":"sand.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeUlEQVR4nN2ZO3LCMBRFr2eSKkOGMiV99uGOLh3LYANsgGXQpUvHPuhTpsyQSZXCKTKPkYVtpKf3kXMq8OeJc5H8kRo40m7WHX0+Ht4aj99w59Eoie9ensPNHWAfhGljI+I9dq8nAHZBmDSSIh5jFYRqcY54jHYQKkUlxGO0ghAtpiEeIx1EcZHwVqYpHiMVBPvk3H/78+cJALC8/+A2OUhpENkn1SIeww0i+WCL8S1BbhA3D6pZfKp3pQYxunOu4jG3grjaWLN4CWNBXL6UiFtd6CSIg2jazbpbPD4AALbtKqvYnMRD9sd3AMDX+bvfA7hBzIVQHPjrBYPXgP8WxJA47Zu8C9QQRMkwmxInkp4DPILQFieyngRr6BFT5IgTrHeB2oLgiBNFb4PeQZSIEyLzASVBcMa6hDghNiOUG4S3OCE+J6gxNDTECbVZYYkgNMUJ9XUBThAW4oTZylBKEJbihPmC5FAQHuKEy4os0A/CQ7wawnUFD34BYfsgCmmjO/YAAAAASUVORK5CYII="},"street":{"file":"street.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeElEQVR4nN2Zu07DMBSG/0hsCITKS7AxMHftVql71aer2JHYWJkZ2PoSIETVOR2qUzkmSe3jc3H4pjaX435/7VzsBo4s1suWPr89vzYev+HKo1ES38yfws0tYB+EaWMD4h227x8A7IIwaSRFPMYqCNXiHPEY7SBUikqIx2gFIVpMQzxGOojiIuGtTFM8RioI9sm5//b97A4A8PX9w22yl9Igsk+qRTyGG0TywRbjW4LcIC4eVLP4WO9KDWJw51TFYy4F8WdjzeIlDAVx/lIibnWhkyAOolmsl+3N7TUAYPX4kFVsSuIhL587AMD+99DtAdwgpkIoDpx6Qe814L8F0SdO+0bvAjUEUTLMxsSJpOcAjyC0xYmsJ8EaesQYOeIE612gtiA44kTR26B3ECXihMh8QEkQnLEuIU6IzQjlBuEtTojPCWoMDQ1xQm1WWCIITXFCfV2AE4SFOGG2MpQShKU4Yb4g2ReEhzjhsiILdIPwEK+GcF3BgyM1lx/YTcJcoQAAAABJRU5ErkJggg=="},"market":{"file":"market.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADeElEQVR4nO2av2uTQRjHv0lrWwwUSURpVYS3q+CUCg1xqKC7INilQkoLLo5dOohIF0cXQenQLu3gP6CDg6EOxg5C1wZKwKmpRSi0aBOH+KSXN+/75u7e5+4c7rP0JU3f3Pdzz/16U8Dj8Xg87pgtFduzpWLb1ednXX0w0AkfdW0TZwJmS8X2SvFG32u22+FEQDj8XCHX8zubIqwLiOp5oCMhLMJGe6wKiAsvYluCNQEy4QmbEqwIUAlP2JJgXIBOeMKGhGETNwXOG6wbnpgr5LDZPO6556ftWiZt+wgjAtL0ehRUCaIILgnsQ4A7vIiJIcFaARS+Xj8EAARBPtX93jd/9r12Qbh+ULrdJ+HD9nelymAREB7vFJxDxMbrp9LvnX/2Rvn+qQUklTynCFOkEiA73tOK2HixDgDYa//BVCa6yfPPnyjdk9ASIJZ8vX4oHUhXxLXrFwEAe41f3euktqmsEMoCwr0eBHnlQKIIcWbnQkWC0jIYV/JBkO+KIBkyBEG+u7ZzI7tMSguQGe+6IjhR3SsMHAI649317K+yfU4UkHa8uxQhu32OFZA03gG1UGlF3Ft41Pmp9Ff9REmIFfDvjbEnOhciVBAn15PTFsZGs5HDQGqpkDna6oQaNFFGnQUG8Rsj3euT0xa+fNtJzKh0cDAhYrXWYNsLUK/LBCeUNkLDQxlUZiawWm0A4BsaaRHL/c7VIewcyPer1lZ4qTwJAM5FhIPrkOow5EoER3CC5XmAKMLk0ZgzOMH6RGipPJlYDUC/CBnCS1phPIvdozPcupReAsszwbXqfvd6qTzZEVFrYLXWiP0bOjckrQCbzeOemT03ChTGs3j36jFHswEwVgBJWCjfBCA3PwCdkFESxOCF8Symrozh5cpDruZ2YX8qvFbd16oIQux1Ez0extgXI6oVEZ7gdo/OjAYnjAkgBokAzsNzzewqGBcQB4l4W/3hJDjh9H+EgM722iXOBbjG2RDQZXF5CwBYNkGAooCPn79mgOk2AFRmJlgaoMLi8lZi8J2DFgBqpxzKFXB+czsixB6/HBNeJzihPQREEZmhEVRmJno2QByY6PEwqecAUyJMByfYJkEbFcEZnGBfBUyIMBGcMLYMhkXoYDI4YXwfoLNq2AhOWNsIyYiwGZxwthG/f3e675tbm8H/G6JEeDwej8fj8djgLxdJ7rS++Z55AAAAAElFTkSuQmCC"},"tavern":{"file":"tavern.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADdElEQVR4nO2av2uTQRjHv0lqWxCqEFGSRVqHdhCcUqEhGTIorg7iokMlARfHLjrp5ugiGLroUvoPBEUcWuqgZhA6JEtKF1061K1F2jikz9vL+yt39z5353CfKeTHm/t+7p778SaAx+PxeNzRqFaGjWpl6Or7866+GBiFj3tsE2cCGtXKcOFeM/Kc7XY4ERAJP18fe82mCOsC4noewEhCSISN9lgVkBhexLIEawKkwhMWJVgRoBSesCTBuACt8IQFCVMmLgqcN1g7PDFfB/a2xq75Zed7LmPzAowIyNTrcdBIEERwSWAvAfbwIgZKgnUEUPhBrw8AWFhazHS9C3ufU1+/W70VkfBx56fSyGAREK53Cs4h4v2bp9LvffzsrfL1MwtIG/KcIkyRSYBsvXOIuFSKfubP777ydcJoCRCH/KDXlw6URUT75YvE1x40H421TWWFUF4FqNfFeh/0+kEoGRaWFoPPiTO7KmLwcBtlr6EkIGnIi4FURdDazo2sBGkBMvWuK0KXzfaH6JOKe4WJc4BOvdua/ZNKQGX7nCog3OtB3UIulNNlUHL7nCggrd4BtVAcIhJ7W4E4CYkCzt6YeKJzJUIaYXI9Oj7F7Ew+tgyk1kuZo61OqEkT5aSzQBx/MR08Pjo+xdcf3dSMSgcHEyIGnXamvcAYZ70uE5xQ2glOFXJYXSnhXacNgK80MiMM99vXCugeyPer1la4VSsDgHsRoeA6ZDoMORPBEJxguR8gijB6NGYMTrDeEWrVyqmjAYiKkCK0pBXn8tg9PMHNy9klsNwTXN/eDx63amW0amUMOu3RDJ8AnRtSV4C9rbGZ/eIMUJzLo/36IUezATCOAJLwpHYdgNz8AGAUME6CELw4l8eNq7N49fw+V3MD2O8Kr2/va42IAKHXTfR4GGM/jCiPiNAEt3t4YjQ4YUwAMUkEgCA818yugnEBSQQitn85CU44/Y8QMNpeu8S5ANc4KwFdmmsbAMCyCQIUBXza+pYDlocAsLpSYmmACs21jdTg3YNTANROOZRHwPnF7YgQe/xKQnid4IR2CYgicoVprK6UxjZAHJjo8TCZ5wBTIkwHJ9gmQRsjgjM4wb4KmBBhIjhhbBkMi9DBZHDC+D5AZ9WwEZywthGSEWEzOOFsI36nvhz55dZm8P+GOBEej8fj8Xg8NvgHJ8/a4BU8sFAAAAAASUVORK5CYII="},"yard":{"file":"yard.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADsUlEQVR4nO2avU9TURjGnxYEEhNiUrGhkjg03TQugKZNHTro7qQLA4aqC06yMBoXnXTBj7C4wL+gg4OEhigdiGyEgcSakELCRDQCdahve+73OeeeD4fzW3pb6L3ned7nPefcC4DD4XA47FGrTHVqlamOretnbV0Y6IoPOzaJNQNqlanO/ZuXA5+ZHocVA/ziJ8cGPT8zaYRxA8IqD3RN8BthYjxGDYgSz2LaBGMG8IgnTJpgxAAR8YQpE7QbICOeMGFCRsdJgf6Ak8SvbLQ8QsPYbJ943n9e/6Zs3FoSQFWXrbwfnSuEcgPSRD4JHSbEZ08QEr+zuw8AKBXzqc631T4OfHaOOb5TuR4w4eP6llB7KDHA3+8kXIURH14/5v7dmfkl4fOnNiAu8iqN0EWqOYC330vFPErFPHZ293tmyPDkzXfP+5fP30qfi5BKABv5nd197sqmSQSJp9eJwwaArglPFx96xiayTAqvp2FVl414Uhq22seBOYBNwcRhwyN+Zn4JfzAEgH+vINQCUZGXjXipmA9scpKgygPAj1w50BbsWHnOx20AT7+r6vUoqOcnDht49egaAPReCdG9QuIcINPvOmZ/dsKj2PvFE5Njg71k0fijWiLWAH/Vqbp0nIQqI8LEJ0FJYI0IMyGyBVT2e9rWING84qMIa4nIBPxzK/KOTqa6aRIhKp6dXH/9PsPIcDa0DbiWCp5bWxlRPMugKLQMAl3hjc1mrEahfYAOI3ieB/BCVecRTghdeXAgg9nyON6ttQCoa420sHG/kR9A84C/rlLW16sFALBuhF+4DKmyZ8sIFcIJJc3HGqHz1lilcELpE6F6tRCbBiBoBA/+JS03msX20SmuXkhvgpJngstre73jerWAerWAlY0WVjZakd+hzVHcCrDZPvHM7OeHgdxoFu9f3FMxbAAKE0AmPKheAcA3PwBdkWEmsMJzo1kUL43g2eJdVcPtofyp8PLanlQiCLbqOiruR+kcwCKaCP8Et310qlU4oc0AIskIoC9e1cwugnYDougb8dOKcMLq/wgB3e21TawbYBtrLSDL3MIqACjZBAGCBnz68jUDTHcAYLY8rmQAIswtrMYKbx6cAaBx8iGcgP7JzRjBVvxihHgZ4YR0C7BGZAaGMFse92yAVKCj4n5SzwG6jNAtnFA2CZpIhErhhPJVQIcROoQT2pZBvxEy6BROaN8HyKwaJoQTxjZCPEaYFE5Y24jfvjUd+DOVSeH/DWFGOBwOh8PhcJjgL1LFEAuv+hLPAAAAAElFTkSuQmCC"},"cartographer":{"file":"cartographer.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADnklEQVR4nO2aPUxTURiG3xYEEhMiwWjoUDU2nUiciqFNTWDQnUUH44ChhjRxcGBxdHNgMDENGhbDAEt3HSTaVBJrBxMmQlJhcCKBwQFioA7lu5ze33POPT8O95kupTk973O+83NvCyQkJCQk2GO2VOjOlgpdW5+ftvXBQC+837VJrAmYLRW6hWcPPa+Z7ocVAe7wYzPTff8zKcK4AL+RB3oS3CJM9MeogKDwLKYlGBPAE54wKcGIAJHwhCkJ2gXIhCdMSBjU0Shw0WHZ8MTYzDQON7f62vzcbKXi9o/QIiDOqPtBlcCKUCVB+RRQHZ5Fx5RQWgEUfndnHwCQy2djtfdn84vntUvM9YPSHY+Ej82fQpWhRIB7vlNwFSI+vFnkfu+T5zXh9mMLCCt5VSJqy2uR71l88Viq7VgCeOe7ChFswNrymudvWaQEsCW/u7PPHUjl1ACAar0DAJh09U1khxAW4B71XD4rHIgVwa7sPFTrHeBmCdV6B2/nbgEAastNTx95JQhtg0Eln8tnHREkg4dcPuvs7VFU6x0n9OSvphM+rK887XJXAM98V13iLFGBCffJMaoSIgXIzHedIngQOT6HCog7322K4D0+BwoIm++AWCgVItxbnczW5ychUMD5GwPv6EyKkDnksIvr8ckZRobTvtOAa6vgubWVGd2oHcPvXiCKvxhyro9PzvDtRzs0o9CNgw4RrZUN4bNAEDTqPMEJoYPQ4EAK88UJvFvZAKBuasSFLfe71wfQPuAfV6mjcKWcAQDrItzBZYh1M2RLhIrghJLnAawInbfGKoMTSp8IVcqZ0GoAvCJ4cG9p46NpbB+dYvJKfAlKngmuNvac60o5g0o5g9bKBlrnMvygG6iwHeBwc6tvZb88DIyPpvH+9SMV3QagsAJIwtPyDQB86wPQC+kngQ0+PprG7WsjePVyTlV3HZQ/FV5t7ElVBMGOuo4Rd6PtixHRinAvcNtHp1qDE9oEEFEigIvwqlZ2EbQLCMIR0fhtJThh9TdCQO94bRPrAmxjbQrIsrC0DgBKDkGAoIBPX7+ngKkuAMwXJ5R0QISFpfXQ4O2DMwDUTz6EK+CicTMi2BG/GhBeJjghPQVYEamBIcwXJ/oOQCrQMeJuYq8BukToDk4oWwRNVITK4ITyXUCHCB3BCW3boFuEDDqDE9rPATK7honghLGDEI8Ik8EJawfx+/emPF9fmwz+3+AnIiEhISEhISHBBP8A5ooIxp3MP6IAAAAASUVORK5CYII="},"tree":{"file":"tree.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACYElEQVR4nO1aO04DMRAdEC1SGqQ0VBFNtk3DAYIoQKJBlNtyA84AJ6DlBhSp4AA0tLtdqjSR0kTiAEvllbVZ72c8b2yEn4QUhcSeefNmxuMNUUJCQkKCLhb5sgptg8FRiE1dBHy/farbo77h2OijSTlGLj4Us2zi/B86XaIggKibBCSCE2A77iIBqQJVAmxHbq8vWj+jTcIJYtE+GOdtEsrNrn5tSFgXe7gt6ingivz8/Kz+M2iqAaGC4DWgD2gS1AhY5MvKFX3OWiILkSIBPs4jWyT8JMiNvF0UidoLosQpEdYFHl7u4QPPIl9WviSIEtCWm3ZV98Esm0DaokgKNB03OevjfDMFiNznAh8VQA9CxokxRLQ5joR3F3BF38YQp8rNTt15IsU26HJwjOOIOUGUgCH92jgbKuJNeBHAZT4Gxw3EFKB1oSG9T/TD0FBw1chug/aGWtFHHIT+jAJQlyMsBWhGH30r5K2AdbGHGMlZl1MHxFJAkgiNu0CD0QT0sexjPEpNXYAMQ8YJ1AjrAmcqZI2RMT3dNeCOxKwaEOIpbhd87GEXwVhI8LUDciOkAakAiLRBbTVI7id2DtAiQXof0VkATQJiffFhCEUCat0glfzp7rKaZ1MiIiqLbf3+8/vXgT0SDz+6EP04/C9+JBUSiYDQBoQG/DdCN49Xh6fE7c+gz65eP+BFGqqAVucVvz8EMIa7jM8cCiimp63vI5UAUYB05JBKECcAZSxqXVFpaeSsdDpAcgtNhCQJ0DYjRQSyCKoNQ2PJ0DgDEAWYBl1EaDkcDTQKZkJCQkJCD34BGFEELWAVsn8AAAAASUVORK5CYII="},"stump":{"file":"stump.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAApUlEQVR4nO3UsQ3CQAwF0AOhKMoqDJARqKiyS4ZgF6pUGYEBMk+orkDiKG0E75W5SPb/hUsBAAAAAAAAAADgdx0yhs7TuL/7frs/wvc5RQ6rwa+Xc+uXvZTYIsIGzdO4fwj+Ylm3sBKOEUO+2d8XEHYDhr4ry7qVUto3oL4PfRe1VuwRrMFq0NZ7pNACqoygLX9/AxSQvUA2BWQvkE0B2QsAAAApnksoGN0xSq8xAAAAAElFTkSuQmCC"},"rock":{"file":"rock.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABmklEQVR4nO3ZPU7DQBQE4AFxAZQzkDoVkps0PoEL12m4AlSUVHAFGqpISUEuQOPGrZs0psoBIo6wVDYmxCHrnbcBaT4pUqQka+/sj+0XQERERERERERERERERERERNjmq4VLs9ylWe5OfS4AcBbzYPPV4mCnn1+WAIC312W084pyoDTL3c0sH/Tbdb3Bw92t2XmaB/DbqB+yrjfte6sQzi0abYR0PhazAEI73x19ALh/fDIJkx5AmuXOauQtQrhgNsbq+O7oW6LNgFjrnT0LaAE01/BQx4w+MwTqHlCUFbO5KCgBpFnuxuMrAGEh+Kx91iwwvQ84RlFW7Wu7/fD6LSME6lWgUZQVpsmk97O/hHJ72V0CXdNkMqjDo9Gl1/dDbpNNl8DQ0fZZCqHPCCffA0IwHpCCA+ib/qF8N8Sh/u0MYD0eUwKo63dGMz/0zQJmbYDWUFPjs1gO3asCuzBCuw9o63iGQVgwK4mxZkSzvJLk2qQsZl4T9A1idz+xrhBHKz/vC2Lf5hmzJA5E/l8A+AoCiN9ZERER+eYTpAacMgS/v3gAAAAASUVORK5CYII="},"food":{"file":"food.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABGklEQVR4nO3XvQ3CMBCGYQfBAjSwBg0DkCqrsAETsAGrpIIB0rAGNFmAAioiyzg2gftCwftISIgfx3c+/zkHAAAAAAAAAAAAAAAAAADGttlW9zGeU6gf0BfIejV3zbnN/v90qKV9lDaeCt6XS4QyCVNVw33C4MPP3qkKS7LMxkY/FnyfMBGqKpgoGo3JBV/W1+4Vo1oUJQkIO7u73JLBxcQSpkiCeQLCTg4p+0/a/5Z8EWzOrSvf+N2xWqi7EmW6sKRGZ2gl+NNlv5y9fG+1KJpOgVSnrLc3q6kg2VpyleCPrl/6fpJ2l1v3PqwAyy1x1HPAUyq4HOvzgOwcYN3R06EuFIehn12GhlDeBeQJcO7zJKhvggAAAH/tAVPkZRTfDN+HAAAAAElFTkSuQmCC"},"clue":{"file":"clue.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABKklEQVR4nO3YsW3CQBjF8ZeIBdgDaiRaKnqmyARMEGUCGlagSRWxQCQaGjICDUXECE6BPjAXR5Ccv+8s5f+rEBa+e8/Gd7IEAAAAAAAAAAAAAAAAAICL6XhYTcfDquQceiUGtdAvTwP7qpKkt/fdQ/RcQgdsCH5lvviQFFtEyEC3gqcii3Ad4LfBUxFFuJw4N3jKswjXAqT2SpB8inBbBWajvqTLpHOKsHPMRn2tNsf8ydW4L4M5RdSDewnbB9SLWD5Pvh3/3B/Ox9PfeArfCP0UKuJqNymyE2wSHdw8Fhm1Q4rcAevX7fnzanMsdvUlpwJO6/RpL9BWOFv+2t4Mud0Bl4nmFeEV3Lj/Bf5ahHdwE/YMuLeIqOAm/CGYFmGig3dGF16LAQD+qy/cVnwb71RL2AAAAABJRU5ErkJggg=="},"clue_empty":{"file":"clue_empty.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABJElEQVR4nO3YO27CQBSF4ROUldAj9yhdKhqkbIoV0LGCVEgUyQaiKK2VnqwjlWm4xAyOeIzvHUv8X4Ww8Mw5Np6RJQAAAAAAAAAAAAAAAAAAXMymk2Y2nTQl5/BYYlAL/TJ/sq8aSXr//H6InkvogB3Bj6w3H5JiiwgZ6FzwVGQRrgNcGzwVUYTLiXODpzyLcC1A6q8EyacIt1WgqsaS/iadU4Sdo6rGqutt/uRa3JfBnCLawb2E7QPaRawWzyfH375+D8fT33gK3wj9FyriancpshPsEh3cjIqMOiBF7oDl68/hc11vi119yamA/TrdSP3d2rb89b0ZcrsDWhPNKsIruHH/C9xahHdwE/YMuLSIqOAm/CGYFmGigw/GEF6LAQDu1Q5bgXsjiUO2BwAAAABJRU5ErkJggg=="},"captain":{"file":"captain.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABnElEQVR4nO2asUoDQRCGN6K1L2Bj4xNESBGQIJhSSGOqYCf2NnmCNL6AnaSKTSBlhHAIKVLkCVJGX0BbwVjdscaTy7r7zyzs/1WXY3Zn9t+ZnbsjxhBCCCGEEEJSpCbprN5obna1XS7mIrHtSTiJmeQFEEkzl9TfBl0K0MnthQ/vTpzH9+5XxTVKCMikPjteRWghgk6GXPg2oYRIPgMgXQBVr4h54V0gRDYgO4FIGxz0zjedy5bzuPEkM/3hDBpjVA9C14MncZ9RCfDYvxL3CRfg9uzU6wzwHV9FVBmgwb6Uo/Ekk3LlhIgAx18/f9dvuqV2y4fRr3trREAWyZcABdAOQBsKoB2ANhRAOwBtKIB2ANpQAO0AtBF7GbIpe+bXQkSAl9cPCTf/QuSbYKvZKP2okc0XNRcbBMmfARRAOwBtkhdApQ3mXHTbxcH3+fauEkPyGQBtMfkO/7W7B0eHxXWVzfNoCokVlgF2esc4X07yJSByCNqp7mODAJYBoWsWdQaIvAv41C9q4Tmif5U1Zjcx0IsmhBBCCDHGmG+iE2SZJ7yrjgAAAABJRU5ErkJggg=="}};
 for(const a of Object.values(ASSETS)){a.image=new Image();a.image.onload=()=>{if(W&&scene)drawLocal()};a.image.src=a.src}
@@ -503,7 +516,7 @@ const SERVICES={
   cartographer:{label:'Cartographe',dialog:'chartDialog',x:4,y:4,entry:{x:4,y:5}}
 };
 const UPGRADES={sails:{label:'Voiles',cost:65,wood:3,iron:0,desc:'Vitesse +20 % par niveau'},cargo:{label:'Cale',cost:45,wood:5,iron:0,desc:'Capacité +20 unités par niveau'},quarters:{label:'Quartiers d’équipage',cost:60,wood:4,iron:0,desc:'+2 places de marin par niveau'},lookout:{label:'Vigie',cost:40,wood:3,iron:0,desc:'Portée de découverte +15 unités par niveau'}};
-const GOODS=['wood','food','iron'], NAMES={wood:'Bois',food:'Vivres',iron:'Fer'}, BASE={wood:8,food:5,iron:13}, SIZE=240, VISION=65, KEY='archipel-mvp-v5', LEGACY_KEYS=['archipel-mvp-v4','archipel-mvp-v3','archipel-mvp-v2','archipel-mvp-v1'];
+const GOODS=['wood','food','iron'], NAMES={wood:'Bois',food:'Vivres',iron:'Fer'}, BASE={wood:8,food:5,iron:13}, SIZE=240, VISION=65, KEY='archipel-mvp-v6', LEGACY_KEYS=['archipel-mvp-v5','archipel-mvp-v4','archipel-mvp-v3','archipel-mvp-v2','archipel-mvp-v1'];
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 function rng(s){let a=hash(s);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -519,9 +532,12 @@ const LAST=['Reed','Sullivan','Morgan','Vent-Debout','Roche','Dunes','Marée','B
 const SPECIALTIES=Object.keys(SKILLS);
 function makeSailor(id,key){let r=rng(W.seed+'|sailor|'+key),spec=SPECIALTIES[Math.floor(r()*SPECIALTIES.length)],skills=Object.fromEntries(SPECIALTIES.map(k=>[k,20+Math.floor(r()*31)+(k===spec?30:0)]));return{id,name:FIRST[Math.floor(r()*FIRST.length)]+' '+LAST[Math.floor(r()*LAST.length)],skills,portrait:Math.floor(r()*4),role:'rest',work:0,wageHours:0,debt:0,experience:{},specialty:spec,contribution:{food:0,wood:0,harvest:0,repair:0}}}
 function syncCrew(){W.ship.crew=members().length}
-function lookoutBonus(){return Math.round(bestSkill('lookout')*.2)}
+function lookoutBonus(){
+  const captain=W.captain;
+  const skill=captain.role==='lookout' && workDecision('lookout',captain,{aboard:!scene}).allowed?captain.skills.lookout:0;
+  return Math.round(Math.max(skill,bestSkill('lookout'))*.2);
+}
 function fishHours(m){return 18-m.skills.fishing*.12}
-function gain(m,k,n=1){m.experience[k]=(m.experience[k]||0)+n;while(m.experience[k]>=10&&m.skills[k]<100){m.experience[k]-=10;m.skills[k]++}if(m.skills[k]>=100)m.experience[k]=0}
 function candidates(port) {
   W.hirePools??={};
   if(W.hirePools[port.id])return ensurePortLibreNavigator(W.hirePools[port.id],port);
@@ -529,13 +545,23 @@ function candidates(port) {
   W.hirePools[port.id]=pool;
   return ensurePortLibreNavigator(pool,port,pool.people[0]);
 }
-function setRole(id,role){let m=members().find(m=>m.id===id);if(!m||!Object.hasOwn(ROLES,role)||m.role===role)return;m.role=role;m.work=0;showCourseNotice();msg(m.name+' : '+ROLES[role]+'.');reveal();render();save(false)}
+function setRole(id,role){
+  const actor=id===W.captain.id?W.captain:members().find(member=>member.id===id);
+  if(!actor||!Object.hasOwn(ROLES,role)||actor.role===role)return;
+  actor.role=role;
+  actor.work=0;
+  showCourseNotice();
+  msg(actor.name+' : '+ROLES[role]+'.');
+  reveal();
+  render();
+  save(false);
+}
 function normalize(){let s=W.ship;normalizeFittings(s);
  const occupied=Object.values(fittingSlots).find(slot=>s.deckPosition&&sameDeckTile(slot,s.deckPosition));
  if(occupied)s.deckPosition={...occupied.access};
- if(!isDeckWalkable(s.deckPosition))s.deckPosition={...deckStart};s.upgrades={sails:0,cargo:0,quarters:0,lookout:0,...s.upgrades};W.cartography??={surveyed:{...W.seen},sold:{},purchased:{}};W.cartography.surveyed??={...W.seen};W.cartography.sold??={};W.cartography.purchased??={};W.contracts??={active:null,completed:{}};W.contracts.completed??={};pendingService=null;if(!Array.isArray(s.sailors)){s.sailors=Array.from({length:Math.max(0,Number(s.crew)||0)},(_,n)=>makeSailor('legacy-'+n,'legacy-'+n))}for(let m of s.sailors){m.skills.repair??=m.skills.maintenance??20;m.skills.harvest??=m.skills.gathering??20;m.role=Object.hasOwn(ROLES,m.role)?m.role:'rest';m.work??=0;m.wageHours??=0;m.debt??=0;m.experience??={};m.contribution={food:0,wood:0,harvest:0,repair:0,...m.contribution}}W.hirePools??={};syncCrew();}
+ if(!isDeckWalkable(s.deckPosition))s.deckPosition={...deckStart};s.upgrades={sails:0,cargo:0,quarters:0,lookout:0,...s.upgrades};W.cartography??={surveyed:{...W.seen},sold:{},purchased:{}};W.cartography.surveyed??={...W.seen};W.cartography.sold??={};W.cartography.purchased??={};W.contracts??={active:null,completed:{}};W.contracts.completed??={};pendingService=null;if(!Array.isArray(s.sailors)){s.sailors=Array.from({length:Math.max(0,Number(s.crew)||0)},(_,n)=>makeSailor('legacy-'+n,'legacy-'+n))}for(let m of s.sailors){m.skills.repair??=m.skills.maintenance??20;m.skills.harvest??=m.skills.gathering??20;m.role=Object.hasOwn(ROLES,m.role)?m.role:'rest';m.work??=0;m.wageHours??=0;m.debt??=0;normalizeSkillProgress(m);m.contribution={food:0,wood:0,harvest:0,repair:0,...m.contribution}}W.hirePools??={};syncCrew();}
 function level(k,ship=W.ship){return ship.upgrades?.[k]||0}function vision(){return VISION+15*level('lookout')+lookoutBonus()}function crewLimit(){return fittingCrewLimit()}
-function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalizeCaptain();normalize();showCourseNotice();rebuildChart();$('seed').value=seed;generate(0,0);normalizeMissions();normalizeVoyage();normalizeEconomy();const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
+function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalizeCaptain();normalize();normalizeTraining();showCourseNotice();rebuildChart();$('seed').value=seed;generate(0,0);normalizeMissions();normalizeVoyage();normalizeEconomy();const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
 function appendOutpost(cx, cy, islands) {
   const blockX = Math.floor(cx / 2), blockY = Math.floor(cy / 2);
   const candidates = [
@@ -579,14 +605,17 @@ function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.t
 function advanceNavigation(dt) {
   const ship=W.ship, target=ship.target;
   let arrived=false;
-  if(target&&!scene && move(ship,target,navigationSpeed()*dt)) {
-    ship.target=null;
-    reveal();
-    const port=near();
-    if(port)msg('Arrivée : '+port.name);
-    voyageCourseArrived(target);
-    refreshMissionStates();
-    arrived=true;
+  if(target&&!scene&&dt>0) {
+    const passage=advancePassage(ship,W.captain,dist(ship,target),dt);
+    arrived=move(ship,target,passage.distance);
+    if(arrived) {
+      ship.target=null;
+      reveal();
+      const port=near();
+      if(port)msg('Arrivée : '+port.name);
+      voyageCourseArrived(target);
+      refreshMissionStates();
+    }
   }
   for(const npc of W.npcs)if(npc.target)move(npc,island(npc.target),CONFIG.npcSpeed*dt);
   const regionalArrival=advanceRegionalTraffic(dt);
@@ -603,6 +632,7 @@ function tick() {
   if(!inPort)consumeShipProvisions();
   if(W.time%ECONOMY.interval===0)for(const p of ports())updatePortStocks(p);
   if(!inPort)crewTick();
+  trainingTick();
   for(const n of W.npcs)npcTick(n);
   regionalEconomyTick();
   reveal();
@@ -611,15 +641,17 @@ function tick() {
 }
 function repair() {
   const ship=W.ship,cost=repairCost();
-  if(scene||ship.inv.wood<cost||ship.hp>=100)return;
+  if(ship.inv.wood<cost||ship.hp>=100||!workDecision('repair',W.captain,{aboard:!scene,immediate:true}).allowed)return;
   ship.inv.wood-=cost;
-  ship.hp=Math.min(100,ship.hp+15+Math.floor(bestSkill('repair')/10));
+  ship.hp=Math.min(100,ship.hp+15+Math.floor(Math.max(W.captain.skills.repair,bestSkill('repair'))/10));
+  gain(W.captain,'repair',PRACTICE_XP.repair);
   msg('Réparation de la coque : '+cost+' bois.');
   render();
+  save(false);
 }
 function recruit(id){let s=W.ship,p=servicePort();if(!p||s.gold<CONFIG.hireCost||s.crew>=crewLimit())return;let pool=candidates(p),i=pool.people.findIndex(m=>m.id===id);if(i<0)return;let m=pool.people.splice(i,1)[0];s.gold-=CONFIG.hireCost;s.sailors.push(m);syncCrew();let serial=pool.serial++;const candidate=makeSailor(p.id+'-'+serial,p.id+'-'+serial);pool.people.push(candidate);ensurePortLibreNavigator(pool,p,candidate);msg(m.name+' rejoint l’équipage. Affectez-lui une tâche.');render();save(false)}
 function addTestSailor(){let s=W.ship;if(members().length>=crewLimit())return;let id='test-'+Date.now();let m=makeSailor(id,id);m.name='Marin test';m.specialty='fishing';m.skills={navigation:1,fishing:3,lookout:1,repair:2,harvest:1};s.sailors.push(m);syncCrew();msg('Un marin de test rejoint gratuitement l’équipage pour valider l’autonomie.');render();save(false)}
-function dismiss(id){let s=W.ship,m=members().find(m=>m.id===id);if(!servicePort()||!m||m.debt||!confirm('Libérer '+m.name+' de son engagement ?'))return;s.sailors=s.sailors.filter(a=>a.id!==id);syncCrew();msg(m.name+' quitte l’équipage au port.');render();save(false)}
+function dismiss(id){let s=W.ship,m=members().find(m=>m.id===id);if(!servicePort()||!m||m.debt||!confirm('Libérer '+m.name+' de son engagement ?'))return;s.sailors=s.sailors.filter(a=>a.id!==id);syncCrew();forgetTrainingParticipant(m.id);msg(m.name+' quitte l’équipage au port.');render();save(false)}
 function land(){let i=docked();if(!i)return;W.ship.target=null;resetDeck();scene=i.id;chartOnShore=false;localPos={x:0,y:0};path=[];pendingService=null;notice='';localGrid(i);msg('Débarquement : '+i.name);render()}
 const BOARD_AT_LANDING=Symbol('board at landing');
 
@@ -674,6 +706,19 @@ function finishWalk() {
 
 function visitService(kind){let v=SERVICES[kind];if(!servicePort())return;if(!scene){openService(v.dialog);return}walkTo(v.entry.x,v.entry.y,kind)}
 
+function harvestFromCell(cell,good,actor) {
+  const context={aboard:false,immediate:actor===W.captain};
+  if(!cell.qty||!canStow(good)||!workDecision('harvest',actor,context).allowed)return 0;
+  const bonus=cell.qty>=2&&canStow(good,2)&&workDecision('harvestBonus',actor,context).allowed;
+  const amount=bonus?2:1;
+  cell.qty-=amount;
+  W.ship.inv[good]+=amount;
+  W.stats.harvest+=amount;
+  if(actor.contribution)actor.contribution.harvest+=amount;
+  gain(actor,'harvest',PRACTICE_XP.harvest*amount);
+  return amount;
+}
+
 function harvest() {
   if(!scene||path.length)return;
   const cell=localGrid(island(scene)).find(c=>c.x===localPos.x&&c.y===localPos.y);
@@ -686,22 +731,16 @@ function harvest() {
     return;
   }
   const good=cell.kind==='tree'?'wood':'food';
-  if(!canStow(good))return;
-  W.ship.inv[good]++;
-  cell.qty--;
-  W.stats.harvest++;
+  const amount=harvestFromCell(cell,good,W.captain);
+  if(!amount)return;
   let extra=0;
   for(const sailor of active('harvest')) {
     if(!cell.qty||!canStow(good))break;
-    cell.qty--;
-    W.ship.inv[good]++;
-    W.stats.harvest++;
-    sailor.contribution.harvest++;
-    gain(sailor,'harvest');
-    extra++;
+    extra+=harvestFromCell(cell,good,sailor);
   }
-  msg('Récolte : '+NAMES[good]+(extra?' (+'+extra+' avec l’équipage)':''));
+  msg('Récolte : '+amount+' '+NAMES[good].toLowerCase()+(extra?' (+'+extra+' avec l’équipage)':''));
   render();
+  save(false);
 }
 function report(){if(W.quest!==1||!servicePort())return;W.quest=2;W.ship.gold+=65;msg('Témoignage remis au port. Récompense : 65 PO. La chronique est complétée.');render()}
 function snapshot() {
@@ -765,6 +804,7 @@ function loadWorld(raw) {
     normalizeMissions();
     normalizeVoyage();
     normalizeEconomy();
+    normalizeTraining();
     rebuildChart();
     scene = nextScene;
     resetDeck(!scene && uiMode==='play' && next.playerDeck===true?'deck':'closed');
@@ -2451,9 +2491,9 @@ deckCanvas.addEventListener('click',e=>{
 function closeServices(){for(const id of [...sharedDialogs,...playDialogs])if($(id).open)$(id).close()}
 function openService(id){if(id!=='crewDialog'&&!servicePort())return;closeServices();$(id).showModal();refreshServices();if(id==='marketDialog')save(false)}
 function roleStatus(m){if(m.debt)return 'Solde impayée : travail suspendu ('+m.debt+' PO)';if(portShoreLeave())return 'En escale';let s=W.ship;switch(m.role){case 'fishing':return !docked()&&!scene?(canStow('food')?'Pêche en cours · '+Math.floor(m.work)+'/'+Math.ceil(fishHours(m))+' h':'Cale pleine'):'Pêche disponible en mer, même à l’arrêt';case 'navigation':return 'Bonus individuel +'+(m.skills.navigation*.25).toFixed(1)+' % (meilleur navigateur)';case 'lookout':return 'Portée individuelle +'+Math.round(m.skills.lookout*.2)+' u (meilleure vigie)';case 'repair':return s.hp>CONFIG.repairThreshold?'Coque en bon état':s.inv.wood<repairCost()?'Bois insuffisant':'Réparation · '+m.work+'/4 h';case 'harvest':return 'Aide à récolter 1 unité supplémentaire par action à terre';default:return 'Disponible, au repos'}}
-function crewCard(m,hire=false){let d=document.createElement('div');d.className='crew-card';let head=document.createElement('div');head.className='crew-head';let avatar=document.createElement('img');avatar.className='crew-avatar';avatar.alt='';avatar.src=CREW_ART[m.portrait%CREW_ART.length];let info=document.createElement('div');info.innerHTML='<b>'+esc(m.name)+'</b><br><small>Spécialité : '+SKILLS[m.specialty]+' · '+CONFIG.wagePerDay+' PO/jour</small>';head.append(avatar,info);d.append(head);let skills=document.createElement('div');skills.className='skills';for(let [k,label] of Object.entries(SKILLS)){let item=document.createElement('div');item.className='skill';item.innerHTML='<span>'+label+'</span><b>'+m.skills[k]+'</b>';skills.append(item)}d.append(skills,sailorNavigationPreview(m,hire));if(hire){d.append(b('Engager · '+CONFIG.hireCost+' PO',()=>recruit(m.id),W.ship.gold<CONFIG.hireCost||members().length>=crewLimit()));return d}let label=document.createElement('label');label.textContent='Affectation';let select=document.createElement('select');select.setAttribute('aria-label','Affectation de '+m.name);select.dataset.sailor=m.id;for(let [k,v] of Object.entries(ROLES)){let o=document.createElement('option');o.value=k;o.textContent=v;select.append(o)}select.value=m.role;select.onchange=()=>{let value=select.value;select.blur();setRole(m.id,value)};label.append(select);d.append(label);let status=document.createElement('p');status.className=m.debt?'bad':'good';status.textContent=roleStatus(m);d.append(status);let rep=document.createElement('small');rep.textContent='Bilan : '+(m.contribution.navigationHours||0)+' h à la navigation · '+m.contribution.food+' vivres pêchés · '+m.contribution.harvest+' ressources récoltées · '+m.contribution.repair+' % de coque restaurés';d.append(rep);if(servicePort()){let r=document.createElement('div');r.className='row';r.append(b('Libérer au port',()=>dismiss(m.id),!!m.debt));d.append(r)}return d}
-function refreshCrew(){renderCrewCapabilities();let c=$('crewContent'),focus=document.activeElement?.dataset.sailor;if(focus&&c.contains(document.activeElement)){// Ne pas interrompre un choix dans le menu natif durant un tick.
- return}c.replaceChildren();let ms=members(),paid=ms.filter(m=>!m.debt),fish=active('fishing').reduce((n,m)=>n+24/fishHours(m),0),cost=ms.length*CONFIG.wagePerDay;let p=document.createElement('div');p.innerHTML=`<p><b>${ms.length}/${crewLimit()} marins</b> · Solde ${cost} PO/jour · ${ms.length+1} vivres/jour</p><p class="muted">Pêche en mer : ~${fish.toFixed(1)} vivres/jour · Navigation +${(navBonus()*100).toFixed(1)} % · Vigie +${lookoutBonus()} u · ${paid.length} marin(s) sans arriéré.</p>${uiMode==='lab'?'<p class="muted">Pour tester l’autonomie, affectez un marin à Pêche ou Navigation puis avancez le temps.</p>':''}`;c.append(p);if(!ms.length){let info=document.createElement('div');info.className='crew-card';info.innerHTML='<b>Aucun marin recruté</b><p class="muted">Recrutez des marins dans la taverne d’un port.</p>';let row=document.createElement('div');row.className='row';if(servicePort())row.append(b('Ouvrir la taverne',()=>openService('recruitDialog')));if(uiMode==='lab')row.append(b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()));info.append(row);c.append(info)}for(let m of ms)c.append(crewCard(m))}
+function crewCard(m,hire=false){let d=document.createElement('div');d.className='crew-card';let head=document.createElement('div');head.className='crew-head';let avatar=document.createElement('img');avatar.className='crew-avatar';avatar.alt='';avatar.src=CREW_ART[m.portrait%CREW_ART.length];let info=document.createElement('div');info.innerHTML='<b>'+esc(m.name)+'</b><br><small>Spécialité : '+SKILLS[m.specialty]+' · '+CONFIG.wagePerDay+' PO/jour</small>';head.append(avatar,info);d.append(head);let skills=document.createElement('div');skills.className='skills';for(let [k,label] of Object.entries(SKILLS)){let item=document.createElement('div');item.className='skill';item.innerHTML='<span>'+label+'</span><b>'+m.skills[k]+'</b>';skills.append(item)}d.append(skills,sailorNavigationPreview(m,hire));if(hire){d.append(b('Engager · '+CONFIG.hireCost+' PO',()=>recruit(m.id),W.ship.gold<CONFIG.hireCost||members().length>=crewLimit()));return d}d.append(sailorPracticePanel(m));let label=document.createElement('label');label.textContent='Affectation';let select=document.createElement('select');select.setAttribute('aria-label','Affectation de '+m.name);select.dataset.sailor=m.id;for(let [k,v] of Object.entries(ROLES)){let o=document.createElement('option');o.value=k;o.textContent=v;select.append(o)}select.value=m.role;select.onchange=()=>{let value=select.value;select.blur();setRole(m.id,value)};label.append(select);d.append(label);let status=document.createElement('p');status.className=m.debt?'bad':'good';status.textContent=roleStatus(m);d.append(status);let rep=document.createElement('small');rep.textContent='Bilan : '+(m.contribution.navigationHours||0)+' h à la navigation · '+m.contribution.food+' vivres pêchés · '+m.contribution.harvest+' ressources récoltées · '+m.contribution.repair+' % de coque restaurés';d.append(rep);if(servicePort()){let r=document.createElement('div');r.className='row';r.append(b('Libérer au port',()=>dismiss(m.id),!!m.debt));d.append(r)}return d}
+function refreshCrew(){renderCrewCapabilities();renderTraining();let c=$('crewContent'),focus=document.activeElement?.dataset.sailor;if(focus&&c.contains(document.activeElement)){// Ne pas interrompre un choix dans le menu natif durant un tick.
+ return}const openPractice=new Set([...c.querySelectorAll('.crew-practice[open]')].map(item=>item.dataset.practiceActor));const focusedPractice=document.activeElement?.closest('.crew-practice')?.dataset.practiceActor;c.replaceChildren();let ms=members(),paid=ms.filter(m=>!m.debt),fish=[...active('fishing'),...(W.captain.role==='fishing'&&W.captain.available!==false?[W.captain]:[])].reduce((n,m)=>n+24/fishHours(m),0),cost=ms.length*CONFIG.wagePerDay;let p=document.createElement('div');p.innerHTML=`<p><b>${ms.length}/${crewLimit()} marins</b> · Solde ${cost} PO/jour · ${ms.length+1} vivres/jour</p><p class="muted">Pêche en mer : ~${fish.toFixed(1)} vivres/jour · Navigation +${(navBonus()*100).toFixed(1)} % · Vigie +${lookoutBonus()} u · ${paid.length} marin(s) sans arriéré.</p>${uiMode==='lab'?'<p class="muted">Pour tester l’autonomie, affectez un marin à Pêche ou Navigation puis avancez le temps.</p>':''}`;c.append(p);if(!ms.length){let info=document.createElement('div');info.className='crew-card';info.innerHTML='<b>Aucun marin recruté</b><p class="muted">Recrutez des marins dans la taverne d’un port.</p>';let row=document.createElement('div');row.className='row';if(servicePort())row.append(b('Ouvrir la taverne',()=>openService('recruitDialog')));if(uiMode==='lab')row.append(b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()));info.append(row);c.append(info)}for(const m of ms){const card=crewCard(m),practice=card.querySelector('.crew-practice');practice.open=openPractice.has(m.id);c.append(card);if(focusedPractice===m.id)practice.querySelector('summary').focus({preventScroll:true})}}
 
 function canUpgrade(k){let s=W.ship,u=UPGRADES[k],n=level(k);return !!servicePort()&&n<2&&s.gold>=u.cost*(n+1)&&s.inv.wood>=u.wood*(n+1)&&s.inv.iron>=u.iron*(n+1)}
 function upgrade(k){if(!canUpgrade(k))return;let s=W.ship,u=UPGRADES[k],mult=level(k)+1;s.gold-=u.cost*mult;s.inv.wood-=u.wood*mult;s.inv.iron-=u.iron*mult;s.upgrades[k]=mult;reveal();msg(u.label+' amélioré (niveau '+mult+').');render()}
@@ -2501,12 +2541,25 @@ const NAV_CAPS = {
   forecast: 'navigation.forecast'
 };
 
+const WORK_CAPS = {
+  ...Object.fromEntries(Object.keys(SKILLS).map(skill => [skill, 'work.' + skill])),
+  harvestBonus: 'work.harvest.bonus'
+};
+
 const NAVIGATOR_REQUIREMENT = {skill: 'navigation', skillLabel: 'Navigation', assignment: 'navigation'};
 const CHART_TABLE_REQUIREMENT = {
   station: 'chart', stationLabel: 'Table des cartes', equipment: 'chartTable', equipmentLabel: 'table des cartes'
 };
 
 const CAPABILITY_RULES = {
+  ...Object.fromEntries(Object.keys(SKILLS).map(skill => [WORK_CAPS[skill], {
+    mode: skill === 'harvest' ? 'instant' : 'continuous', task: skill, skill,
+    skillLabel: SKILLS[skill], minimum: 0, assignment: skill, shore: skill === 'harvest'
+  }])),
+  [WORK_CAPS.harvestBonus]: {
+    mode: 'instant', task: 'harvest', skill: 'harvest', skillLabel: SKILLS.harvest,
+    minimum: 60, assignment: 'harvest', shore: true
+  },
   [NAV_CAPS.chart]: {mode: 'instant', task: 'navigation', ...CHART_TABLE_REQUIREMENT},
   [NAV_CAPS.manual]: {mode: 'continuous', task: 'navigation'},
   [NAV_CAPS.home]: {mode: 'continuous', task: 'navigation', safety: true},
@@ -2536,7 +2589,9 @@ function evaluateCapability(id, {actors = [], station = null, equipment = [], ab
   const denied = (reason, message, candidate = null) => ({allowed: false, actor: null, reason, message, rule, candidate});
 
   if (!rule) return denied('unknown', 'Cette capacité est inconnue.');
-  if (!aboard) return denied('unavailable', 'Remontez à bord pour utiliser cette capacité.');
+  if (rule.shore ? aboard : !aboard) {
+    return denied('unavailable', rule.shore ? 'Débarquez pour utiliser cette capacité.' : 'Remontez à bord pour utiliser cette capacité.');
+  }
   if (rule.station && station !== rule.station) {
     return denied('station', 'Rejoignez le poste « ' + (rule.stationLabel || rule.station) + ' ».');
   }
@@ -2575,12 +2630,22 @@ function shipCapability(id) {
   const atDeckTable = deckChartVisible() || (id === NAV_CAPS.chart && deckVisible());
   const atChart = aboard && atDeckTable && position && station?.access && sameDeckTile(position, station.access);
   const sailors = (W.ship.sailors || []).map(sailor => ({...sailor, kind: 'sailor'}));
+  const captain = W.captain;
+  const freeControl = id === NAV_CAPS.chart || id === NAV_CAPS.manual || id === NAV_CAPS.home;
+  const currentTask = captain.role === 'rest' || freeControl ? null : captain.role;
   return evaluateCapability(id, {
-    actors: [W.captain, ...sailors],
+    actors: [{...captain, currentTask}, ...sailors],
     station: atChart ? 'chart' : null,
     equipment: aboard && station ? ['chartTable'] : [],
     aboard
   });
+}
+
+function workDecision(skill, actor, {aboard = true, immediate = false} = {}) {
+  const kind = actor.kind === 'captain' ? 'captain' : 'sailor';
+  const id = WORK_CAPS[skill];
+  const currentTask = immediate && kind === 'captain' ? {mode: 'instant', task: CAPABILITY_RULES[id]?.task} : actor.currentTask;
+  return evaluateCapability(id, {actors: [{...actor, kind, currentTask}], aboard});
 }
 
 function normalizeCaptain({legacy = false} = {}) {
@@ -2593,8 +2658,11 @@ function normalizeCaptain({legacy = false} = {}) {
   }
   W.captain = {
     ...saved, id: saved?.id || 'captain', name: saved?.name || 'Capitaine', kind: 'captain',
-    skills, role: 'navigation', debt: 0, available: saved?.available !== false
+    skills, role: Object.hasOwn(ROLES, saved?.role) ? saved.role : 'navigation',
+    work: Number.isFinite(saved?.work) && saved.work >= 0 ? saved.work : 0,
+    debt: 0, available: saved?.available !== false
   };
+  normalizeSkillProgress(W.captain);
   return W.captain;
 }
 
@@ -2628,6 +2696,175 @@ function ensurePortLibreNavigator(pool, port, newCandidate = null) {
   candidate.specialty = 'navigation';
   candidate.skills.navigation = minimum;
   return pool;
+}
+
+const PRACTICE_XP = {captainPassage: 0.8, sailorPassage: 0.2, fishing: 1, repair: 1, harvest: 1};
+
+function practiceThreshold(level) {
+  return 10 + 2 * Math.floor(level / 20);
+}
+
+function normalizeSkillProgress(actor) {
+  const saved = actor.experience;
+  actor.experience = {};
+  for (const skill of Object.keys(SKILLS)) {
+    const level = actor.skills[skill];
+    const experience = saved?.[skill];
+    if (level < 100 && Number.isFinite(experience) && experience > 0) {
+      actor.experience[skill] = Math.min(experience, practiceThreshold(level) - 0.000001);
+    }
+  }
+}
+
+function gain(actor, skill, amount = 1, {limit = 100} = {}) {
+  if (!Object.hasOwn(SKILLS, skill) || !Number.isFinite(amount) || amount <= 0) return 0;
+  const ceiling = Math.min(100, Math.floor(limit));
+  const initial = actor.skills[skill];
+  if (!Number.isFinite(initial) || initial >= ceiling) return 0;
+  actor.experience ??= {};
+  let experience = (actor.experience[skill] || 0) + amount;
+  while (actor.skills[skill] < ceiling && experience + 1e-8 >= practiceThreshold(actor.skills[skill])) {
+    experience -= practiceThreshold(actor.skills[skill]);
+    actor.skills[skill] = Math.min(ceiling, actor.skills[skill] + 1);
+  }
+  actor.experience[skill] = actor.skills[skill] >= ceiling ? 0 : Math.max(0, experience);
+  return actor.skills[skill] - initial;
+}
+
+function advancePassage(ship, captain, remaining, timeLimit) {
+  const epsilon = 1e-8;
+  const hourDistance = CONFIG.shipSpeed * CONFIG.tickMs / 1000;
+  const watch = [captain, ...members(ship)].filter(actor =>
+    (actor?.role === 'navigation' || actor?.role === 'lookout') && workDecision(actor.role, actor).allowed);
+  const navigators = watch.filter(actor => actor !== captain && actor.role === 'navigation');
+  let distance = 0;
+  let seconds = 0;
+  while (remaining - distance > epsilon && timeLimit - seconds > epsilon) {
+    const speed = navigationSpeed(ship);
+    const limit = Math.min(remaining - distance, speed * (timeLimit - seconds));
+    let step = limit;
+    // A navigator who levels up can change the speed before the next game hour.
+    for (const actor of navigators) {
+      const level = actor.skills.navigation;
+      if (level >= 100) continue;
+      const needed = practiceThreshold(level) - (actor.experience.navigation || 0);
+      step = Math.min(step, Math.max(epsilon, needed * hourDistance / PRACTICE_XP.sailorPassage));
+    }
+    for (const actor of watch) {
+      const rate = actor === captain ? PRACTICE_XP.captainPassage : PRACTICE_XP.sailorPassage;
+      gain(actor, actor.role, step * rate / hourDistance);
+    }
+    distance += step;
+    seconds += step / speed;
+    if (step === limit) break;
+  }
+  return {distance: remaining - distance <= epsilon ? remaining : distance, seconds};
+}
+
+const TRAINING_RULES = {minMentorSkill: 35, skillGap: 10, hours: 4, maxExperience: 20};
+
+function trainingCharacters() {
+  return [W.captain, ...members()];
+}
+
+function trainingDecision(mentorId, apprenticeId, skill) {
+  const characters = trainingCharacters();
+  const mentor = characters.find(character => character?.id === mentorId);
+  const apprentice = characters.find(character => character?.id === apprenticeId);
+  const denied = message => ({allowed: false, message, mentor, apprentice});
+
+  if (!mentor || !apprentice || mentorId === apprenticeId) {
+    return denied('Choisissez deux membres différents pour la formation.');
+  }
+  if (!Object.hasOwn(SKILLS, skill)) return denied('Choisissez une compétence à transmettre.');
+
+  const current = W.training;
+  if (current && (current.mentorId !== mentorId || current.apprenticeId !== apprenticeId || current.skill !== skill)) {
+    return denied('Une autre formation est déjà en cours.');
+  }
+
+  if (scene || W.ship.target || !servicePort()?.port) {
+    return denied('La formation se déroule à bord, à quai dans un port.');
+  }
+  if (mentor.role !== 'rest' || apprentice.role !== 'rest') {
+    return denied('Le formateur et l’apprenant doivent être affectés au repos.');
+  }
+  if (mentor.debt > 0 || apprentice.debt > 0) {
+    return denied('Réglez la solde des deux participants avant la formation.');
+  }
+  if (mentor.available === false || apprentice.available === false) {
+    return denied('Les deux participants doivent être disponibles.');
+  }
+
+  const mentorLevel = mentor.skills?.[skill];
+  const apprenticeLevel = apprentice.skills?.[skill];
+  if (!Number.isFinite(mentorLevel) || mentorLevel < TRAINING_RULES.minMentorSkill) {
+    return denied('Le formateur doit atteindre ' + TRAINING_RULES.minMentorSkill + ' en ' + SKILLS[skill] + '.');
+  }
+  if (!Number.isFinite(apprenticeLevel) || apprenticeLevel >= mentorLevel - TRAINING_RULES.skillGap) {
+    return denied('L’apprenant doit avoir plus de ' + TRAINING_RULES.skillGap + ' points de moins que le formateur.');
+  }
+  return {allowed: true, message: '', mentor, apprentice};
+}
+
+function normalizeTraining() {
+  const training = W.training;
+  const ids = new Set(trainingCharacters().map(character => character?.id));
+  if (!training || !Object.hasOwn(SKILLS, training.skill) ||
+      !ids.has(training.mentorId) || !ids.has(training.apprenticeId) || training.mentorId === training.apprenticeId ||
+      !Number.isSafeInteger(training.hours) || training.hours < 0 || training.hours >= TRAINING_RULES.hours ||
+      !Number.isSafeInteger(training.lastWorkedAt) || training.lastWorkedAt < 0 || training.lastWorkedAt > W.time) {
+    W.training = null;
+  }
+  return W.training;
+}
+
+function startTraining(mentorId, apprenticeId, skill) {
+  if (W.training) return false;
+  const {allowed, mentor, apprentice} = trainingDecision(mentorId, apprenticeId, skill);
+  if (!allowed) return false;
+
+  W.training = {mentorId, apprenticeId, skill, hours: 0, lastWorkedAt: W.time};
+  msg(mentor.name + ' commence une leçon de ' + SKILLS[skill] + ' avec ' + apprentice.name + '.');
+  save(false);
+  render();
+  return true;
+}
+
+function cancelTraining() {
+  if (!W.training) return false;
+  W.training = null;
+  msg('Formation annulée.');
+  save(false);
+  render();
+  return true;
+}
+
+function forgetTrainingParticipant(id) {
+  const training = W.training;
+  if (!training || (training.mentorId !== id && training.apprenticeId !== id)) return false;
+  W.training = null;
+  msg('Formation annulée à la suite du départ d’un participant.');
+  return true;
+}
+
+function trainingTick() {
+  const training = W.training;
+  if (!training || training.lastWorkedAt >= W.time) return false;
+  const {skill, mentorId, apprenticeId} = training;
+  const {allowed, mentor, apprentice} = trainingDecision(mentorId, apprenticeId, skill);
+  if (!allowed) return false;
+
+  training.hours++;
+  training.lastWorkedAt = W.time;
+  if (training.hours >= TRAINING_RULES.hours) {
+    const limit = mentor.skills[skill] - TRAINING_RULES.skillGap;
+    gain(apprentice, skill, TRAINING_RULES.maxExperience, {limit});
+    W.training = null;
+    msg(apprentice.name + ' a terminé sa formation en ' + SKILLS[skill] + '.');
+  }
+  save(false);
+  return true;
 }
 
 const MANUAL_COURSE_RANGE=240;
@@ -2720,7 +2957,7 @@ function members(ship=W.ship) {
 }
 
 function active(role,ship=W.ship) {
-  return members(ship).filter(m=>m.role===role && !m.debt);
+  return members(ship).filter(m=>m.role===role && !m.debt && m.available!==false);
 }
 
 function bestSkill(role,ship=W.ship) {
@@ -2746,60 +2983,62 @@ function consumeShipProvisions(ship=W.ship,report=msg) {
   return before-ship.inv.food;
 }
 
-function crewTick(ship=W.ship,{atSea=!docked()&&!scene,traveling=!!ship.target&&!scene,report=msg}={}) {
+function crewTick(ship=W.ship,{
+  captain=ship===W.ship?W.captain:null, atSea=!docked()&&!scene, traveling=!!ship.target&&!scene,
+  aboard=!scene, report=msg
+}={}) {
   const events={wagesPaid:0,wagesDue:0,fishCaught:0,woodUsed:0,repairAmount:0};
   const woodCost=repairCost(ship);
-  for(const sailor of members(ship)) {
-    sailor.wageHours++;
-    if(sailor.wageHours>=DAY_HOURS) {
-      sailor.wageHours-=DAY_HOURS;
-      sailor.debt+=CONFIG.wagePerDay;
-      events.wagesDue+=CONFIG.wagePerDay;
+  const workers=captain?[...members(ship),captain]:members(ship);
+  for(const worker of workers) {
+    if(worker!==captain) {
+      worker.wageHours++;
+      if(worker.wageHours>=DAY_HOURS) {
+        worker.wageHours-=DAY_HOURS;
+        worker.debt+=CONFIG.wagePerDay;
+        events.wagesDue+=CONFIG.wagePerDay;
+      }
+      if(worker.debt && ship.gold>=worker.debt) {
+        ship.gold-=worker.debt;
+        events.wagesPaid+=worker.debt;
+        worker.debt=0;
+      }
+      if(worker.debt && worker.wageHours===0)report(worker.name+' suspend son travail : solde impayée.');
     }
-    if(sailor.debt && ship.gold>=sailor.debt) {
-      ship.gold-=sailor.debt;
-      events.wagesPaid+=sailor.debt;
-      sailor.debt=0;
-    }
-    if(sailor.debt) {
-      if(sailor.wageHours===0)report(sailor.name+' suspend son travail : solde impayée.');
-      continue;
-    }
+    if(!workDecision(worker.role,worker,{aboard}).allowed)continue;
 
-    if(sailor.role==='fishing' && atSea && canStow('food',1,ship)) {
-      sailor.work++;
-      const hours=fishHours(sailor);
-      if(sailor.work>=hours) {
-        sailor.work-=hours;
+    if(worker.role==='fishing' && atSea && canStow('food',1,ship)) {
+      worker.work++;
+      const hours=fishHours(worker);
+      if(worker.work>=hours) {
+        worker.work-=hours;
         ship.inv.food++;
-        sailor.contribution.food++;
+        if(worker.contribution)worker.contribution.food++;
         events.fishCaught++;
-        gain(sailor,'fishing');
-        if(ship.inv.food===1)report(sailor.name+' a pêché de quoi ravitailler le navire.');
+        gain(worker,'fishing',PRACTICE_XP.fishing);
+        if(ship.inv.food===1)report(worker.name+' a pêché de quoi ravitailler le navire.');
       }
     }
-    if(sailor.role==='repair') {
+    if(worker.role==='repair') {
       if(ship.hp<=CONFIG.repairThreshold && ship.inv.wood>=woodCost) {
-        sailor.work++;
-        if(sailor.work>=4) {
-          sailor.work=0;
-          const amount=Math.min(100-ship.hp,10+Math.floor(sailor.skills.repair/10));
+        worker.work++;
+        if(worker.work>=4) {
+          worker.work=0;
+          const amount=Math.min(100-ship.hp,10+Math.floor(worker.skills.repair/10));
           ship.inv.wood-=woodCost;
           ship.hp+=amount;
-          sailor.contribution.repair+=amount;
+          if(worker.contribution)worker.contribution.repair+=amount;
           events.woodUsed+=woodCost;
           events.repairAmount+=amount;
-          gain(sailor,'repair');
-          report(sailor.name+' répare la coque : +'+amount+' %, '+woodCost+' bois.');
+          gain(worker,'repair',PRACTICE_XP.repair);
+          report(worker.name+' répare la coque : +'+amount+' %, '+woodCost+' bois.');
         }
       }
-      if(ship.hp>CONFIG.repairThreshold || ship.inv.wood<woodCost)sailor.work=0;
+      if(ship.hp>CONFIG.repairThreshold || ship.inv.wood<woodCost)worker.work=0;
     }
-    if(sailor.role==='navigation' && traveling) {
-      sailor.contribution.navigationHours=(sailor.contribution.navigationHours||0)+1;
-      gain(sailor,'navigation',.2);
+    if(worker.role==='navigation' && traveling && worker.contribution) {
+      worker.contribution.navigationHours=(worker.contribution.navigationHours||0)+1;
     }
-    if(sailor.role==='lookout' && traveling)gain(sailor,'lookout',.2);
   }
   return events;
 }
@@ -3179,16 +3418,17 @@ function previewVoyage(stops = voyageStops()) {
 var forecastVoyage = (() => {
   const quietVoyageReport = () => {};
 
-  function forecastVoyageHour(ship, traveling) {
+  function forecastVoyageHour(ship, captain, traveling) {
     const foodUsed = consumeShipProvisions(ship, quietVoyageReport);
     const {fishCaught, wagesPaid, wagesDue, woodUsed, repairAmount} = crewTick(ship, {
-      atSea: traveling, traveling, report: quietVoyageReport
+      captain, atSea: traveling, traveling, aboard: true, report: quietVoyageReport
     });
     return {foodUsed, fishCaught, wages: wagesPaid, wagesDue, woodUsed, repairAmount};
   }
 
   function forecastVoyageProvisions() {
     const ship = structuredClone(W.ship);
+    const captain = structuredClone(W.captain);
     const day = DAY_HOURS;
     const horizon = 365 * day;
     const people = 1 + ship.crew;
@@ -3197,13 +3437,14 @@ var forecastVoyage = (() => {
     let hours = 0;
     while (hours < day || (autonomyHours === null && hours < horizon)) {
       // Once nobody can fish, the remaining supply depends only on the ration clock.
-      if (!ship.sailors.some(sailor => sailor.role === 'fishing' && sailor.debt <= ship.gold)) {
+      if (![captain, ...members(ship)].some(actor => actor.role === 'fishing' && actor.debt <= ship.gold &&
+          workDecision('fishing', {...actor, debt: 0}).allowed)) {
         const personHours = ship.inv.food * CONFIG.foodPersonHours - (ship.foodHours || 0);
         const emptyAt = hours + Math.ceil(personHours / people);
         if (autonomyHours === null && emptyAt <= horizon) autonomyHours = emptyAt;
         break;
       }
-      const {fishCaught} = forecastVoyageHour(ship, true);
+      const {fishCaught} = forecastVoyageHour(ship, captain, true);
       hours++;
       if (hours <= day) dailyFishing += fishCaught;
       if (ship.inv.food === 0 && autonomyHours === null) autonomyHours = hours;
@@ -3213,6 +3454,7 @@ var forecastVoyage = (() => {
 
   function simulateVoyage(stops) {
     const ship = structuredClone(W.ship);
+    const captain = structuredClone(W.captain);
     const tickSeconds = CONFIG.tickMs / 1000;
     let untilTick = tickSeconds;
     let origin = W.ship;
@@ -3227,20 +3469,18 @@ var forecastVoyage = (() => {
       };
       let remaining = leg.distance;
       while (remaining > 0) {
-        const speed = navigationSpeed(ship);
-        const secondsToPort = remaining / speed;
-        if (secondsToPort < untilTick - 1e-9) {
-          leg.seconds += secondsToPort;
-          untilTick -= secondsToPort;
+        const passage = advancePassage(ship, captain, remaining, untilTick);
+        remaining -= passage.distance;
+        leg.seconds += passage.seconds;
+        const arrived = remaining === 0;
+        if (arrived && passage.seconds < untilTick - 1e-9) {
+          untilTick -= passage.seconds;
           break;
         }
 
         // An arrival on a tick feeds the crew at the quay, where they cannot fish.
-        const arrived = secondsToPort <= untilTick + 1e-9;
-        leg.seconds += arrived ? secondsToPort : untilTick;
-        remaining = arrived ? 0 : remaining - speed * untilTick;
         untilTick = tickSeconds;
-        const hour = forecastVoyageHour(ship, !arrived);
+        const hour = forecastVoyageHour(ship, captain, !arrived);
         leg.foodUsed += hour.foodUsed;
         leg.fishCaught += hour.fishCaught;
         leg.wages += hour.wages;
@@ -4058,24 +4298,99 @@ function navigationAvailability(decision) {
   return decision.allowed?(decision.actor?'Exécutant · '+decision.actor.name:'Accessible'):decision.message;
 }
 
-function renderCrewCapabilities() {
-  const panel=$('crewCapabilities'), captain=W.captain;
-  const title=document.createElement('h3');
-  title.textContent='Compétences du capitaine';
-  const skills=document.createElement('dl');
-  skills.className='captain-skills';
+const practiceNumber=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:2});
+let crewSkillControls, trainingControls;
+
+function skillProgressText(actor,key) {
+  const level=actor.skills[key];
+  if(level>=100)return 'Maîtrise maximale';
+  const progress=practiceNumber.format(actor.experience?.[key]||0);
+  return 'Pratique · '+progress+' / '+practiceThreshold(level)+' pts vers le niv. '+(level+1);
+}
+
+function sailorPracticePanel(actor) {
+  const details=document.createElement('details'), summary=document.createElement('summary');
+  const list=document.createElement('dl');
+  details.className='crew-practice';
+  details.dataset.practiceActor=actor.id;
+  summary.textContent='Progression de '+actor.name;
   for(const [key,label] of Object.entries(SKILLS)) {
-    const row=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
+    const term=document.createElement('dt'), data=document.createElement('dd');
     term.textContent=label;
-    data.textContent=captain.skills[key]+' / 100';
-    row.append(term,data);
-    skills.append(row);
+    data.textContent=skillProgressText(actor,key);
+    list.append(term,data);
   }
-  const access=document.createElement('p');
+  details.append(summary,list);
+  return details;
+}
+
+function updateCrewOptions(select,entries) {
+  const options=select.options;
+  if(options.length===entries.length && entries.every(([value],index)=>value===options[index].value)) {
+    entries.forEach(([,label],index)=>{
+      if(options[index].textContent!==label)options[index].textContent=label;
+    });
+    return;
+  }
+  const previous=select.value;
+  select.replaceChildren(...entries.map(([value,label])=>{
+    const option=document.createElement('option');
+    option.value=value;
+    option.textContent=label;
+    return option;
+  }));
+  if(entries.some(([value])=>value===previous))select.value=previous;
+}
+
+function crewChoice(label,id,options=[]) {
+  const field=document.createElement('label'), select=document.createElement('select');
+  field.className='crew-choice';
+  field.textContent=label;
+  select.id=id;
+  updateCrewOptions(select,options);
+  field.append(select);
+  return {field,select};
+}
+
+function createCrewSkillControls(panel) {
+  const title=document.createElement('h3'), skills=document.createElement('dl');
+  const access=document.createElement('p'), list=document.createElement('ul');
+  const roles=Object.entries(ROLES).filter(([role])=>role!=='harvest');
+  const {field,select}=crewChoice('Affectation du capitaine','captainRole',roles);
+  title.textContent='Compétences du capitaine';
+  select.onchange=()=>setRole(W.captain.id,select.value);
+  skills.className='captain-skills';
   access.className='muted';
   access.textContent='Cap manuel, retour à Port-Libre et consultation de la Table des cartes accessibles sans seuil.';
-  const list=document.createElement('ul');
   list.className='navigation-abilities';
+  panel.replaceChildren(title,field,skills,access,list);
+  return {role:select,skills,list};
+}
+
+function renderCrewCapabilities() {
+  crewSkillControls??=createCrewSkillControls($('crewCapabilities'));
+  const {role,skills,list}=crewSkillControls, captain=W.captain;
+  if(role.value!==captain.role)role.value=captain.role;
+  const skillRows=[];
+  for(const [key,label] of Object.entries(SKILLS)) {
+    const row=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
+    const progress=document.createElement('small');
+    term.textContent=label;
+    data.textContent=captain.skills[key]+' / 100';
+    progress.className='skill-progress';
+    progress.textContent=skillProgressText(captain,key);
+    data.append(progress);
+    if(key==='harvest'){
+      const effect=document.createElement('small');
+      effect.className='skill-progress';
+      effect.textContent='Niv. '+CAPABILITY_RULES[WORK_CAPS.harvestBonus].minimum+' · jusqu’à 2 unités par récolte';
+      data.append(effect);
+    }
+    row.append(term,data);
+    skillRows.push(row);
+  }
+  skills.replaceChildren(...skillRows);
+  const abilityRows=[];
   for(const [id,label] of navigationActions) {
     const entry=document.createElement('li'), name=document.createElement('b'), requirement=document.createElement('span');
     const decision=shipCapability(id);
@@ -4083,9 +4398,98 @@ function renderCrewCapabilities() {
     requirement.textContent=navigationAvailability(decision);
     requirement.className=decision.allowed?'ability-ready':'muted';
     entry.append(name,requirement);
-    list.append(entry);
+    abilityRows.push(entry);
   }
-  panel.replaceChildren(title,skills,access,list);
+  list.replaceChildren(...abilityRows);
+}
+
+function createTrainingControls(panel) {
+  const title=document.createElement('h3'), instructions=document.createElement('p');
+  const fields=document.createElement('div'), actions=document.createElement('div');
+  const status=document.createElement('p'), feedback=document.createElement('p');
+  const progress=document.createElement('progress');
+  const mentor=crewChoice('Formateur','trainingMentor');
+  const apprentice=crewChoice('Élève','trainingApprentice');
+  const skill=crewChoice('Compétence','trainingSkill',Object.entries(SKILLS));
+  const start=document.createElement('button'), cancel=document.createElement('button');
+  const {hours,minMentorSkill,skillGap}=TRAINING_RULES;
+
+  title.id='crewTrainingTitle';
+  title.textContent='Formation';
+  panel.setAttribute('aria-labelledby',title.id);
+  instructions.className='muted';
+  instructions.textContent='Cours de '+hours+' h de jeu à bord, à quai. Les deux participants doivent être au repos et à jour de leur solde. Le formateur doit avoir au moins '+minMentorSkill+' dans la compétence et plus de '+skillGap+' points d’avance. L’élève peut atteindre un niveau inférieur de '+skillGap+' points à celui du formateur.';
+  fields.className='training-choices';
+  fields.append(skill.field,mentor.field,apprentice.field);
+  for(const field of [skill,mentor,apprentice])field.select.onchange=renderTraining;
+
+  status.className='training-status';
+  status.setAttribute('aria-live','polite');
+  feedback.className='muted';
+  feedback.setAttribute('aria-live','polite');
+  progress.max=hours;
+  progress.setAttribute('aria-label','Heures de formation effectuées');
+
+  actions.className='toolbar training-actions';
+  start.type=cancel.type='button';
+  start.id='trainingStart';
+  start.textContent='Démarrer le cours';
+  cancel.id='trainingCancel';
+  cancel.textContent='Annuler le cours';
+  start.onclick=()=>{
+    if(!startTraining(mentor.select.value,apprentice.select.value,skill.select.value))renderTraining();
+  };
+  cancel.onclick=cancelTraining;
+  actions.append(start,cancel);
+  panel.replaceChildren(title,instructions,fields,status,progress,feedback,actions);
+  return {mentor:mentor.select,apprentice:apprentice.select,skill:skill.select,start,cancel,status,progress,feedback};
+}
+
+function trainingDefaultPair(characters,skill) {
+  const level=actor=>actor.skills[skill]||0;
+  const ranked=[...characters].sort((a,b)=>level(b)-level(a));
+  const resting=ranked.filter(actor=>actor.role==='rest'&&!actor.debt);
+  const mentor=resting.find(actor=>level(actor)>=TRAINING_RULES.minMentorSkill)||ranked[0];
+  const learner=resting.filter(actor=>actor!==mentor).at(-1)||ranked.filter(actor=>actor!==mentor).at(-1);
+  return {mentor:mentor?.id||'',apprentice:learner?.id||''};
+}
+
+function renderTraining() {
+  trainingControls??=createTrainingControls($('crewTraining'));
+  const {mentor,apprentice,skill,start,cancel,status,progress,feedback}=trainingControls;
+  const lesson=W.training, characters=trainingCharacters();
+  const focused=document.activeElement;
+  if(lesson&&skill.value!==lesson.skill)skill.value=lesson.skill;
+  const options=characters.map(actor=>[actor.id,actor.name+' · '+(actor.skills[skill.value]||0)+' / 100']);
+  const defaults=trainingDefaultPair(characters,skill.value);
+  const selectors=[[mentor,lesson?.mentorId??mentor.value,defaults.mentor],
+    [apprentice,lesson?.apprenticeId??apprentice.value,defaults.apprentice]];
+  for(const [control,previous,fallback] of selectors) {
+    const keepPrevious=lesson||options.some(([id])=>id===previous);
+    const value=keepPrevious?previous:fallback;
+    updateCrewOptions(control,options);
+    if(control.value!==value)control.value=value;
+    control.disabled=!!lesson;
+  }
+
+  const decision=trainingDecision(mentor.value,apprentice.value,skill.value);
+  skill.disabled=!!lesson;
+  start.hidden=!!lesson;
+  start.disabled=!!lesson||!decision.allowed;
+  cancel.hidden=!lesson;
+  status.hidden=progress.hidden=!lesson;
+  if(lesson) {
+    const activity=decision.allowed&&!paused?'En cours':'En pause';
+    const summary=activity+' · '+lesson.hours+' / '+TRAINING_RULES.hours+' h';
+    if(status.textContent!==summary)status.textContent=summary;
+    progress.value=lesson.hours;
+  }
+  const message=characters.length<2&&!lesson?'Recrutez un marin pour former un binôme.'
+    :!decision.allowed?decision.message:lesson&&paused?'Le temps de jeu est en pause.':'';
+  feedback.hidden=!message;
+  if(feedback.textContent!==message)feedback.textContent=message;
+  if(lesson&&focused===start)cancel.focus({preventScroll:true});
+  if(!lesson&&focused===cancel)(start.disabled?skill:start).focus({preventScroll:true});
 }
 
 function sailorNavigationPreview(sailor, hiring) {

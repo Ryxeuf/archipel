@@ -47,3 +47,17 @@ Les seuils sont réglables dans `CAPABILITY_RULES`. Le capitaine est prioritaire
 Le cap déjà engagé continue après une perte de qualification. Le prochain cap automatique est contrôlé au départ suivant. Le départ vers Port-Libre reste possible en mer et l’itinéraire enregistré reste consultable. Une nouvelle partie commence avec un capitaine à 15 en Navigation et à 0 dans les autres compétences. Une sauvegarde ancienne sans valeur de Navigation reçoit 60 pour conserver l’accès aux outils déjà utilisés. Les niveaux enregistrés sont conservés dans l’intervalle de 0 à 100.
 
 L’aperçu ordinaire utilise la distance et la vitesse actuelle. L’estimation avancée détaille aussi les ressources et les soldes sur le trajet simulé. La pêche, l’entretien, la consommation, les salaires, les améliorations et les bonus de vitesse conservent leurs règles. La taverne de Port-Libre propose un marin capable d’exercer toutes les capacités de navigation actuelles s’il est recruté et affecté au poste.
+
+## Apprentissage et formation en v0.9.2
+
+| Activité | Pratique obtenue |
+| --- | --- |
+| Navigation ou vigie pendant une traversée | 0,8 point pour le capitaine ou 0,2 par marin à ce poste, pour 96 unités réellement parcourues |
+| Pêche, entretien ou récolte | 1 point par prise, réparation ou unité rapportée en cale |
+| Formation | Jusqu’à 20 points pour l’élève après quatre heures admissibles |
+
+Un niveau demande 10 points au début, puis 2 points supplémentaires par tranche de 20 niveaux. Chaque compétence peut atteindre 100. Une affectation seule ne rapporte aucun point. Le capitaine peut prendre un poste comme un marin, avec la même règle de pêche et d’entretien et le bonus de portée de la vigie. Le bonus de vitesse demeure celui du meilleur marin affecté à la navigation. À terre, le capitaine récolte directement. À partir du niveau 60, chaque cueilleur peut prendre jusqu’à deux unités par action dans le même gisement, avec la place nécessaire en cale.
+
+Une leçon demande un formateur à 35 ou plus et un élève situé à plus de 10 points sous son niveau. La formation peut amener l’élève jusqu’à 10 points sous le formateur. Les deux participants doivent être disponibles, au repos et à jour de leur solde, à bord du navire à quai dans un port. Une seule leçon peut être ouverte. Les compteurs ordinaires de rations et de solde avancent pendant les cours. Un départ en mer, un débarquement ou une affectation incompatible suspend le cours. L’annulation et le départ d’un participant arrêtent la leçon sans crédit pour les heures partielles. Les niveaux acquis restent au personnage.
+
+La simulation d’expédition recalcule la pêche, l’entretien et les variations de vitesse selon le poste et la progression des membres d’équipage. Elle opère sur des copies. Les estimations supposent que le départ est possible à chaque escale. Le jeu vérifie de nouveau le niveau et la solde du navigateur au moment de repartir.

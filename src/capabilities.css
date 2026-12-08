@@ -1,13 +1,26 @@
-#crewCapabilities { padding:0 0 10px; margin:0 0 10px; border-bottom:1px solid var(--line); }
+#crewCapabilities, #crewTraining { padding:0 0 10px; margin:0 0 10px; border-bottom:1px solid var(--line); }
 .captain-skills { display:grid; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)); gap:5px; margin:5px 0 8px; }
 .captain-skills div { background:#122631; border:1px solid var(--line); border-radius:5px; padding:5px 7px; }
 .captain-skills dt { font-size:11px; color:var(--muted); }
 .captain-skills dd { margin:0; color:#f4dfb8; font-variant-numeric:tabular-nums; }
+.skill-progress { display:block; margin-top:2px; font-size:11px; line-height:1.35; color:var(--muted); }
+.crew-choice { display:grid; gap:4px; min-width:0; color:var(--muted); font-size:12px; }
+.crew-choice select { width:100%; min-width:0; }
+#crewCapabilities > .crew-choice { max-width:260px; margin:6px 0 8px; }
+.training-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); gap:8px; }
+#crewTraining p { margin:6px 0; }
+.training-status { color:#b8eee6; font-variant-numeric:tabular-nums; }
+#crewTraining progress { width:100%; height:.65rem; accent-color:#79cacf; }
+.training-actions { margin-top:8px; }
 .navigation-abilities { list-style:none; margin:6px 0 0; padding:0; }
 .navigation-abilities li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px; padding:4px 0; }
 .navigation-abilities li span, .sailor-capability { font-size:12px; }
 .ability-ready { color:#b8eee6; }
 .sailor-capability { display:block; margin:6px 0; }
+.crew-practice { margin:8px 0; font-size:12px; }
+.crew-practice summary { cursor:pointer; }
+.crew-practice dl { display:grid; grid-template-columns:max-content 1fr; gap:4px 8px; margin:6px 0; }
+.crew-practice dd { margin:0; color:var(--muted); }
 #expeditionCapabilityStatus { display:grid; gap:2px; margin:8px 0; font-size:12px; }
 #expeditionCapabilityStatus p { margin:0; }
 #mapCapabilityStatus { color:#f3c9a7; }

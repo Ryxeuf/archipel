@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.9.2 — Apprentissage, formation et spécialisation
+
+- Progression individuelle liée aux distances parcourues et au travail accompli. Chaque niveau coûte davantage de points à mesure que le personnage se spécialise.
+- Affectation du capitaine et formation à quai entre deux personnages au repos. Les heures de cours sont sauvegardées et le niveau acquis reste à l’élève après le départ du formateur.
+- Capacités métier partagées pour la pêche, la vigie, l’entretien et la récolte. À 60 en Récolte, un personnage peut prendre une deuxième unité sur le même gisement selon le stock et la place en cale.
+- Reprise des sauvegardes v0.9.1 avec les compétences et l’expérience de l’équipage, la navigation, les missions et le commerce. Prévisions mises à jour pour les affectations du capitaine.
+
 ## v0.9.1 — Compétences, capacités et délégation
 
 - Compétences individuelles du capitaine. La navigation débute à 15 sur 100 pour une nouvelle partie et à 60 lors de la reprise d’une ancienne partie sans compétence de navigation enregistrée.

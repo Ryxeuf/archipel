@@ -5,7 +5,7 @@
 | v0.8 | Missions maritimes et logistique — livrée |
 | v0.9 | Économie procédurale et trafic marchand étendu — livrée |
 | v0.9.1 | Compétences, capacités et délégation — livrée |
-| v0.9.2 | Apprentissage, formation et spécialisation de l’équipage |
+| v0.9.2 | Apprentissage, formation et spécialisation de l’équipage — livrée |
 | v0.10 | Aventures, épaves, trésors, météo et rencontres |
 | v0.11 | Piraterie et combat naval |
 | v0.12 | Construction navale et artisanat |
@@ -41,7 +41,7 @@ Objectif : faire du recrutement un choix qui ouvre de nouvelles possibilités, a
 
 **Critères de validation :** progression liée à une activité réellement effectuée, formation sans duplication ni progression gratuite en boucle, conservation des compétences en sauvegarde, capacité nouvellement acquise utilisable sans le formateur et intérêt mesurable de la délégation.
 
-Les aventures de la v0.10 et les étapes suivantes conservent leur périmètre et leur numérotation. La v0.9.2 reste la prochaine étape.
+La v0.10 est la prochaine étape du jeu. Le chantier graphique conserve son calendrier transversal.
 
 ## Chantier graphique transversal — Art Pack Pilot 01
 

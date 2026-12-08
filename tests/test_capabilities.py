@@ -16,7 +16,7 @@ def report(message):
 
 def ensure_version(browser):
     version, title, mode = browser.js('return [CONFIG.version,document.title,uiMode]')
-    assert version == '0.9.1' and title.endswith(f'— {version}') and mode == 'play', (version, title, mode)
+    assert tuple(map(int, version.split('.'))) >= (0, 9, 1) and title.endswith(f'— {version}') and mode == 'play', (version, title, mode)
 
 
 def rookie_capabilities(browser):
@@ -67,7 +67,7 @@ def migrate_archipel_09(browser, game, scratch):
       const port={DESTINATION};voyageAddStop(port.id);voyageStart();advanceNavigation(4);reveal();
       save(false);return JSON.parse(localStorage.getItem(KEY));""")
     assert 'captain' not in snapshot and snapshot['voyage']['status'] == 'underway', snapshot['voyage']
-    browser.check("return !!localStorage.getItem('archipel-mvp-v4')&&!localStorage.getItem('archipel-mvp-v5')")
+    browser.check("return !!localStorage.getItem('archipel-mvp-v4')&&!localStorage.getItem('archipel-mvp-v5')&&!localStorage.getItem('archipel-mvp-v6')")
     browser.go(game)
     ensure_version(browser)
     migrated = browser.js(f"""paused=true;const original=arguments[0], port={DESTINATION};
@@ -90,7 +90,7 @@ def migrate_archipel_09(browser, game, scratch):
     browser.check(f"""const port={DESTINATION}, plan=shipCapability(NAV_CAPS.plan), forecast=shipCapability(NAV_CAPS.forecast);
       const estimate=forecastVoyage([port]); return plan.allowed&&forecast.allowed&&forecast.actor?.id===plan.actor?.id
         && forecast.actor?.skills.navigation===60&&estimate.distance>3000&&Number.isFinite(estimate.foodUsed);""")
-    report('Migration du tag v0.9 vers v5 avec capitaine à 60, mission, trajet engagé et carnet conservés')
+    report('Migration du tag v0.9 avec capitaine à 60, mission, trajet engagé et carnet conservés')
 
 
 def requirements_and_thresholds(browser):
@@ -244,7 +244,8 @@ def novice_long_mission(browser):
     browser.check(f"""const before=arguments[0];return {MISSION}.status==='completed'
       && W.ship.gold===before.gold+before.reward&&W.ship.inv.wood===before.cargo-before.quantity
       && island({DESTINATION}.id).stock.wood===before.stock+before.quantity
-      && W.captain.skills.navigation===15&&members().length===0&&uiMode==='play';""", payment)
+      && (CONFIG.version==='0.9.1'?W.captain.skills.navigation===15:W.captain.skills.navigation>=15)
+      && members().length===0&&uiMode==='play';""", payment)
     report(f"Mission v0.8 accomplie en solo après {passage['legs']} caps manuels depuis Boisvert et livraison des 20 bois")
 
 
@@ -283,7 +284,7 @@ def mobile(browser, screenshots):
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Vérifie les capacités de navigation d’Archipel v0.9.1 dans Chromium.')
+    parser = argparse.ArgumentParser(description='Vérifie les capacités de navigation d’Archipel dans Chromium.')
     parser.add_argument('--game', type=Path, default=ROOT / 'index.html')
     parser.add_argument('--screenshots', action='store_true', help='Recrée la capture de l’expédition novice sur mobile.')
     options = parser.parse_args()

@@ -1,4 +1,5 @@
 """Regression cases for mission withdrawal, planner state and equipment effects."""
+import argparse
 from pathlib import Path
 import tempfile
 import time
@@ -132,8 +133,11 @@ def poor_provisions_and_export(browser, scratch):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Vérifie les cas complémentaires de voyage dans Chromium.')
+    parser.add_argument('--game', type=Path, default=ROOT / 'index.html')
+    options = parser.parse_args()
     with tempfile.TemporaryDirectory() as work, Chromium() as game:
-        game.go(ROOT / 'index.html')
+        game.go(options.game.resolve())
         abandoned_course(game)
         planner_controls(game)
         equipment(game)

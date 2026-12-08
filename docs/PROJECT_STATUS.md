@@ -1,4 +1,14 @@
-# État du projet — v0.9.1
+# État du projet — v0.9.2
+
+Le capitaine et ses marins apprennent les cinq compétences par la pratique. À quai, ils peuvent former un binôme disponible pour transmettre un métier. Les niveaux débloquent les capacités de navigation et de récolte lorsque les conditions du registre sont réunies. Les sauvegardes v0.9.1 sont reprises en v6. Les affectations et les leçons en cours voyagent aussi dans l’export JSON.
+
+## Limites de la v0.9.2
+
+- La formation propose une leçon individuelle à quai. La pratique des PNJ marchands conserve son rôle dans le trafic et leurs compétences restent fixées à la génération, sans progression simulée hors équipage.
+- Les caps manuels, les cours et les travaux partagent la cadence de jeu existante. Les tests de parcours avancent parfois l’horloge pour reproduire des heures de jeu en quelques secondes.
+- Le contrôle mobile porte sur l’émulation Chromium. [Vérifications de la v0.9.2](TEST_REPORT_V0.9.2.md).
+
+## Référence v0.9.1
 
 Le capitaine a ses propres compétences. Le cap automatique, l’édition des escales et les prévisions avancées utilisent un registre partagé de capacités. Une action peut être déléguée à un marin qualifié au poste de navigation. Les capitaines marchands utilisent également le registre pour leur départ. La navigation manuelle, le relèvement de mission, la carte globale depuis le pont et le retour à Port-Libre restent accessibles à un capitaine novice.
 

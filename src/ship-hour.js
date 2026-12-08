@@ -5,7 +5,7 @@ function members(ship=W.ship) {
 }
 
 function active(role,ship=W.ship) {
-  return members(ship).filter(m=>m.role===role && !m.debt);
+  return members(ship).filter(m=>m.role===role && !m.debt && m.available!==false);
 }
 
 function bestSkill(role,ship=W.ship) {
@@ -31,60 +31,62 @@ function consumeShipProvisions(ship=W.ship,report=msg) {
   return before-ship.inv.food;
 }
 
-function crewTick(ship=W.ship,{atSea=!docked()&&!scene,traveling=!!ship.target&&!scene,report=msg}={}) {
+function crewTick(ship=W.ship,{
+  captain=ship===W.ship?W.captain:null, atSea=!docked()&&!scene, traveling=!!ship.target&&!scene,
+  aboard=!scene, report=msg
+}={}) {
   const events={wagesPaid:0,wagesDue:0,fishCaught:0,woodUsed:0,repairAmount:0};
   const woodCost=repairCost(ship);
-  for(const sailor of members(ship)) {
-    sailor.wageHours++;
-    if(sailor.wageHours>=DAY_HOURS) {
-      sailor.wageHours-=DAY_HOURS;
-      sailor.debt+=CONFIG.wagePerDay;
-      events.wagesDue+=CONFIG.wagePerDay;
+  const workers=captain?[...members(ship),captain]:members(ship);
+  for(const worker of workers) {
+    if(worker!==captain) {
+      worker.wageHours++;
+      if(worker.wageHours>=DAY_HOURS) {
+        worker.wageHours-=DAY_HOURS;
+        worker.debt+=CONFIG.wagePerDay;
+        events.wagesDue+=CONFIG.wagePerDay;
+      }
+      if(worker.debt && ship.gold>=worker.debt) {
+        ship.gold-=worker.debt;
+        events.wagesPaid+=worker.debt;
+        worker.debt=0;
+      }
+      if(worker.debt && worker.wageHours===0)report(worker.name+' suspend son travail : solde impayée.');
     }
-    if(sailor.debt && ship.gold>=sailor.debt) {
-      ship.gold-=sailor.debt;
-      events.wagesPaid+=sailor.debt;
-      sailor.debt=0;
-    }
-    if(sailor.debt) {
-      if(sailor.wageHours===0)report(sailor.name+' suspend son travail : solde impayée.');
-      continue;
-    }
+    if(!workDecision(worker.role,worker,{aboard}).allowed)continue;
 
-    if(sailor.role==='fishing' && atSea && canStow('food',1,ship)) {
-      sailor.work++;
-      const hours=fishHours(sailor);
-      if(sailor.work>=hours) {
-        sailor.work-=hours;
+    if(worker.role==='fishing' && atSea && canStow('food',1,ship)) {
+      worker.work++;
+      const hours=fishHours(worker);
+      if(worker.work>=hours) {
+        worker.work-=hours;
         ship.inv.food++;
-        sailor.contribution.food++;
+        if(worker.contribution)worker.contribution.food++;
         events.fishCaught++;
-        gain(sailor,'fishing');
-        if(ship.inv.food===1)report(sailor.name+' a pêché de quoi ravitailler le navire.');
+        gain(worker,'fishing',PRACTICE_XP.fishing);
+        if(ship.inv.food===1)report(worker.name+' a pêché de quoi ravitailler le navire.');
       }
     }
-    if(sailor.role==='repair') {
+    if(worker.role==='repair') {
       if(ship.hp<=CONFIG.repairThreshold && ship.inv.wood>=woodCost) {
-        sailor.work++;
-        if(sailor.work>=4) {
-          sailor.work=0;
-          const amount=Math.min(100-ship.hp,10+Math.floor(sailor.skills.repair/10));
+        worker.work++;
+        if(worker.work>=4) {
+          worker.work=0;
+          const amount=Math.min(100-ship.hp,10+Math.floor(worker.skills.repair/10));
           ship.inv.wood-=woodCost;
           ship.hp+=amount;
-          sailor.contribution.repair+=amount;
+          if(worker.contribution)worker.contribution.repair+=amount;
           events.woodUsed+=woodCost;
           events.repairAmount+=amount;
-          gain(sailor,'repair');
-          report(sailor.name+' répare la coque : +'+amount+' %, '+woodCost+' bois.');
+          gain(worker,'repair',PRACTICE_XP.repair);
+          report(worker.name+' répare la coque : +'+amount+' %, '+woodCost+' bois.');
         }
       }
-      if(ship.hp>CONFIG.repairThreshold || ship.inv.wood<woodCost)sailor.work=0;
+      if(ship.hp>CONFIG.repairThreshold || ship.inv.wood<woodCost)worker.work=0;
     }
-    if(sailor.role==='navigation' && traveling) {
-      sailor.contribution.navigationHours=(sailor.contribution.navigationHours||0)+1;
-      gain(sailor,'navigation',.2);
+    if(worker.role==='navigation' && traveling && worker.contribution) {
+      worker.contribution.navigationHours=(worker.contribution.navigationHours||0)+1;
     }
-    if(sailor.role==='lookout' && traveling)gain(sailor,'lookout',.2);
   }
   return events;
 }

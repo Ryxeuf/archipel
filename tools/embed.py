@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = {
     "maritime-style": (("maritime.css", "economy.css", "capabilities.css"), "/*", "*/"),
     "maritime-dialogs": (("maritime.html", "economy.html"), "<!--", "-->"),
-    "maritime-script": (("capabilities.js", "navigation-controls.js", "ship-hour.js", "missions.js", "voyages.js", "maritime-ui.js", "economy.js", "economy-ui.js", "capabilities-ui.js"), "/*", "*/"),
+    "maritime-script": (("capabilities.js", "progression.js", "training.js", "navigation-controls.js", "ship-hour.js", "missions.js", "voyages.js", "maritime-ui.js", "economy.js", "economy-ui.js", "capabilities-ui.js"), "/*", "*/"),
 }
 
 

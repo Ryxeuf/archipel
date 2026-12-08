@@ -7,12 +7,25 @@ const NAV_CAPS = {
   forecast: 'navigation.forecast'
 };
 
+const WORK_CAPS = {
+  ...Object.fromEntries(Object.keys(SKILLS).map(skill => [skill, 'work.' + skill])),
+  harvestBonus: 'work.harvest.bonus'
+};
+
 const NAVIGATOR_REQUIREMENT = {skill: 'navigation', skillLabel: 'Navigation', assignment: 'navigation'};
 const CHART_TABLE_REQUIREMENT = {
   station: 'chart', stationLabel: 'Table des cartes', equipment: 'chartTable', equipmentLabel: 'table des cartes'
 };
 
 const CAPABILITY_RULES = {
+  ...Object.fromEntries(Object.keys(SKILLS).map(skill => [WORK_CAPS[skill], {
+    mode: skill === 'harvest' ? 'instant' : 'continuous', task: skill, skill,
+    skillLabel: SKILLS[skill], minimum: 0, assignment: skill, shore: skill === 'harvest'
+  }])),
+  [WORK_CAPS.harvestBonus]: {
+    mode: 'instant', task: 'harvest', skill: 'harvest', skillLabel: SKILLS.harvest,
+    minimum: 60, assignment: 'harvest', shore: true
+  },
   [NAV_CAPS.chart]: {mode: 'instant', task: 'navigation', ...CHART_TABLE_REQUIREMENT},
   [NAV_CAPS.manual]: {mode: 'continuous', task: 'navigation'},
   [NAV_CAPS.home]: {mode: 'continuous', task: 'navigation', safety: true},
@@ -42,7 +55,9 @@ function evaluateCapability(id, {actors = [], station = null, equipment = [], ab
   const denied = (reason, message, candidate = null) => ({allowed: false, actor: null, reason, message, rule, candidate});
 
   if (!rule) return denied('unknown', 'Cette capacité est inconnue.');
-  if (!aboard) return denied('unavailable', 'Remontez à bord pour utiliser cette capacité.');
+  if (rule.shore ? aboard : !aboard) {
+    return denied('unavailable', rule.shore ? 'Débarquez pour utiliser cette capacité.' : 'Remontez à bord pour utiliser cette capacité.');
+  }
   if (rule.station && station !== rule.station) {
     return denied('station', 'Rejoignez le poste « ' + (rule.stationLabel || rule.station) + ' ».');
   }
@@ -81,12 +96,22 @@ function shipCapability(id) {
   const atDeckTable = deckChartVisible() || (id === NAV_CAPS.chart && deckVisible());
   const atChart = aboard && atDeckTable && position && station?.access && sameDeckTile(position, station.access);
   const sailors = (W.ship.sailors || []).map(sailor => ({...sailor, kind: 'sailor'}));
+  const captain = W.captain;
+  const freeControl = id === NAV_CAPS.chart || id === NAV_CAPS.manual || id === NAV_CAPS.home;
+  const currentTask = captain.role === 'rest' || freeControl ? null : captain.role;
   return evaluateCapability(id, {
-    actors: [W.captain, ...sailors],
+    actors: [{...captain, currentTask}, ...sailors],
     station: atChart ? 'chart' : null,
     equipment: aboard && station ? ['chartTable'] : [],
     aboard
   });
+}
+
+function workDecision(skill, actor, {aboard = true, immediate = false} = {}) {
+  const kind = actor.kind === 'captain' ? 'captain' : 'sailor';
+  const id = WORK_CAPS[skill];
+  const currentTask = immediate && kind === 'captain' ? {mode: 'instant', task: CAPABILITY_RULES[id]?.task} : actor.currentTask;
+  return evaluateCapability(id, {actors: [{...actor, kind, currentTask}], aboard});
 }
 
 function normalizeCaptain({legacy = false} = {}) {
@@ -99,8 +124,11 @@ function normalizeCaptain({legacy = false} = {}) {
   }
   W.captain = {
     ...saved, id: saved?.id || 'captain', name: saved?.name || 'Capitaine', kind: 'captain',
-    skills, role: 'navigation', debt: 0, available: saved?.available !== false
+    skills, role: Object.hasOwn(ROLES, saved?.role) ? saved.role : 'navigation',
+    work: Number.isFinite(saved?.work) && saved.work >= 0 ? saved.work : 0,
+    debt: 0, available: saved?.available !== false
   };
+  normalizeSkillProgress(W.captain);
   return W.captain;
 }
 
