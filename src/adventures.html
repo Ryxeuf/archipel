@@ -1,0 +1,30 @@
+<dialog id="adventuresDialog" aria-labelledby="adventuresTitle">
+  <div class="row">
+    <h2 id="adventuresTitle">Journal des aventures</h2>
+    <button id="adventuresClose" type="button" data-close="adventuresDialog">Fermer ×</button>
+  </div>
+  <section id="seaEncounter" class="adventure-sheet" aria-labelledby="encounterTitle" hidden>
+    <h3 id="encounterTitle"></h3>
+    <p id="encounterDescription"></p>
+    <p id="encounterPosition" class="adventure-position"></p>
+    <div class="toolbar adventure-actions">
+      <button id="encounterTrade" type="button" class="primary"></button>
+      <button id="encounterStop" type="button" hidden>Stopper le navire</button>
+      <button id="encounterPass" type="button">Passer son chemin</button>
+    </div>
+    <p id="encounterFeedback" class="muted" role="status" hidden></p>
+  </section>
+  <section class="adventure-sheet" aria-labelledby="adventureTitle">
+    <h3 id="adventureTitle"></h3>
+    <p id="adventureStatus" class="adventure-state" role="status"></p>
+    <p id="adventureDescription"></p>
+    <p id="adventurePosition" class="adventure-position" hidden></p>
+    <div class="toolbar adventure-actions">
+      <button id="adventureStart" type="button" class="primary" hidden>Suivre la piste</button>
+      <button id="adventureCourse" type="button" hidden>Mettre le cap</button>
+      <button id="adventureRecover" type="button" class="primary" hidden>Récupérer l’indice</button>
+      <button id="adventureClaim" type="button" class="primary" hidden>Ouvrir le coffre</button>
+    </div>
+    <p id="adventureFeedback" class="muted" role="status" hidden></p>
+  </section>
+</dialog>

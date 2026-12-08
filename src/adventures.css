@@ -1,0 +1,11 @@
+#adventuresDialog > .row { align-items:flex-start; margin-bottom:10px; }
+#adventuresClose { flex:none; white-space:nowrap; }
+.adventure-sheet { border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:8px 0; background:#122631; }
+.adventure-sheet h3 { margin:0 0 5px; }
+.adventure-sheet p { margin:6px 0; }
+.adventure-state { color:#b8eee6; font-size:12px; font-weight:600; }
+.adventure-position { color:#f4dfb8; font-variant-numeric:tabular-nums; }
+.adventure-actions:not(:has(button:not([hidden]))) { display:none; }
+#playShell .adventure-actions button { min-height:40px; }
+#mapAdventureBearing { color:#f4dfb8; width:auto; }
+#mapWeather { color:#b8eee6; width:auto; font-variant-numeric:tabular-nums; }

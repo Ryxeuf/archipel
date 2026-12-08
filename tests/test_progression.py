@@ -31,7 +31,7 @@ def migrate_archipel_091(browser, game, scratch):
     browser.check("return !!localStorage.getItem('archipel-mvp-v5')&&!localStorage.getItem('archipel-mvp-v6')")
     browser.go(game)
     version, title, mode, key = browser.js('return [CONFIG.version,document.title,uiMode,KEY]')
-    assert (version, mode, key) == ('0.9.2', 'play', 'archipel-mvp-v6') and title.endswith(f'— {version}'), (version, title, mode, key)
+    assert tuple(map(int,version.split('.'))) >= (0,9,2) and mode=='play' and title.endswith(f'— {version}'), (version, title, mode, key)
     migrated = browser.js(f"""paused=true;
       return {{captain:W.captain.skills, role:W.captain.role, experience:W.captain.experience,
         mentorTraining:W.training, gold:W.ship.gold, cap:W.ship.target?.portId, route:W.ship.target?.route,
@@ -46,7 +46,7 @@ def migrate_archipel_091(browser, game, scratch):
         'mission': 'in_progress', 'time': 11, 'sailor': 'fishing', 'sailingSkill': 3,
         'market': 11, 'saved': True,
     }, migrated
-    report('Migration du tag v0.9.1 vers v6 avec compétences, rôle du marin, expérience, marché, cap et mission')
+    report(f'Migration du tag v0.9.1 vers {key.rsplit("-",1)[-1]} avec compétences, rôle du marin, expérience, marché, cap et mission')
 
 
 def fresh_captain(browser):

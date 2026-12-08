@@ -31,7 +31,7 @@ function gain(actor, skill, amount = 1, {limit = 100} = {}) {
   return actor.skills[skill] - initial;
 }
 
-function advancePassage(ship, captain, remaining, timeLimit) {
+function advancePassage(ship, captain, remaining, timeLimit, weather=seaWeather()) {
   const epsilon = 1e-8;
   const hourDistance = CONFIG.shipSpeed * CONFIG.tickMs / 1000;
   const watch = [captain, ...members(ship)].filter(actor =>
@@ -40,7 +40,7 @@ function advancePassage(ship, captain, remaining, timeLimit) {
   let distance = 0;
   let seconds = 0;
   while (remaining - distance > epsilon && timeLimit - seconds > epsilon) {
-    const speed = navigationSpeed(ship);
+    const speed = navigationSpeed(ship,weather);
     const limit = Math.min(remaining - distance, speed * (timeLimit - seconds));
     let step = limit;
     // A navigator who levels up can change the speed before the next game hour.

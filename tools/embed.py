@@ -7,9 +7,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = {
     "pilot-assets": (("assets.generated.js",), "/*", "*/"),
-    "maritime-style": (("maritime.css", "economy.css", "capabilities.css"), "/*", "*/"),
-    "maritime-dialogs": (("maritime.html", "economy.html"), "<!--", "-->"),
-    "maritime-script": (("capabilities.js", "progression.js", "training.js", "navigation-controls.js", "ship-hour.js", "missions.js", "voyages.js", "maritime-ui.js", "economy.js", "economy-ui.js", "capabilities-ui.js"), "/*", "*/"),
+    "maritime-style": (("maritime.css", "economy.css", "capabilities.css", "adventures.css"), "/*", "*/"),
+    "maritime-dialogs": (("maritime.html", "economy.html", "adventures.html"), "<!--", "-->"),
+    "maritime-script": (("capabilities.js", "weather.js", "progression.js", "training.js", "navigation-controls.js", "ship-hour.js", "missions.js", "adventures.js", "voyages.js", "maritime-ui.js", "economy.js", "economy-ui.js", "capabilities-ui.js", "adventures-ui.js"), "/*", "*/"),
 }
 
 

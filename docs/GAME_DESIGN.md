@@ -35,3 +35,7 @@ Le trajet commencé se poursuit quand le marin change de poste ou cesse de trava
 Passer du temps en mer avec un capitaine à la navigation développe progressivement son autonomie. Les spécialistes embauchés restent immédiatement opérationnels et peuvent enseigner ce qu’ils savent. Apprendre à quai prend du temps et mobilise deux personnes au repos. Une fois le cap automatique maîtrisé par le capitaine, son navigateur peut être affecté à la pêche, à la vigie ou à l’entretien. Les seuils de 40 et 60 continuent de distinguer les spécialistes.
 
 Le travail utile fournit la progression. Aller plus loin fait progresser la navigation et la vigie. Prendre un poisson, réparer la coque ou remplir la cale sur une île fait progresser le métier associé. La leçon est la première activité à deux participants et fournit une base pour les futurs postes collectifs.
+
+## Aventures en v0.10
+
+Une rumeur devient une destination, puis une exploration à pied. Le journal conserve la piste, la carte donne un relèvement et la cale garde le résultat des échanges. Un capitaine novice peut chercher une épave en plusieurs caps manuels et un navigateur réduit le nombre de manœuvres. Les rencontres offrent des solutions en mer pour quelques vivres ou du bois pendant que le navire suit son cap. La météo fait varier le temps de mer et les provisions nécessaires pour une même distance.

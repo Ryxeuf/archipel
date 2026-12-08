@@ -13,8 +13,8 @@ function courseDecision(target) {
     }
     return decision;
   }
-  const place=island(target.id);
-  if(!place||(place.id!=='p0'&&!W.seen[place.id]&&!missionMapDestinations().some(port=>port.id===place.id))) {
+  const adventure=adventurePlace(target.id), place=adventure||island(target.id);
+  if(!place||(!adventure&&place.id!=='p0'&&!W.seen[place.id]&&!missionMapDestinations().some(port=>port.id===place.id))) {
     return {allowed:false,actor:null,reason:'destination',message:'Ce lieu doit être connu pour y mettre automatiquement le cap.'};
   }
   return shipCapability(place.id==='p0'?NAV_CAPS.home:NAV_CAPS.autoCourse);
@@ -36,12 +36,13 @@ function setCourse(target,{route=false}={}) {
     showCourseNotice(decision.message);
     return false;
   }
-  const place=target.id?island(target.id):target;
+  const place=target.id?(adventurePlace(target.id)||island(target.id)):target;
   if(!route)voyageInterrupt('manual');
   const ship=W.ship;
   ship.target=dist(ship,place)<.001?null:{x:place.x,y:place.y};
   if(ship.target) {
     if(place.port)ship.target.portId=place.id;
+    if(place.adventure)ship.target.adventureId=place.id;
     if(route)ship.target.route=true;
     if(!place.id)ship.target.manual=true;
     if(place.id) {

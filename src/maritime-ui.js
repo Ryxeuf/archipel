@@ -42,6 +42,7 @@ function portChoices() {
 function chartPoints() {
   const points=new Map(all().filter(place=>W.seen[place.id]).map(place=>[place.id,place]));
   for(const port of missionMapDestinations())points.set(port.id,{...(island(port.id)||port),mission:true});
+  for(const place of adventureMapMarkers())points.set(place.id,{...points.get(place.id),...place});
   return [...points.values()];
 }
 
@@ -244,6 +245,7 @@ function expeditionMetrics(estimate,advanced) {
       ['Vivres consommés en route',estimate.foodUsed+' · '+estimate.fishCaught+' pêchés'],
       ['Soldes en route',estimate.wages+' PO'+(estimate.unpaidWages?' · '+estimate.unpaidWages+' PO impayés':'')]
     );
+    if(estimate.weather.length)values.push(['Météo prévue',estimate.weather.map(item=>item.label).join(' → ')]);
   }
   section.replaceChildren(...values.map(([label,value])=>{
     const item=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
@@ -391,7 +393,7 @@ function refreshChartDestination() {
 }
 
 function syncMaritimeControls() {
-  $('mapMissionLegend').hidden=!activeMaritimeMissions().length;
+  $('mapMissionLegend').hidden=!activeMaritimeMissions().length&&!adventureDestination();
   $('openExpedition').hidden=!deckChartVisible();
   const resume=!!W.voyage.stops.length&&W.voyage.status!=='underway'&&!scene;
   const resumeButton=$('mapVoyageResume');
@@ -408,6 +410,7 @@ function updateMaritimeDialogs() {
   if($('missionsDialog').open)refreshMissionPanel();
   if($('expeditionDialog').open)renderExpedition();
   if($('chartDestinationDialog').open)refreshChartDestination();
+  if($('adventuresDialog').open)renderAdventures();
 }
 
 $('playMissions').onclick=()=>showMissions();

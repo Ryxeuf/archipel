@@ -1,5 +1,6 @@
 <dialog id="missionsDialog" aria-labelledby="missionsTitle">
   <div class="row"><h2 id="missionsTitle">Missions maritimes</h2><button data-close="missionsDialog">Fermer ×</button></div>
+  <button id="openAdventures" type="button">Aventures</button>
   <div id="missionTabs" class="mission-tabs" role="group" aria-label="Filtrer les missions">
     <button type="button" data-mission-tab="available">Disponibles</button>
     <button type="button" data-mission-tab="active">Actives</button>
@@ -31,7 +32,7 @@
     </div>
   </div>
   <details id="expeditionForecastNotes" class="forecast-notes"><summary>Hypothèses des estimations</summary>
-    <p>Étapes en ligne droite, avec une heure de jeu toutes les 4 secondes. Le calcul part d’une heure entière avant le prochain prélèvement et tient compte des compteurs déjà accumulés. Les escales, achats et changements d’affectation sont à la charge du capitaine. La pêche sur 24 h suppose que le navire reste en mer. L’autonomie indique le premier épuisement des vivres, même si la pêche peut ensuite les rétablir.</p>
+    <p>Étapes en ligne droite, une heure de jeu toutes les 4 secondes. La prévision applique la météo de chaque heure de trajet. Le calcul part d’une heure entière avant le prochain prélèvement. Une attente à l’escale peut décaler la météo des étapes suivantes. La pêche sur 24 h suppose que le navire reste en mer. L’autonomie indique le premier épuisement des vivres.</p>
   </details>
 </dialog>
 <dialog id="chartDestinationDialog" aria-labelledby="chartDestinationTitle">

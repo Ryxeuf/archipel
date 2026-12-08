@@ -182,10 +182,11 @@ var forecastVoyage = (() => {
     const captain = structuredClone(W.captain);
     const tickSeconds = CONFIG.tickMs / 1000;
     let untilTick = tickSeconds;
+    let time = W.time;
     let origin = W.ship;
     const result = {
       distance: 0, legs: [], seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0,
-      foodExhausted: ship.inv.food === 0
+      foodExhausted: ship.inv.food === 0, weather: []
     };
     for (const stop of stops) {
       const leg = {
@@ -194,7 +195,9 @@ var forecastVoyage = (() => {
       };
       let remaining = leg.distance;
       while (remaining > 0) {
-        const passage = advancePassage(ship, captain, remaining, untilTick);
+        const conditions = seaWeather(W.seed, time);
+        if (result.weather.at(-1)?.id !== conditions.id) result.weather.push(conditions);
+        const passage = advancePassage(ship, captain, remaining, untilTick, conditions);
         remaining -= passage.distance;
         leg.seconds += passage.seconds;
         const arrived = remaining === 0;
@@ -205,6 +208,7 @@ var forecastVoyage = (() => {
 
         // An arrival on a tick feeds the crew at the quay, where they cannot fish.
         untilTick = tickSeconds;
+        time++;
         const hour = forecastVoyageHour(ship, captain, !arrived);
         leg.foodUsed += hour.foodUsed;
         leg.fishCaught += hour.fishCaught;

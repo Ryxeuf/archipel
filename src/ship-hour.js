@@ -16,9 +16,9 @@ function navBonus(ship=W.ship) {
   return bestSkill('navigation',ship)*.0025;
 }
 
-function navigationSpeed(ship=W.ship) {
+function navigationSpeed(ship=W.ship,weather=seaWeather()) {
   return CONFIG.shipSpeed*(1+.2*level('sails',ship))*(1+navBonus(ship))*
-    (ship.inv.food>0?1:.5)*(.55+.45*ship.hp/100);
+    (ship.inv.food>0?1:.5)*(.55+.45*ship.hp/100)*weather.speedFactor;
 }
 
 function consumeShipProvisions(ship=W.ship,report=msg) {

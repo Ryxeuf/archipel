@@ -10,6 +10,9 @@
 | `src/capabilities.js` | Registre des prérequis, sélection d’un exécutant, compétences du capitaine et des pilotes PNJ. |
 | `src/progression.js` | Rendement dégressif, crédit individuel et pratique des postes en déplacement. |
 | `src/training.js` | Inscription à une leçon, éligibilité des participants, heures suivies et versement unique de l’expérience. |
+| `src/adventures.js` | Piste d’aventure, localisation déterministe, interactions de proximité, rencontres et récompenses. |
+| `src/weather.js` | Conditions de mer déterministes par période et multiplicateur appliqué au mouvement. |
+| `src/adventures-ui.js`, `src/adventures.html`, `src/adventures.css` | Journal des aventures et indications sur la carte maritime. |
 | `src/navigation-controls.js` | Validation des demandes de cap, des destinations et du départ d’une étape. |
 | `src/capabilities-ui.js` et `src/capabilities.css` | Présentation des compétences, de la délégation et du relèvement de mission. |
 | `src/maritime-ui.js` | Journal maritime, consultation de destination et tableau de préparation. |
@@ -20,11 +23,13 @@
 
 Les missions et les étapes référencent les identifiants du générateur de secteurs. La mission calcule un aperçu à partir de la graine et matérialise le secteur à l’acceptation. Les données de visibilité sont écrites par l’exploration normale. Le cap reconnaît le propriétaire de la navigation planifiée afin qu’un changement manuel n’avance pas l’itinéraire.
 
-Le stockage local v6 migre les clés v5, v4, v3, v2 puis v1. La partie contient les secteurs, inventaires, découvertes, personnages, missions et étapes. Les sauvegardes d’une version antérieure restent dans leur clé. Après une livraison, les modifications de l’inventaire, du marché, de la récompense et de l’état terminal sont enregistrées ensemble dans le même instantané JSON.
+Le stockage local v7 migre les clés v6, v5, v4, v3, v2 puis v1. La partie contient les secteurs, inventaires, découvertes, personnages, missions et étapes. Les sauvegardes d’une version antérieure restent dans leur clé. Les transactions, récompenses et changements d’étape associés sont enregistrés ensemble dans le même instantané JSON.
 
 `evaluateCapability` prend un identifiant et un contexte contenant les personnages, le poste et l’équipement. Il renvoie l’exécutant et les prérequis, ou la raison du refus. `shipCapability` compose ce contexte à partir de l’état du joueur. Les commandes de cap, les modifications d’itinéraire, le calcul avancé et le départ des navires PNJ appellent le registre côté moteur. Un cap validé est écrit dans l’état du navire puis exécuté par la boucle de déplacement. La perte d’un exécutant concerne la prochaine demande.
 
 Les tâches métier appellent le même registre via `workDecision`. Le moteur de déplacement crédite la pratique de la navigation et de la vigie selon les unités effectivement parcourues. L’heure de simulation traite les soldes et les travaux. La prévision réutilise ces fonctions avec une copie de l’équipage et du capitaine. `W.training` mémorise les identifiants du binôme, la compétence, les heures validées et la dernière heure traitée. L’attribution de l’expérience et la clôture du cours sont enregistrées ensemble.
+
+L’aventure ajoute ses repères à la carte via `adventureMapMarkers`. La brume et les découvertes dépendent de la vigie. Le coffre est dessiné sur une case existante et le contrôle de récompense exige que le capitaine l’ait rejointe. `advanceNavigation` crédite les distances réellement parcourues aux rencontres et utilise `advancePassage` pour calculer le mouvement. Le simulateur appelle `advancePassage` sur des copies en passant les conditions de l’heure de trajet prévue.
 
 Pour une extraction ultérieure, repérer en priorité le générateur et les stocks, l’état versionné, les horloges de simulation et le rendu des scènes. Les sources v0.8 utilisent encore les données et le cycle d’affichage de la page. Une séparation complète du moteur et une persistance serveur relèvent des phases suivantes.
 
