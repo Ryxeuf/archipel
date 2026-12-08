@@ -127,4 +127,19 @@ Critère de passage : une scène de port, une scène d'île et un pont cohérent
 
 ## 7. Périmètre et état
 
-Les planches du pack pilote sont générées et inspectées. Aucun asset n'a encore été découpé, normalisé, intégré au dépôt ni testé dans le jeu au moment de la rédaction. Le lot graphique avance en parallèle de v0.9.1/v0.9.2, avec intégration pilote après stabilisation des compétences et avant/pendant les aventures de v0.10. Ce calendrier et les tailles de production sont des propositions à valider avec le rendu. Ne pas bloquer les livraisons métier ni attendre la migration serveur pour tester les assets. 
+Les planches du pack pilote sont générées et inspectées. Aucun asset n'a encore été découpé, normalisé, intégré au dépôt ni testé dans le jeu au moment de la rédaction. Le lot graphique avance en parallèle de v0.9.1/v0.9.2, avec intégration pilote après stabilisation des compétences et avant/pendant les aventures de v0.10. Ce calendrier et les tailles de production sont des propositions à valider avec le rendu. Ne pas bloquer les livraisons métier ni attendre la migration serveur pour tester les assets.
+
+## 8. Art Pack Pilot 02 — premières ressources normalisées
+
+Archive fournie dans la conversation Archipel : `archipel-art-pilot-02.zip`, complément du Pilot 01. Le ZIP n'est pas encore dans GitHub ; l'import doit précéder les travaux d'intégration. Copier les dossiers sans écraser les assets ou manifestes existants.
+
+- `assets/raw/pilot-02/sailor-reference.png` : source RGBA générée, 1254 × 1254.
+- `assets/processed/pilot-02/characters/sailor-reference-walk.png` : atlas candidat 256 × 256, 16 trames 64 × 64, pivot (32,53), directions dans l'ordre dx>0 (SE), dy>0 (SO), dx<0 (NO), dy<0 (NE). La première trame sert au repos.
+- `assets/processed/pilot-02/terrain/` : sept tuiles de base (herbe, sable, terre, rue pavée, planches, eaux peu profonde et profonde), quatorze transitions herbe/sable et atlas 448 × 96. Tuiles RGBA 64 × 32, pivot (32,16). Les transitions utilisent des coins partagés, bitmask documenté dans le manifeste. Les raccords eau/sable et autres familles ne sont pas fournis.
+- `assets/processed/pilot-02/manifest.json` : métadonnées et rectangles d'atlas ; `previews/` : aperçu d'assemblage 7 × 7 et GIF de marche.
+- `tools/prepare_pilot02.py` : reconstruction déterministe avec Pillow et NumPy.
+
+**Vérifié hors jeu :** 16 trames présentes et non coupées ; 21 tuiles de dimensions exactes ; assemblage 7 × 7 sans trou intérieur ni chevauchement de pixels opaques. La scène de prévisualisation est artificielle. Les cycles de marche, les raccords à l'échelle de la caméra, la cohérence artistique et les interactions sont à valider dans le moteur. Les textures de sol sont générées procéduralement, dans la palette cible. Aucun changement de code ni de sauvegarde à ce stade.
+
+Priorité : intégrer un test de terrain (grass, sand, street), puis une variante de marin, avec fallback historique. Ne pas remplacer l'identité visuelle de tous les membres par le même personnage ; ne pas changer les biomes ni la topologie. Les vêtements et outils modulaires, les états de ressources épuisées et les autres transitions restent à produire.
+
