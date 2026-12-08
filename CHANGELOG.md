@@ -1,5 +1,18 @@
 # Historique des versions
 
+## v0.10 — Aventures, épaves, trésors, météo et rencontres
+
+- **Le dernier fanal** part d’une rumeur à Port-Libre. Il mène à une épave puis à un coffre sur une véritable île du monde. Les coordonnées des étapes sont déterministes et le coffre peut être ouvert une seule fois.
+- Deux rencontres côtières proposent d’acheter des vivres ou de vendre du bois pendant les traversées. Le journal garde le résultat et le navire conserve son cap.
+- La météo suit l’heure de jeu et modifie la vitesse du navire. Le bulletin est visible sur la carte et les prévisions avancées simulent les changements en route.
+- Reprise des sauvegardes v0.9.2. Les étapes d’aventure, rencontres résolues et récompenses sont enregistrées avec le reste de la partie.
+
+## En développement — pilote graphique G0/G1
+
+- Préparation reproductible de huit objets Pilot 01 à partir des planches copiées dans `assets/raw/pilot-01/`.
+- Témoin facultatif `?art=pilot01` pour le palmier, le rocher, les baies et le coffre fermé à Port-Libre et sur l’île des Brumes. Les sprites historiques sont aussi intégrés au fichier hors ligne.
+- Comparaison avant/après sur ordinateur et mobile simulé, mesures et liste des visuels à reprendre dans le [rapport G0/G1](docs/TEST_GRAPHICS_G0.md).
+
 ## v0.9.2 — Apprentissage, formation et spécialisation
 
 - Progression individuelle liée aux distances parcourues et au travail accompli. Chaque niveau coûte davantage de points à mesure que le personnage se spécialise.

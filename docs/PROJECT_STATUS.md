@@ -1,4 +1,14 @@
-# État du projet — v0.9.2
+# État du projet — v0.10
+
+La piste **Le dernier fanal** relie Port-Libre à une épave puis à un coffre sur une île. Le journal et la carte accompagnent la traversée. Deux rencontres permettent d’échanger en mer. La météo détermine la vitesse du joueur et entre dans la prévision d’expédition. Les sauvegardes v0.9.2 sont reprises en v7.
+
+## Limites de la v0.10
+
+- La version propose une chasse au trésor et deux rencontres uniques par partie. Le bulletin météorologique est commun aux eaux traversées dans le prototype et n’inflige pas de dégâts. Le trafic marchand autonome conserve sa propre vitesse.
+- Les prévisions avancées supposent que les escales n’ajoutent aucun temps d’attente. La météo réelle dépend de l’heure à laquelle le capitaine repart.
+- La vérification mobile est effectuée en émulation Chromium. [Vérifications de la v0.10](TEST_REPORT_V0.10.md).
+
+## Référence v0.9.2
 
 Le capitaine et ses marins apprennent les cinq compétences par la pratique. À quai, ils peuvent former un binôme disponible pour transmettre un métier. Les niveaux débloquent les capacités de navigation et de récolte lorsque les conditions du registre sont réunies. Les sauvegardes v0.9.1 sont reprises en v6. Les affectations et les leçons en cours voyagent aussi dans l’export JSON.
 
@@ -56,3 +66,7 @@ La version jouable couvre l’acceptation d’une mission maritime à Port-Libre
 - [Feuille de route](ROADMAP.md)
 - [Règles et paramètres](GAME_RULES.md)
 - [Rapport des tests](TEST_REPORT.md)
+
+## Pilote graphique G0/G1 en cours
+
+Huit PNG préparés, dont quatre visibles à Port-Libre et sur l’île des Brumes avec `?art=pilot01`. Recette Chromium réussie hors ligne sur ordinateur et mobile simulé. Le mobilier préparé attend sa calibration sur le pont. [Rapport, captures et commandes](TEST_GRAPHICS_G0.md).

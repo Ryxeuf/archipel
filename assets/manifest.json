@@ -1,0 +1,296 @@
+{
+  "sourceRoot": "assets/raw/pilot-01",
+  "sha256": {
+    "terrain-environment.png": "46a23c573fb2ad479e6b0210783c68ae224eaed51272fbaa2e74b49738c0aad5",
+    "crew-01.png": "0cb2e5a7828e044f56fb3aa9febfc3a867f562d670e8765967c6be3ee99235b4",
+    "ship-furniture.png": "60971d2a8ed884f821c7960ff21048b1dfbba0d2a1bb6beb4375740c8adfd880",
+    "port-buildings.png": "1d3ebd6853dfc22639a749044ecb0dda400e493977014152e3436caf15f2ff2c",
+    "deck-modules.png": "5ee29c7fffcaf7f0fbbc09e1cd86300130df5be09489f24421225561f3ad5c1d",
+    "harbor-props.png": "bb8e862f5c4ba3709fe9a0c6c9f775450678534bc938592351c6ec2a36d900f2",
+    "crew-02.png": "e293a3d9981dfd8fcb3a9455eeb7065d3579bf85a32d112c83831b85f1f1a665",
+    "island-resources.png": "4dba00fffaa09765f21cb2544e7c0c018f67d197c28fe014c1574938d1c6b341"
+  },
+  "alphaMin": 96,
+  "assets": [
+    {
+      "id": "pilot01.tree",
+      "file": "assets/processed/pilot-01/tree.png",
+      "source": "island-resources.png",
+      "crop": [
+        35,
+        0,
+        355,
+        369
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        10,
+        7,
+        54,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1.3125,
+      "state": "pilot",
+      "animation": null,
+      "legacyKey": "tree",
+      "fallback": "tree",
+      "sha256": "7432c99d437f9745cceb9e26cd346e9b590490f4dc146c6f2477c6cd58e9fb66"
+    },
+    {
+      "id": "pilot01.rock",
+      "file": "assets/processed/pilot-01/rock.png",
+      "source": "island-resources.png",
+      "crop": [
+        10,
+        422,
+        355,
+        694
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        10,
+        25,
+        54,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1.3125,
+      "state": "pilot",
+      "animation": null,
+      "legacyKey": "rock",
+      "fallback": "rock",
+      "sha256": "620d544f2dc7980a7ad70c1b429993a43fb87e55e3b78cdc89b63e95686ac00b"
+    },
+    {
+      "id": "pilot01.food",
+      "file": "assets/processed/pilot-01/food.png",
+      "source": "island-resources.png",
+      "crop": [
+        741,
+        86,
+        1055,
+        368
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        11,
+        21,
+        53,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1.3125,
+      "state": "pilot",
+      "animation": null,
+      "legacyKey": "food",
+      "fallback": "food",
+      "sha256": "b65b93a3a971b856856dbacd7f40ad115e5703ac5edd7761a2a75e316f198ff8"
+    },
+    {
+      "id": "pilot01.clue",
+      "file": "assets/processed/pilot-01/clue.png",
+      "source": "island-resources.png",
+      "crop": [
+        375,
+        765,
+        706,
+        1052
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        10,
+        23,
+        54,
+        56
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": 1.3125,
+      "state": "pilot",
+      "animation": null,
+      "legacyKey": "clue",
+      "fallback": "clue",
+      "sha256": "4b61801b946f3db7e1111696ff70f12a884512cf267af17e714684cd3b499121"
+    },
+    {
+      "id": "pilot01.chart_table",
+      "file": "assets/processed/pilot-01/chart_table.png",
+      "source": "ship-furniture.png",
+      "crop": [
+        0,
+        592,
+        496,
+        1070
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        4,
+        6,
+        60,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": null,
+      "state": "prepared",
+      "animation": null,
+      "legacyKey": null,
+      "fallback": "procedural",
+      "sha256": "9d3314ed883fa161669ecf2accacd697a5fc21a2ac51fa765097af78aa277de3"
+    },
+    {
+      "id": "pilot01.workbench",
+      "file": "assets/processed/pilot-01/workbench.png",
+      "source": "ship-furniture.png",
+      "crop": [
+        513,
+        566,
+        966,
+        1066
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        9,
+        6,
+        55,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": null,
+      "state": "prepared",
+      "animation": null,
+      "legacyKey": null,
+      "fallback": "procedural",
+      "sha256": "17606d528cc10c6b9cd5238d1037e27fe8d319c1f4efc9557f9b038faa4c327a"
+    },
+    {
+      "id": "pilot01.bunk_beds",
+      "file": "assets/processed/pilot-01/bunk_beds.png",
+      "source": "ship-furniture.png",
+      "crop": [
+        1007,
+        560,
+        1448,
+        1086
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        10,
+        3,
+        55,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": null,
+      "state": "prepared",
+      "animation": null,
+      "legacyKey": null,
+      "fallback": "procedural",
+      "sha256": "03066435ee42a48a0454ee28c4d5409e1510702579f08185c6e72e99cfa40a0a"
+    },
+    {
+      "id": "pilot01.food_reserve",
+      "file": "assets/processed/pilot-01/food_reserve.png",
+      "source": "deck-modules.png",
+      "crop": [
+        48,
+        373,
+        483,
+        692
+      ],
+      "size": [
+        64,
+        64
+      ],
+      "bounds": [
+        4,
+        15,
+        60,
+        58
+      ],
+      "anchor": [
+        32,
+        53
+      ],
+      "footprint": [
+        1,
+        1
+      ],
+      "scale": null,
+      "state": "prepared",
+      "animation": null,
+      "legacyKey": null,
+      "fallback": "procedural",
+      "sha256": "50e49751f7882fb842abe295a3747a1f264ab4f29ad68b18bacb58aa24b6b1e5"
+    }
+  ]
+}

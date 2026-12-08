@@ -1,10 +1,10 @@
 # Intégration des assets — Art Pack Pilot 01
 
-Statut : spécification d'intégration, non encore intégrée au jeu. Direction artistique validée : pixel art isométrique détaillé, coloré, tropical et lisible. Référence technique : prototype v0.9 sur main (Canvas 2D et HTML autonome).
+Le premier lot G0 produit huit PNG normalisés. Le témoin G1 intègre quatre ressources du lot avec `?art=pilot01` sur le prototype v0.9.2 en Canvas 2D. La direction artistique associe pixel art isométrique détaillé, couleurs tropicales et silhouettes lisibles. Voir [le rapport G0/G1](TEST_GRAPHICS_G0.md).
 
 ## 1. Sources graphiques
 
-Importer l'archive `archipel-art-pilot-01-sources.zip` fournie dans la conversation Archipel. Décompresser `assets/raw/pilot-01/` à la racine du dépôt. L'archive n'est pas encore présente sur GitHub : ne pas inventer de fichiers manquants. Conserver les sources PNG originales, le fichier `source-inventory.json` et leurs empreintes SHA-256. Les identifiants de cellules de cet inventaire sont des repères de disposition, pas des rectangles de découpe validés.
+Les huit originaux et leur inventaire sont conservés sous `data/assets/archipel-art-pilot-01-sources/assets/raw/pilot-01/`. Le pipeline lit leurs copies à l’identique dans `assets/raw/pilot-01/` et vérifie les SHA-256 avant toute découpe. Les identifiants de cellules servent de repères. Les rectangles réellement calibrés sont dans `assets/pilot-01-crops.json`.
 
 | Planche | Disposition indicative | Nombre | Statut |
 | --- | --- | ---: | --- |
@@ -22,14 +22,45 @@ Les 8 sources inspectées sont des PNG RGBA 1448 × 1086. Les sept planches hors
 
 ## 2. Contraintes du moteur existant
 
-- `index.html` est l'unité de distribution hors ligne, sans serveur ni ressource HTTP(S). `tools/embed.py` injecte aujourd'hui les modules HTML/CSS/JS de `src/`. Ajouter une génération d'assets reproductible intégrée à cette chaîne ; ne pas remplacer les chaînes base64 à la main.
+- `index.html` est l'unité de distribution hors ligne. `tools/prepare_assets.py` génère le registre du pilote en base64, puis `tools/embed.py` l'incorpore avec les autres modules de `src/`. Le bloc historique fournit les images et les masques de clic des services, ainsi que les images de secours.
 - `ASSETS` contient des PNG incorporés avec largeur, hauteur et ancre en pixels. `sprite(name,x,y,scale)` dessine les images dans le contexte local avec lissage désactivé et une échelle par défaut 84/64. `drawLocal()` dessine les terrains puis trie les objets selon x+y. Les tuiles sources actuelles font 64 × 32 et l'empreinte locale affichée à l'échelle logique fait 84 × 42. Ne pas changer la grille ni la projection 2:1, la caméra, les coordonnées de jeu ou les points d'interaction.
 - `insideServiceSprite()` utilise les dimensions, l'ancrage et l'alpha de l'image pour la sélection des bâtiments. Tester les clics, les labels, les entrées de services et l'ordre de profondeur après remplacement ; éviter les zones opaques parasites.
 - Le pont est actuellement dessiné par Canvas (`drawDeckHull`, `drawDeck`, fonctions de mobilier). La carte maritime est un rendu distinct. Ne pas remplacer le pont navigable par l'image décorative d'un navire entier. Ne pas changer `deckTiles`, stations, accès, emplacements des modules ou collisions pour une simple refonte visuelle.
 - `drawDeckCharacter()` utilise pour les marins des trames de 64 × 64, 4 images de marche par direction, sur une feuille 256 × 256 ; le pivot actuel est (32,53). L'ordre actuel des lignes correspond à dx>0, dy>0, dx<0, dy<0 ; conserver cette convention ou fournir une conversion explicite. Le capitaine a actuellement une pose statique avec déplacement animé. Ne pas sacrifier l'animation des marins au profit de poses fixes.
 - Conserver le mode laboratoire, les sauvegardes JSON, les identifiants de gameplay et les comportements existants. Un changement de sprite ne doit pas changer les stocks, prix, compétences, missions, capacités, pathfinding ou le nombre de cases occupées.
 
-## 3. Convention de production proposée
+## 3. Pipeline du premier lot
+
+Installer Pillow dans un environnement Python de développement, puis lancer les commandes depuis la racine.
+
+```sh
+python3 -m pip install -r tools/requirements-assets.txt
+python3 tools/prepare_assets.py
+python3 tools/embed.py
+python3 tools/prepare_assets.py --check
+python3 tools/embed.py --check
+```
+
+`prepare_assets.py` vérifie les fichiers PNG de l’inventaire puis applique les rectangles explicites de la recette. Le seuil alpha 96 isole la plus grande composante connexe des objets sélectionnés, en préservant les trous de la silhouette. Le redimensionnement Lanczos conserve les proportions. La recette fixe pour chaque objet le point de contact dans la silhouette redimensionnée. Le pipeline aligne ce point sur (32, 53) et vérifie qu’une marge transparente entoure le cadre de 64 × 64 px. Le manifeste enregistre les dimensions, le rectangle alpha, l’ancre, l’empreinte de référence, l’état de validation, le repli et les SHA-256. Seules les entrées avec une clé historique sont générées dans le registre du témoin.
+
+`--check` recalcule et compare les sorties octet pour octet. Il signale aussi les PNG dont la recette a été retirée. La recette est validée avec Pillow 13.0.0 et zlib-ng 1.3.1. Une autre compilation de Pillow peut produire un flux PNG comprimé différent pour les mêmes pixels. `embed.py --check` fonctionne avec la bibliothèque standard et vérifie les sections incorporées.
+
+Arborescence actuelle
+
+```text
+assets/
+  raw/pilot-01/             # copies vérifiées de data/assets/
+  pilot-01-crops.json       # rectangles, gabarits et points de contact
+  processed/pilot-01/       # huit cadres PNG RGBA
+  manifest.json
+src/
+  assets.generated.js       # quatre sprites incorporés à index.html
+tools/
+  prepare_assets.py
+  preview_pilot.py
+```
+
+### Organisation cible des lots suivants
 
 ```text
 assets/
@@ -55,9 +86,7 @@ src/
   assets.generated.js       # généré et incorporé à index.html
 ```
 
-Le nom des fichiers, le rangement et les formats ci-dessus sont proposés ; adapter au dépôt après inspection sans casser la commande existante `python3 tools/embed.py --check`. Conserver les anciennes images dans un catalogue de secours. Les sources générées ne doivent pas être incorporées en pleine résolution dans le HTML.
-
-Pipeline : (1) inventorier et vérifier les empreintes ; (2) définir des rectangles de découpe explicites par sprite, éventuellement des masques manuels ; (3) nettoyer halos, pixels résiduels et faux damiers ; (4) normaliser le pivot, l'échelle, les marges et la projection ; (5) contrôler sur fonds clairs, sombres et sur une grille ; (6) écrire PNG RGBA et manifeste ; (7) générer le registre incorporé ; (8) vérifier le rendu et les interactions. Pas de découpe automatique en cellules égales supposées exactes. Ne jamais écraser l'original. En cas de sprite inadéquat, conserver l'ancien ou régénérer.
+Calibrer chaque lot avec ses rectangles réels et contrôler les contours sur fonds clair et sombre. Le nettoyage du premier lot s’applique aux huit objets calibrés. Les autres planches demanderont un détourage adapté ou des masques manuels, en particulier le faux damier des bâtiments et les tuiles raccordables.
 
 ### Tailles, empreintes et pivots
 
@@ -127,11 +156,11 @@ Critère de passage : une scène de port, une scène d'île et un pont cohérent
 
 ## 7. Périmètre et état
 
-Les planches du pack pilote sont générées et inspectées. Aucun asset n'a encore été découpé, normalisé, intégré au dépôt ni testé dans le jeu au moment de la rédaction. Le lot graphique avance en parallèle de v0.9.1/v0.9.2, avec intégration pilote après stabilisation des compétences et avant/pendant les aventures de v0.10. Ce calendrier et les tailles de production sont des propositions à valider avec le rendu. Ne pas bloquer les livraisons métier ni attendre la migration serveur pour tester les assets.
+Les huit planches sont inventoriées. Le registre du témoin contient le palmier, le rocher, les baies et le coffre fermé. La table des cartes, l’établi, la réserve et les couchettes sont découpés et disponibles comme candidats au chantier du pont. La souche, le coffre vidé, les bâtiments et les tuiles utilisent les sprites historiques en jeu. Les atlas de marche historiques restent actifs sur le pont. Le [rapport de recette](TEST_GRAPHICS_G0.md) détaille les captures, les tests et les visuels à reprendre avant d’élargir G1.
 
 ## 8. Art Pack Pilot 02 — premières ressources normalisées
 
-Archive fournie dans la conversation Archipel : `archipel-art-pilot-02.zip`, complément du Pilot 01. Le ZIP n'est pas encore dans GitHub ; l'import doit précéder les travaux d'intégration. Copier les dossiers sans écraser les assets ou manifestes existants.
+Le contenu de l’archive Pilot 02 est conservé dans `data/assets/archipel-art-pilot-02/`. Les chemins ci-dessous sont relatifs à ce dossier.
 
 - `assets/raw/pilot-02/sailor-reference.png` : source RGBA générée, 1254 × 1254.
 - `assets/processed/pilot-02/characters/sailor-reference-walk.png` : atlas candidat 256 × 256, 16 trames 64 × 64, pivot (32,53), directions dans l'ordre dx>0 (SE), dy>0 (SO), dx<0 (NO), dy<0 (NE). La première trame sert au repos.

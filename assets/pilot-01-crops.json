@@ -1,0 +1,38 @@
+[
+  {
+    "key": "tree", "source": "island-resources.png",
+    "crop": [35, 0, 355, 369], "maxSize": [48, 51], "contact": [22, 46],
+    "legacyKey": "tree"
+  },
+  {
+    "key": "rock", "source": "island-resources.png",
+    "crop": [10, 422, 355, 694], "maxSize": [45, 33], "contact": [22, 28],
+    "legacyKey": "rock"
+  },
+  {
+    "key": "food", "source": "island-resources.png",
+    "crop": [741, 86, 1055, 368], "maxSize": [43, 37], "contact": [21, 32],
+    "legacyKey": "food"
+  },
+  {
+    "key": "clue", "source": "island-resources.png",
+    "crop": [375, 765, 706, 1052], "maxSize": [44, 36], "contact": [22, 30],
+    "legacyKey": "clue"
+  },
+  {
+    "key": "chart_table", "source": "ship-furniture.png",
+    "crop": [0, 592, 496, 1070], "maxSize": [58, 52], "contact": [28, 47]
+  },
+  {
+    "key": "workbench", "source": "ship-furniture.png",
+    "crop": [513, 566, 966, 1066], "maxSize": [55, 52], "contact": [23, 47]
+  },
+  {
+    "key": "bunk_beds", "source": "ship-furniture.png",
+    "crop": [1007, 560, 1448, 1086], "maxSize": [54, 55], "contact": [22, 50]
+  },
+  {
+    "key": "food_reserve", "source": "deck-modules.png",
+    "crop": [48, 373, 483, 692], "maxSize": [56, 47], "contact": [28, 38]
+  }
+]

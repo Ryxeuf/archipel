@@ -6,7 +6,7 @@
 | v0.9 | Économie procédurale et trafic marchand étendu — livrée |
 | v0.9.1 | Compétences, capacités et délégation — livrée |
 | v0.9.2 | Apprentissage, formation et spécialisation de l’équipage — livrée |
-| v0.10 | Aventures, épaves, trésors, météo et rencontres |
+| v0.10 | Aventures, épaves, trésors, météo et rencontres — livrée |
 | v0.11 | Piraterie et combat naval |
 | v0.12 | Construction navale et artisanat |
 | v0.13 | Consolidation du MVP gameplay |
@@ -41,7 +41,11 @@ Objectif : faire du recrutement un choix qui ouvre de nouvelles possibilités, a
 
 **Critères de validation :** progression liée à une activité réellement effectuée, formation sans duplication ni progression gratuite en boucle, conservation des compétences en sauvegarde, capacité nouvellement acquise utilisable sans le formateur et intérêt mesurable de la délégation.
 
-La v0.10 est la prochaine étape du jeu. Le chantier graphique conserve son calendrier transversal.
+## v0.10 — Aventures, épaves, trésors, météo et rencontres
+
+La piste **Le dernier fanal** relie une rumeur à Port-Libre, une épave et un trésor à terre. Les repères conservés avec la sauvegarde utilisent les cartes existantes. Deux rencontres commerciales à portée et un bulletin déterministe ajoutent des décisions pendant la traversée. La météo influe sur le mouvement et les estimations d’expédition.
+
+La v0.11 est la prochaine étape du jeu. Le chantier graphique conserve son calendrier transversal.
 
 ## Chantier graphique transversal — Art Pack Pilot 01
 
@@ -55,6 +59,6 @@ En parallèle de v0.9.1/v0.9.2, préparer les huit planches sources (72 visuels,
 
 **Critères de validation :** intégrer progressivement en conservant les sprites historiques en secours ; comparer les scènes sur ordinateur et mobile ; vérifier ancrages, transparence, ordre de profondeur, clics et cheminements, sauvegarde, poids et performances ; conserver le HTML autonome sans réseau et réussir les tests de non-régression. Voir [le guide d'intégration détaillé](ASSET_INTEGRATION.md).
 
-**État :** sources graphiques générées et inspectées, pack brut à importer depuis la conversation, traitement et intégration à réaliser. Ce chantier ne constitue pas une version du jeu livrée.
+**État du pilote** — Huit planches copiées et vérifiées, huit objets normalisés et quatre ressources disponibles dans le premier témoin G1 avec `?art=pilot01`. Port-Libre et l’île des Brumes ont été testés hors ligne sur ordinateur et mobile simulé. Le détourage des bâtiments, les nouveaux états épuisés, les raccords du terrain et la calibration du mobilier restent à traiter. Voir [le rapport G0/G1](TEST_GRAPHICS_G0.md).
 
-**Pilot 02 — préparation technique partielle réalisée :** un atlas de marche candidat (16 trames 64 × 64) et 21 tuiles isométriques normalisées, dont 14 transitions herbe/sable. Test géométrique 7 × 7 réussi hors jeu. Archive à importer depuis la conversation, puis tester le terrain (G1) et une variante de marin (G3) en conservant les assets historiques. Voir [le guide, section 8](ASSET_INTEGRATION.md#8-art-pack-pilot-02--premières-ressources-normalisées). Les tests en jeu, les calques modulaires et les états de ressources restent à faire.
+**Pilot 02 — préparation technique partielle réalisée :** un atlas de marche candidat (16 trames 64 × 64) et 21 tuiles isométriques normalisées, dont 14 transitions herbe/sable. Test géométrique 7 × 7 réussi hors jeu. Pack disponible dans `data/assets/archipel-art-pilot-02/`. Tester le terrain (G1) et une variante de marin (G3) en conservant les assets historiques. Voir [le guide, section 8](ASSET_INTEGRATION.md#8-art-pack-pilot-02--premières-ressources-normalisées). Les tests en jeu, les calques modulaires et les états de ressources restent à faire.
