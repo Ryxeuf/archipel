@@ -181,6 +181,7 @@ function missionCard(mission) {
 
 const openedMissionHistory=new Set();
 function refreshMissionPanel() {
+  renderActivityOverview();
   const panel=$('missionCards');
   const focus=document.activeElement?.dataset.missionControl;
   const scroll=$('missionsDialog').scrollTop;

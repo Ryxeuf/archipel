@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.13 — Consolidation du MVP
+
+- Le journal des missions regroupe le suivi des contrats, des aventures, de la patrouille, du chantier et de la prochaine escale.
+- Au lancement, une sauvegarde illisible est écartée au profit de la version locale lisible la plus récente. Le fichier brut peut être téléchargé depuis le menu de sauvegarde. Passer à un autre onglet déclenche aussi une sauvegarde lorsque le navigateur l’autorise.
+- Les sauvegardes v0.12 sont reprises en v10. La commande `python3 tools/verify.py` lance la validation du HTML autonome, du jeu et des témoins graphiques.
+
 ## v0.12 — Construction navale et artisanat
 
 - L’atelier du pont transforme le bois en planches et le fer en ferrures. Les pièces utilisent de la place en cale.

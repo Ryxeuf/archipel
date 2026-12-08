@@ -9,7 +9,7 @@
 | v0.10 | Aventures, épaves, trésors, météo et rencontres — livrée |
 | v0.11 | Piraterie et combat naval — livrée |
 | v0.12 | Construction navale et artisanat — livrée |
-| v0.13 | Consolidation du MVP gameplay |
+| v0.13 | Consolidation du MVP gameplay — livrée |
 | En parallèle | Structuration progressive du moteur |
 | En parallèle | Art Pack Pilot 01 : pipeline et intégration progressive des sprites ([spécifications](ASSET_INTEGRATION.md)) |
 | Phase suivante | Architecture serveur persistante |
@@ -53,7 +53,11 @@ La Patrouille des Brisants introduit un affrontement à tours depuis la carte ma
 
 Les pièces de bord alimentent les commandes de deux coques, orientées transport et vitesse. Les commandes et la coque montée suivent la sauvegarde et les règles de cale existantes.
 
-La v0.13 est la prochaine étape du jeu. Le chantier graphique se poursuit en parallèle.
+## v0.13 — Consolidation du MVP gameplay
+
+Le suivi des activités est rassemblé dans le journal des missions. La reprise de partie privilégie la sauvegarde locale valide la plus récente et permet l’export du fichier illisible. La compatibilité est vérifiée sur des parcours qui enchaînent les systèmes du jeu.
+
+L’architecture serveur persistante constitue la phase suivante. Le chantier graphique se poursuit en parallèle.
 
 ## Chantier graphique transversal — Art Pack Pilot 01
 

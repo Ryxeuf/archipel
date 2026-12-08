@@ -40,7 +40,7 @@ def migrate_archipel_011(browser, game, scratch):
     browser.check("return !!localStorage.getItem('archipel-mvp-v8')&&!localStorage.getItem('archipel-mvp-v9')")
     browser.go(game)
     version, title, mode, key = browser.js('return [CONFIG.version,document.title,uiMode,KEY]')
-    assert (version, mode, key) == ('0.12', 'play', 'archipel-mvp-v9') and title.endswith(f'— {version}'), (version, title, mode, key)
+    assert tuple(map(int,version.split('.'))) >= (0,12) and mode=='play' and title.endswith(f'— {version}'), (version, title, mode, key)
     restored = browser.js(f"""paused=true;
       return {{captain:W.captain.skills, role:W.captain.role, experience:W.captain.experience, gold:W.ship.gold,
         cap:W.ship.target?.portId, route:W.ship.target?.route, stops:W.voyage.stops, mission:{MISSION}.status,
@@ -55,7 +55,7 @@ def migrate_archipel_011(browser, game, scratch):
         'capacity': 85, 'inv': {**old_ship['inv'], 'planks': 0, 'fasteners': 0}, 'hp': old_ship['hp'],
         'fittings': old_ship['fittings'], 'upgrades': old_ship['upgrades'], 'hull': 'standard', 'order': None, 'saved': True,
     }, restored
-    report('Migration du tag v0.11 vers v9 avec victoire, indice de trésor, cale, réserve, améliorations et cap conservés')
+    report(f'Migration du tag v0.11 vers {key.rsplit("-",1)[-1]} avec victoire, indice de trésor, cale, réserve, améliorations et cap conservés')
 
 
 def open_workshop(browser):

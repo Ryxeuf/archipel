@@ -1,4 +1,13 @@
-# État du projet — v0.12
+# État du projet — v0.13
+
+Le prototype solo hors ligne rassemble la navigation, le commerce, les missions, l’équipage, les aventures, le combat et la construction. Le journal des missions suit les activités en cours. Les sauvegardes v0.12 sont reprises en v10 et le démarrage essaie une sauvegarde antérieure lorsqu’une clé récente est illisible.
+
+## Périmètre de la v0.13
+
+- La partie utilise un emplacement local par navigateur. La récupération dépend de la présence d’une version locale encore lisible. L’export JSON reste disponible et la vérification mobile utilise Chromium en émulation tactile.
+- La phase suivante porte sur l’architecture serveur persistante. [Vérifications de la v0.13](TEST_REPORT_V0.13.md).
+
+## Référence v0.12
 
 L’atelier du pont fabrique les pièces nécessaires aux deux nouveaux modèles de coque. Un chantier suit une commande à la fois et le capitaine choisit quand l’installer. La cale et la vitesse reflètent le modèle monté. Les parties v0.11 sont reprises en v9.
 

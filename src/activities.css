@@ -1,0 +1,15 @@
+#missionOverview {
+  background:#122631; border:1px solid var(--line); border-radius:8px;
+  margin:9px 0 11px; padding:8px 10px;
+}
+#missionOverview h3 { margin:0 0 4px; font-size:15px; }
+#missionOverview p { margin:2px 0 0; color:var(--muted); font-size:12px; }
+#activityOverviewList { list-style:none; margin:0; padding:0; }
+#activityOverviewList > li {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+  gap:4px 8px; padding:5px 0; min-width:0;
+}
+#activityOverviewList > li + li { border-top:1px solid var(--line); }
+#activityOverviewList > li > div { flex:1 1 165px; min-width:0; overflow-wrap:anywhere; }
+#activityOverviewList strong { color:#f4dfb8; font-size:13px; }
+#activityOverviewList button { flex:none; margin:0; min-height:40px; font-size:12px; }

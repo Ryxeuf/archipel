@@ -7,9 +7,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = {
     "pilot-assets": (("assets.generated.js",), "/*", "*/"),
-    "maritime-style": (("maritime.css", "economy.css", "capabilities.css", "adventures.css", "combat.css", "construction.css"), "/*", "*/"),
+    "maritime-style": (("maritime.css", "economy.css", "capabilities.css", "adventures.css", "combat.css", "construction.css", "activities.css"), "/*", "*/"),
     "maritime-dialogs": (("maritime.html", "economy.html", "adventures.html", "combat.html", "construction.html"), "<!--", "-->"),
-    "maritime-script": (("capabilities.js", "weather.js", "progression.js", "training.js", "navigation-controls.js", "ship-hour.js", "missions.js", "adventures.js", "combat.js", "construction.js", "voyages.js", "maritime-ui.js", "economy.js", "economy-ui.js", "capabilities-ui.js", "adventures-ui.js", "combat-ui.js", "construction-ui.js"), "/*", "*/"),
+    "maritime-script": (("capabilities.js", "weather.js", "progression.js", "training.js", "navigation-controls.js", "ship-hour.js", "missions.js", "adventures.js", "combat.js", "construction.js", "voyages.js", "maritime-ui.js", "economy.js", "economy-ui.js", "capabilities-ui.js", "adventures-ui.js", "combat-ui.js", "construction-ui.js", "activities-ui.js", "save-recovery.js"), "/*", "*/"),
 }
 
 
