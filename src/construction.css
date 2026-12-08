@@ -1,0 +1,19 @@
+#constructionDialog > .row { align-items:flex-start; margin-bottom:8px; }
+#constructionClose { flex:none; white-space:nowrap; }
+#constructionDialog p, #workshopCrafting p { margin:5px 0; }
+.construction-equipped { color:#b8eee6; font-weight:600; }
+#constructionStores, .construction-order p, .construction-effects, .craft-stock { font-variant-numeric:tabular-nums; }
+#constructionModels, .craft-recipes { display:grid; gap:8px; margin:9px 0 0; }
+#constructionModels { grid-template-columns:repeat(auto-fit,minmax(min(100%,166px),1fr)); }
+.craft-recipes { grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr)); }
+.construction-model, .craft-recipe, .construction-order {
+  border:1px solid var(--line); border-radius:8px; padding:9px 10px; background:#122631; min-width:0;
+}
+.construction-model h3, .construction-order h3, .craft-recipe h4 { margin:0 0 4px; }
+.construction-order { margin:9px 0; }
+.construction-order progress { width:100%; height:.65rem; accent-color:#79cacf; }
+.construction-effects, .craft-stock { color:#f4dfb8; }
+.construction-model-note, .craft-recipe-note, #constructionCancelNote { font-size:12px; }
+.construction-model button, .craft-recipe button { margin-top:5px; }
+#playShell #constructionDialog button, #playShell #workshopCrafting button { min-height:40px; }
+#workshopCrafting { margin-top:10px; padding-top:10px; border-top:1px solid var(--line); }

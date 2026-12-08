@@ -79,3 +79,15 @@ La patrouille se signale à une distance de 310 à 410 unités de Port-Libre. Le
 | Retrait | Termine le contrat et reprend la navigation depuis la position du combat. |
 
 La victoire verse 85 PO. Une défaite ramène la coque à 15 % et retire jusqu’à 20 PO. Le navire reste sur place après chaque issue. La navigation et les réparations sont suspendues pendant l’affrontement. Les rations, les soldes et l’horloge suivent les règles en mer.
+
+## Construction et artisanat en v0.12
+
+Depuis le poste Atelier sur le pont, deux bois donnent une planche et deux fers donnent une ferrure. Chaque pièce occupe une place en cale. Recycler une pièce rend une unité de sa matière, qui peut ensuite être revendue au marché. Les pièces et les PO sont prélevées à la commande au chantier.
+
+| Modèle | Capacité avant améliorations | Vitesse relative | Coût et durée |
+| --- | ---: | ---: | --- |
+| Coque standard | 65 | ×1,00 | Disponible au départ |
+| Coque de transport | 80 | ×0,92 | 4 planches, 2 ferrures et 45 PO, 8 heures de jeu |
+| Coque fine | 60 | ×1,12 | 3 planches, 3 ferrures et 65 PO, 12 heures de jeu |
+
+La commande progresse au chantier d’origine, à bord ou après le débarquement. Elle est suspendue lorsque le navire quitte le quai. Le chantier d’origine accepte une annulation et rembourse les pièces si la cale peut les reprendre. Une coque terminée rejoint les modèles disponibles. Le changement de coque se fait à quai et demande assez de place pour la cargaison déjà embarquée. L’intégrité, l’équipage et les aménagements sont conservés.

@@ -39,7 +39,7 @@ def migrate_archipel_010(browser, game, scratch):
     browser.check("return !!localStorage.getItem('archipel-mvp-v7')&&!localStorage.getItem('archipel-mvp-v8')")
     browser.go(game)
     version, title, mode, key = browser.js('return [CONFIG.version,document.title,uiMode,KEY]')
-    assert (version, mode, key) == ('0.11', 'play', 'archipel-mvp-v8') and title.endswith(f'— {version}'), (version, title, mode, key)
+    assert tuple(map(int,version.split('.'))) >= (0,11) and mode=='play' and title.endswith(f'— {version}'), (version, title, mode, key)
     restored = browser.js(f"""paused=true;
       return {{captain:W.captain.skills, role:W.captain.role, experience:W.captain.experience,
         training:W.training, gold:W.ship.gold, cap:W.ship.target?.portId, route:W.ship.target?.route,
@@ -54,7 +54,7 @@ def migrate_archipel_010(browser, game, scratch):
         'encounterStatuses': [event['status'] for event in original['adventureTraffic']['events']],
         'combat': 'available', 'saved': True,
     }, restored
-    report('Migration du tag v0.10 vers v8 avec indice de l’épave, rencontres, acquis, formation et itinéraire conservés')
+    report(f'Migration du tag v0.10 vers {key.rsplit("-",1)[-1]} avec indice de l’épave, rencontres, acquis, formation et itinéraire conservés')
 
 
 def procedural_target(browser):

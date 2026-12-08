@@ -233,6 +233,7 @@ function expeditionMetrics(estimate,advanced) {
     ['Distance restante',seaDistance(estimate.distance)],
     [advanced?'Temps de mer':'Durée à vitesse actuelle',seaTime(estimate.seconds)],
     ['Vitesse actuelle',seaNumber.format(navigationSpeed())+' u/s'],['Coque',ship.hp+' %'],
+    ['Modèle',hullModel(ship).label],
     ['Équipage',ship.crew?'Capitaine + '+ship.crew+' marin'+(ship.crew>1?'s':''):'Capitaine seul'],['Cale',load()+' / '+capacity()+' u'],
     ['Vivres à bord',ship.inv.food+(fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':'')],
     ['Consommation',seaNumber.format(consumption)+' '+(consumption===1?'vivre':'vivres')+' / j'],
@@ -415,6 +416,8 @@ function updateMaritimeDialogs() {
   if($('chartDestinationDialog').open)refreshChartDestination();
   if($('adventuresDialog').open)renderAdventures();
   if($('combatDialog').open)renderCombat();
+  if($('workshopDialog').open)renderCrafting();
+  if($('constructionDialog').open)renderConstruction();
 }
 
 $('playMissions').onclick=()=>showMissions();

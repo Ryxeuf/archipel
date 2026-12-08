@@ -11,6 +11,7 @@
 | `src/progression.js` | Rendement dégressif, crédit individuel et pratique des postes en déplacement. |
 | `src/training.js` | Inscription à une leçon, éligibilité des participants, heures suivies et versement unique de l’expérience. |
 | `src/adventures.js` | Piste d’aventure, localisation déterministe, interactions de proximité, rencontres et récompenses. |
+| `src/construction.js` | Recettes, profils de coque et cycle des commandes de chantier. |
 | `src/combat.js` | Contrat de patrouille, engagement, tours et règlement des issues. |
 | `src/weather.js` | Conditions de mer déterministes par période et multiplicateur appliqué au mouvement. |
 | `src/adventures-ui.js`, `src/adventures.html`, `src/adventures.css` | Journal des aventures et indications sur la carte maritime. |
@@ -24,7 +25,7 @@
 
 Les missions et les étapes référencent les identifiants du générateur de secteurs. La mission calcule un aperçu à partir de la graine et matérialise le secteur à l’acceptation. Les données de visibilité sont écrites par l’exploration normale. Le cap reconnaît le propriétaire de la navigation planifiée afin qu’un changement manuel n’avance pas l’itinéraire.
 
-Le stockage local v8 migre les clés v7, v6, v5, v4, v3, v2 puis v1. La partie contient les secteurs, inventaires, découvertes, personnages, missions et étapes. Les sauvegardes d’une version antérieure restent dans leur clé. Les transactions, récompenses et changements d’étape associés sont enregistrés ensemble dans le même instantané JSON.
+Le stockage local v9 migre les clés v8, v7, v6, v5, v4, v3, v2 puis v1. La partie contient les secteurs, inventaires, découvertes, personnages, missions et étapes. Les sauvegardes d’une version antérieure restent dans leur clé. Les transactions, récompenses et changements d’étape associés sont enregistrés ensemble dans le même instantané JSON.
 
 `evaluateCapability` prend un identifiant et un contexte contenant les personnages, le poste et l’équipement. Il renvoie l’exécutant et les prérequis, ou la raison du refus. `shipCapability` compose ce contexte à partir de l’état du joueur. Les commandes de cap, les modifications d’itinéraire, le calcul avancé et le départ des navires PNJ appellent le registre côté moteur. Un cap validé est écrit dans l’état du navire puis exécuté par la boucle de déplacement. La perte d’un exécutant concerne la prochaine demande.
 

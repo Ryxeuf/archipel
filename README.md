@@ -1,6 +1,6 @@
 # Archipel
 
-Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.11**.
+Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.12**.
 
 ## Jouer hors ligne
 
@@ -8,7 +8,11 @@ Ouvrir [index.html](index.html) dans un navigateur récent. Ce fichier contient 
 
 Pour essayer le témoin graphique, ajouter `?art=pilot01` à l’adresse du fichier, puis débarquer à Port-Libre ou sur l’île des Brumes. L’ouverture normale utilise les sprites historiques. Les [captures et résultats du témoin](docs/TEST_GRAPHICS_G0.md) couvrent les deux catalogues.
 
-La v0.11 reprend les sauvegardes antérieures accessibles dans le même stockage. Si le navigateur isole les fichiers HTML, exporter la partie en JSON depuis l’ancienne version puis l’importer dans la nouvelle. Les versions antérieures sont disponibles aux tags [v0.10](https://github.com/Ryxeuf/archipel/tree/v0.10), [v0.9.2](https://github.com/Ryxeuf/archipel/tree/v0.9.2), [v0.9.1](https://github.com/Ryxeuf/archipel/tree/v0.9.1), [v0.9](https://github.com/Ryxeuf/archipel/tree/v0.9), [v0.8](https://github.com/Ryxeuf/archipel/tree/v0.8) et [v0.7.2](https://github.com/Ryxeuf/archipel/tree/v0.7.2).
+La v0.12 reprend les sauvegardes antérieures accessibles dans le même stockage. Si le navigateur isole les fichiers HTML, exporter la partie en JSON depuis l’ancienne version puis l’importer dans la nouvelle. Les versions antérieures sont disponibles aux tags [v0.11](https://github.com/Ryxeuf/archipel/tree/v0.11), [v0.10](https://github.com/Ryxeuf/archipel/tree/v0.10), [v0.9.2](https://github.com/Ryxeuf/archipel/tree/v0.9.2), [v0.9.1](https://github.com/Ryxeuf/archipel/tree/v0.9.1), [v0.9](https://github.com/Ryxeuf/archipel/tree/v0.9), [v0.8](https://github.com/Ryxeuf/archipel/tree/v0.8) et [v0.7.2](https://github.com/Ryxeuf/archipel/tree/v0.7.2).
+
+## Construire une coque
+
+Depuis **Navire → Atelier**, rejoignez le poste du pont et fabriquez des planches et des ferrures. À quai, ouvrez **Chantier naval → Construction navale** pour comparer les deux modèles, commander une coque et l’installer lorsqu’elle est prête. L’atelier permet aussi de suivre la commande en mer.
 
 ## Affronter la Patrouille des Brisants
 
@@ -42,4 +46,4 @@ Modifier les sections historiques dans `index.html` et les nouveaux modules dans
 
 Pour reconstruire les sprites Pilot 01, installer les dépendances de `tools/requirements-assets.txt`, exécuter `python3 tools/prepare_assets.py`, puis `python3 tools/embed.py`. Les sources, les pivots et la procédure de vérification sont décrits dans le [guide des assets](docs/ASSET_INTEGRATION.md).
 
-Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le prototype. Les résultats et les commandes de vérification figurent dans le [rapport de tests v0.11](docs/TEST_REPORT_V0.11.md).
+Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le prototype. Les résultats et les commandes de vérification figurent dans le [rapport de tests v0.12](docs/TEST_REPORT_V0.12.md).

@@ -39,3 +39,7 @@ Le travail utile fournit la progression. Aller plus loin fait progresser la navi
 ## Aventures en v0.10
 
 Une rumeur devient une destination, puis une exploration à pied. Le journal conserve la piste, la carte donne un relèvement et la cale garde le résultat des échanges. Un capitaine novice peut chercher une épave en plusieurs caps manuels et un navigateur réduit le nombre de manœuvres. Les rencontres offrent des solutions en mer pour quelques vivres ou du bois pendant que le navire suit son cap. La météo fait varier le temps de mer et les provisions nécessaires pour une même distance.
+
+## Construire et choisir sa coque en v0.12
+
+Le chantier donne un débouché au bois et au fer. La coque de transport permet d’emporter davantage de fret sur une même traversée. La coque fine réduit le temps de mer au prix d’une cale plus petite. Les modèles déjà construits peuvent être remontés au port, selon la cargaison. Ce choix se fait durant la préparation, avec les mêmes aménagements, marins et réserves.

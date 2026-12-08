@@ -1,5 +1,12 @@
 # Historique des versions
 
+## v0.12 — Construction navale et artisanat
+
+- L’atelier du pont transforme le bois en planches et le fer en ferrures. Les pièces utilisent de la place en cale.
+- Le chantier fabrique une coque de transport de 80 unités ou une coque fine plus rapide de 60 unités, avant améliorations. La coque standard reste disponible et les changements préservent l’équipage et les aménagements.
+- Les commandes de chantier avancent au port d’origine, reprennent après un départ en mer et survivent au rechargement. Une commande en cours peut être annulée au chantier si la cale peut recevoir le remboursement.
+- Les sauvegardes v0.11 sont reprises en v9. La vitesse et la capacité du modèle installé sont utilisées par le mouvement et les prévisions.
+
 ## v0.11 — Piraterie et combat naval
 
 - À Port-Libre, un signalement mène à la Patrouille des Brisants. La position du corsaire dépend de la graine et apparaît sur la carte après acceptation.

@@ -8,7 +8,7 @@
 | v0.9.2 | Apprentissage, formation et spécialisation de l’équipage — livrée |
 | v0.10 | Aventures, épaves, trésors, météo et rencontres — livrée |
 | v0.11 | Piraterie et combat naval — livrée |
-| v0.12 | Construction navale et artisanat |
+| v0.12 | Construction navale et artisanat — livrée |
 | v0.13 | Consolidation du MVP gameplay |
 | En parallèle | Structuration progressive du moteur |
 | En parallèle | Art Pack Pilot 01 : pipeline et intégration progressive des sprites ([spécifications](ASSET_INTEGRATION.md)) |
@@ -49,7 +49,11 @@ La piste **Le dernier fanal** relie une rumeur à Port-Libre, une épave et un t
 
 La Patrouille des Brisants introduit un affrontement à tours depuis la carte maritime. La coque et la trésorerie conservent les conséquences du combat. La navigation reprend depuis la position de l’affrontement.
 
-La v0.12 est la prochaine étape du jeu. Le chantier graphique se poursuit en parallèle.
+## v0.12 — Construction navale et artisanat
+
+Les pièces de bord alimentent les commandes de deux coques, orientées transport et vitesse. Les commandes et la coque montée suivent la sauvegarde et les règles de cale existantes.
+
+La v0.13 est la prochaine étape du jeu. Le chantier graphique se poursuit en parallèle.
 
 ## Chantier graphique transversal — Art Pack Pilot 01
 

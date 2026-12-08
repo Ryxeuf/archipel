@@ -1,0 +1,21 @@
+<dialog id="constructionDialog" aria-labelledby="constructionTitle">
+  <div class="row">
+    <h2 id="constructionTitle">Coques de L’Éclaireur</h2>
+    <button id="constructionClose" type="button" data-close="constructionDialog">Fermer ×</button>
+  </div>
+  <p id="constructionShipHull" class="construction-equipped"></p>
+  <p id="constructionStores" class="muted"></p>
+  <section id="constructionOrder" class="construction-order" aria-labelledby="constructionOrderTitle" hidden>
+    <h3 id="constructionOrderTitle"></h3>
+    <p id="constructionOrderStatus" role="status"></p>
+    <progress id="constructionOrderProgress" aria-labelledby="constructionOrderTitle"></progress>
+    <div class="toolbar">
+      <button id="cancelConstruction" type="button">Annuler la commande</button>
+    </div>
+    <p id="constructionCancelNote" class="muted"></p>
+  </section>
+  <div id="constructionModels"></div>
+  <div class="toolbar">
+    <button id="constructionBack" type="button">Retour au chantier</button>
+  </div>
+</dialog>

@@ -1,4 +1,13 @@
-# État du projet — v0.11
+# État du projet — v0.12
+
+L’atelier du pont fabrique les pièces nécessaires aux deux nouveaux modèles de coque. Un chantier suit une commande à la fois et le capitaine choisit quand l’installer. La cale et la vitesse reflètent le modèle monté. Les parties v0.11 sont reprises en v9.
+
+## Périmètre de la v0.12
+
+- Les modèles partagent les aménagements et la représentation du pont de L’Éclaireur. La construction concerne le navire du capitaine et les pièces restent à bord.
+- Les vérifications mobiles utilisent l’émulation Chromium. [Vérifications de la v0.12](TEST_REPORT_V0.12.md).
+
+## Référence v0.11
 
 La Patrouille des Brisants est accessible depuis Port-Libre. Le combat est facultatif. La progression, les dommages et le règlement de la prime font partie de la sauvegarde v8.
 
