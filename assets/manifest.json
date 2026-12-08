@@ -292,5 +292,58 @@
       "fallback": "procedural",
       "sha256": "50e49751f7882fb842abe295a3747a1f264ab4f29ad68b18bacb58aa24b6b1e5"
     }
+  ],
+  "pilot02Shore": [
+    {
+      "id": "pilot02.shore-sand",
+      "file": "assets/processed/pilot-02/shore-sand.png",
+      "size": [
+        64,
+        32
+      ],
+      "anchor": [
+        32,
+        16
+      ],
+      "sources": [
+        "data/assets/archipel-art-pilot-02/assets/processed/pilot-02/terrain/sand.png",
+        "data/assets/archipel-art-pilot-02/assets/processed/pilot-02/terrain/water-shallow.png"
+      ],
+      "sha256": "d5f316411ae16e21a715380934b8cc926604c07bc80fe3b778c6221898b19f2a"
+    },
+    {
+      "id": "pilot02.shore-grass-sand-06",
+      "file": "assets/processed/pilot-02/shore-grass-sand-06.png",
+      "size": [
+        64,
+        32
+      ],
+      "anchor": [
+        32,
+        16
+      ],
+      "sources": [
+        "data/assets/archipel-art-pilot-02/assets/processed/pilot-02/terrain/grass-sand-06.png",
+        "data/assets/archipel-art-pilot-02/assets/processed/pilot-02/terrain/water-shallow.png"
+      ],
+      "sha256": "1c667dd85bf0fa13f04d148c70207412e8ac46773356fb86157d85ae8e7805f9"
+    },
+    {
+      "id": "pilot02.shore-grass-sand-0c",
+      "file": "assets/processed/pilot-02/shore-grass-sand-0c.png",
+      "size": [
+        64,
+        32
+      ],
+      "anchor": [
+        32,
+        16
+      ],
+      "sources": [
+        "data/assets/archipel-art-pilot-02/assets/processed/pilot-02/terrain/grass-sand-0c.png",
+        "data/assets/archipel-art-pilot-02/assets/processed/pilot-02/terrain/water-shallow.png"
+      ],
+      "sha256": "bdb1185131b332b4f5343fe70aaef1924cb481f1f56958a1761abfafbca8995f"
+    }
   ]
 }

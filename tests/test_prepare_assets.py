@@ -12,6 +12,18 @@ from tools import prepare_assets
 
 
 class PrepareAssetsTest(unittest.TestCase):
+    def test_shore_tiles_fade_into_water_and_keep_the_existing_inland_texture(self):
+        output = prepare_assets.build()
+        source = prepare_assets.ROOT / prepare_assets.PILOT02 / "terrain"
+        for key in ("sand", "grass-sand-06", "grass-sand-0c"):
+            path = f"assets/processed/pilot-02/shore-{key}.png"
+            with self.subTest(key=key), Image.open(source / f"{key}.png") as inland, \
+                    Image.open(io.BytesIO(output[path])) as shore:
+                self.assertEqual((shore.mode, shore.size), ("RGBA", (64, 32)))
+                self.assertEqual(shore.getpixel((32, 29)), inland.getpixel((32, 29)))
+                self.assertLess(shore.getpixel((32, 0))[3], 40)
+                self.assertEqual(shore.getpixel((0, 0))[3], 0)
+
     def test_build_uses_the_copied_originals_and_produces_padded_rgba(self):
         output = prepare_assets.build()
         manifest = json.loads(output["assets/manifest.json"])

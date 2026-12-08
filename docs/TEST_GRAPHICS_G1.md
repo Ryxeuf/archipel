@@ -36,4 +36,26 @@ python3 tools/embed.py --check
 PYTHONDONTWRITEBYTECODE=1 python3 tests/test_pilot_terrain.py --screenshots
 ```
 
-Le raccord entre l’eau et le sable reste à produire. Le pack fournit aussi des candidats pour le pont et la marche, à valider dans leurs chantiers respectifs.
+## Raccord eau-sable sur la v0.13
+
+`?art=pilot02` ajoute trois tuiles semi-transparentes au débarcadère sauvage et à ses deux prolongements. La bande d’eau peu profonde se fond dans le fond marin existant. Le repère de débarquement reste visible. L’herbe du reste de l’île et les quais de Port-Libre gardent leur rendu.
+
+| Écran | Avant | Après |
+| --- | --- | --- |
+| Ordinateur, 1440 × 1000, DPR 1 | [Littoral précédent](screenshots/shore-desktop-before.png) | [Raccord eau-sable](screenshots/shore-desktop-after.png) |
+| Mobile simulé, 390 × 844 CSS, DPR 2 | [Littoral précédent](screenshots/shore-mobile-before.png) | [Raccord eau-sable](screenshots/shore-mobile-after.png) |
+
+La recette vérifie les trois tuiles effectivement dessinées, le rendu de Port-Libre identique pixel pour pixel, la grille de l’île identique et le retour aux sols historiques après échec de décodage d’une tuile de rive. Les clics, les appuis tactiles, les services, la récolte et le coffre sont testés hors ligne.
+
+Les quatre tests du pipeline et les dix suites Chromium de régression de la v0.13 passent également.
+
+Sur l’île des Brumes, le dessin médian reste à 3,2 ms sur ordinateur et passe de 2,5 à 2,4 ms sur mobile simulé. Le p95 passe respectivement de 3,4 à 3,3 ms et de 2,6 à 2,5 ms. Le HTML autonome passe de 379 512 à 392 990 octets (+13 478 octets) sur la base v0.13.
+
+```sh
+reference=$(mktemp -d)
+git show v0.13:index.html > "$reference/index.html"
+PYTHONDONTWRITEBYTECODE=1 python3 tests/test_pilot_terrain.py \
+  --before-shore "$reference/index.html" --screenshots
+```
+
+Le raccord est limité au débarcadère sauvage. Le pack fournit aussi des candidats pour le pont et la marche, à valider dans leurs chantiers respectifs.

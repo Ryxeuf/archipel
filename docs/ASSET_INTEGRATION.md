@@ -172,5 +172,7 @@ Le contenu de l’archive Pilot 02 est conservé dans `data/assets/archipel-art-
 
 Le témoin `?art=pilot02` incorpore les tuiles d’herbe, de sable, de rue et les trois raccords 06, 0c et 0e autour de la case de débarquement sauvage. Les textures viennent directement du pack conservé sous `data/`. Le pipeline vérifie leur format, leur ancrage et leur masque alpha commun. Si une tuile échoue au chargement, toute la scène utilise les sols historiques. Voir [la recette terrain et les captures](TEST_GRAPHICS_G1.md).
 
+Pour le raccord eau-sable, `prepare_assets.py` produit trois variantes à partir du sable, de ses raccords 06 et 0c et de l’eau peu profonde. Le mélange et la transparence suivent la distance aux deux bords d’eau, dans le même repère que les tuiles du pack. Les trois PNG sont écrits sous `assets/processed/pilot-02/` et leurs sources, dimensions, pivots et SHA-256 figurent sous `pilot02Shore` dans le manifeste. Ils sont dessinés sur les cases existantes du débarcadère sauvage.
+
 La prochaine validation de personnage portera sur une seule variante de marin. Les vêtements et outils modulaires, les états de ressources épuisées et les autres transitions restent à produire.
 
