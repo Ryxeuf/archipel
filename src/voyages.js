@@ -43,7 +43,7 @@ function saveVoyageEdit() {
 
 function voyageAddStop(id, {next = false} = {}) {
   const voyage = W.voyage;
-  if (voyage.status === 'underway' || !voyagePortKnown(id)) return false;
+  if (voyage.status === 'underway' || !voyagePortKnown(id) || !shipCapability(NAV_CAPS.plan).allowed) return false;
   if (voyage.status === 'completed') {
     voyage.status = 'draft';
     voyage.lastPortId = null;
@@ -56,7 +56,8 @@ function voyageAddStop(id, {next = false} = {}) {
 
 function voyageRemoveStop(index) {
   const voyage = W.voyage;
-  if (voyage.status === 'underway' || !Number.isInteger(index) || !voyage.stops[index]) return false;
+  if (voyage.status === 'underway' || !Number.isInteger(index) || !voyage.stops[index] ||
+      !shipCapability(NAV_CAPS.plan).allowed) return false;
   voyage.stops.splice(index, 1);
   if (!voyage.stops.length) {
     voyage.status = voyage.lastPortId ? 'completed' : 'draft';
@@ -69,7 +70,7 @@ function voyageMoveStop(index, delta) {
   const voyage = W.voyage;
   const to = index + delta;
   if (voyage.status === 'underway' || !Number.isInteger(index) || !Number.isInteger(delta) ||
-      !delta || !voyage.stops[index] || !voyage.stops[to]) return false;
+      !delta || !voyage.stops[index] || !voyage.stops[to] || !shipCapability(NAV_CAPS.plan).allowed) return false;
   const [id] = voyage.stops.splice(index, 1);
   voyage.stops.splice(to, 0, id);
   return saveVoyageEdit();
@@ -126,90 +127,110 @@ function withdrawMissionCourse(id) {
   }
 }
 
-const quietVoyageReport = () => {};
-
-function forecastVoyageHour(ship, traveling) {
-  const foodUsed = consumeShipProvisions(ship, quietVoyageReport);
-  const {fishCaught, wagesPaid, wagesDue, woodUsed, repairAmount} = crewTick(ship, {
-    atSea: traveling, traveling, report: quietVoyageReport
-  });
-  return {foodUsed, fishCaught, wages: wagesPaid, wagesDue, woodUsed, repairAmount};
-}
-
-function forecastVoyageProvisions() {
-  const ship = structuredClone(W.ship);
-  const day = DAY_HOURS;
-  const horizon = 365 * day;
-  const people = 1 + ship.crew;
-  let dailyFishing = 0;
-  let autonomyHours = ship.inv.food > 0 ? null : 0;
-  let hours = 0;
-  while (hours < day || (autonomyHours === null && hours < horizon)) {
-    // Once nobody can fish, the remaining supply depends only on the ration clock.
-    if (!ship.sailors.some(sailor => sailor.role === 'fishing' && sailor.debt <= ship.gold)) {
-      const personHours = ship.inv.food * CONFIG.foodPersonHours - (ship.foodHours || 0);
-      const emptyAt = hours + Math.ceil(personHours / people);
-      if (autonomyHours === null && emptyAt <= horizon) autonomyHours = emptyAt;
-      break;
-    }
-    const {fishCaught} = forecastVoyageHour(ship, true);
-    hours++;
-    if (hours <= day) dailyFishing += fishCaught;
-    if (ship.inv.food === 0 && autonomyHours === null) autonomyHours = hours;
-  }
-  return {autonomyHours, dailyConsumption: people * day / CONFIG.foodPersonHours, dailyFishing};
-}
-
-function forecastVoyage(stops = voyageStops()) {
-  const ship = structuredClone(W.ship);
-  const tickSeconds = CONFIG.tickMs / 1000;
-  let untilTick = tickSeconds;
+function previewVoyage(stops = voyageStops()) {
+  const speed = navigationSpeed();
   let origin = W.ship;
-  const result = {
-    distance: 0, legs: [], seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0,
-    foodExhausted: ship.inv.food === 0
-  };
-  for (const stop of stops) {
-    const leg = {
-      id: stop.id, name: stop.name, distance: dist(origin, stop),
-      seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0
-    };
-    let remaining = leg.distance;
-    while (remaining > 0) {
-      const speed = navigationSpeed(ship);
-      const secondsToPort = remaining / speed;
-      if (secondsToPort < untilTick - 1e-9) {
-        leg.seconds += secondsToPort;
-        untilTick -= secondsToPort;
+  let distance = 0;
+  const legs = stops.map(stop => {
+    const length = dist(origin, stop);
+    origin = stop;
+    distance += length;
+    return {id: stop.id, name: stop.name, distance: length, seconds: length / speed};
+  });
+  return {distance, legs, seconds: distance / speed};
+}
+
+var forecastVoyage = (() => {
+  const quietVoyageReport = () => {};
+
+  function forecastVoyageHour(ship, traveling) {
+    const foodUsed = consumeShipProvisions(ship, quietVoyageReport);
+    const {fishCaught, wagesPaid, wagesDue, woodUsed, repairAmount} = crewTick(ship, {
+      atSea: traveling, traveling, report: quietVoyageReport
+    });
+    return {foodUsed, fishCaught, wages: wagesPaid, wagesDue, woodUsed, repairAmount};
+  }
+
+  function forecastVoyageProvisions() {
+    const ship = structuredClone(W.ship);
+    const day = DAY_HOURS;
+    const horizon = 365 * day;
+    const people = 1 + ship.crew;
+    let dailyFishing = 0;
+    let autonomyHours = ship.inv.food > 0 ? null : 0;
+    let hours = 0;
+    while (hours < day || (autonomyHours === null && hours < horizon)) {
+      // Once nobody can fish, the remaining supply depends only on the ration clock.
+      if (!ship.sailors.some(sailor => sailor.role === 'fishing' && sailor.debt <= ship.gold)) {
+        const personHours = ship.inv.food * CONFIG.foodPersonHours - (ship.foodHours || 0);
+        const emptyAt = hours + Math.ceil(personHours / people);
+        if (autonomyHours === null && emptyAt <= horizon) autonomyHours = emptyAt;
         break;
       }
-
-      // An arrival on a tick feeds the crew at the quay, where they cannot fish.
-      const arrived = secondsToPort <= untilTick + 1e-9;
-      leg.seconds += arrived ? secondsToPort : untilTick;
-      remaining = arrived ? 0 : remaining - speed * untilTick;
-      untilTick = tickSeconds;
-      const hour = forecastVoyageHour(ship, !arrived);
-      leg.foodUsed += hour.foodUsed;
-      leg.fishCaught += hour.fishCaught;
-      leg.wages += hour.wages;
-      leg.wagesDue += hour.wagesDue;
-      leg.woodUsed += hour.woodUsed;
-      leg.repairAmount += hour.repairAmount;
-      if (ship.inv.food === 0) result.foodExhausted = true;
+      const {fishCaught} = forecastVoyageHour(ship, true);
+      hours++;
+      if (hours <= day) dailyFishing += fishCaught;
+      if (ship.inv.food === 0 && autonomyHours === null) autonomyHours = hours;
     }
-    result.legs.push(leg);
-    result.distance += leg.distance;
-    result.seconds += leg.seconds;
-    result.foodUsed += leg.foodUsed;
-    result.fishCaught += leg.fishCaught;
-    result.wages += leg.wages;
-    result.wagesDue += leg.wagesDue;
-    result.woodUsed += leg.woodUsed;
-    result.repairAmount += leg.repairAmount;
-    origin = stop;
+    return {autonomyHours, dailyConsumption: people * day / CONFIG.foodPersonHours, dailyFishing};
   }
-  result.endingFood = ship.inv.food;
-  result.unpaidWages = ship.sailors.reduce((total, sailor) => total + sailor.debt, 0);
-  return {...result, ...forecastVoyageProvisions()};
-}
+
+  function simulateVoyage(stops) {
+    const ship = structuredClone(W.ship);
+    const tickSeconds = CONFIG.tickMs / 1000;
+    let untilTick = tickSeconds;
+    let origin = W.ship;
+    const result = {
+      distance: 0, legs: [], seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0,
+      foodExhausted: ship.inv.food === 0
+    };
+    for (const stop of stops) {
+      const leg = {
+        id: stop.id, name: stop.name, distance: dist(origin, stop),
+        seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0
+      };
+      let remaining = leg.distance;
+      while (remaining > 0) {
+        const speed = navigationSpeed(ship);
+        const secondsToPort = remaining / speed;
+        if (secondsToPort < untilTick - 1e-9) {
+          leg.seconds += secondsToPort;
+          untilTick -= secondsToPort;
+          break;
+        }
+
+        // An arrival on a tick feeds the crew at the quay, where they cannot fish.
+        const arrived = secondsToPort <= untilTick + 1e-9;
+        leg.seconds += arrived ? secondsToPort : untilTick;
+        remaining = arrived ? 0 : remaining - speed * untilTick;
+        untilTick = tickSeconds;
+        const hour = forecastVoyageHour(ship, !arrived);
+        leg.foodUsed += hour.foodUsed;
+        leg.fishCaught += hour.fishCaught;
+        leg.wages += hour.wages;
+        leg.wagesDue += hour.wagesDue;
+        leg.woodUsed += hour.woodUsed;
+        leg.repairAmount += hour.repairAmount;
+        if (ship.inv.food === 0) result.foodExhausted = true;
+      }
+      result.legs.push(leg);
+      result.distance += leg.distance;
+      result.seconds += leg.seconds;
+      result.foodUsed += leg.foodUsed;
+      result.fishCaught += leg.fishCaught;
+      result.wages += leg.wages;
+      result.wagesDue += leg.wagesDue;
+      result.woodUsed += leg.woodUsed;
+      result.repairAmount += leg.repairAmount;
+      origin = stop;
+    }
+    result.endingFood = ship.inv.food;
+    result.unpaidWages = ship.sailors.reduce((total, sailor) => total + sailor.debt, 0);
+    return {...result, ...forecastVoyageProvisions()};
+  }
+
+  return function forecastVoyage(stops = voyageStops()) {
+    if (!shipCapability(NAV_CAPS.forecast).allowed) return null;
+    return simulateVoyage(stops);
+  };
+})();

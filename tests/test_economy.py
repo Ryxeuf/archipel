@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 from chromium_driver import Chromium
-from test_expedition import ROOT, SCREENSHOTS, close_dialog, open_service, select
+from test_expedition import QUALIFIED_CAPTAIN, ROOT, SCREENSHOTS, close_dialog, open_service, select
 
 
 def report(message):
@@ -35,12 +35,12 @@ def migrate_archipel_08(browser, game, scratch):
     fixture.write_text(json.dumps(previous, ensure_ascii=False))
     browser.go(game)
     version, banner = browser.js('return [CONFIG.version, document.title]')
-    assert version == '0.9' and banner.endswith(f'— {version}'), banner
+    assert tuple(map(int, version.split('.'))) >= (0, 9) and banner.endswith(f'— {version}'), banner
     browser.check("""paused=true;
       localStorage.removeItem(KEY);
       localStorage.setItem('archipel-mvp-v3', arguments[0]);
       window.addEventListener('beforeunload',event=>event.stopImmediatePropagation(),true);
-      return KEY==='archipel-mvp-v4'&&!localStorage.getItem(KEY);""", fixture.read_text())
+      return ['archipel-mvp-v4','archipel-mvp-v5'].includes(KEY)&&!localStorage.getItem(KEY);""", fixture.read_text())
     browser.go(game)
     browser.check("""paused=true;
       const legacy=arguments[0], oldShip=legacy.ship, mission=maritimeMission(MARITIME_MISSION_ID);
@@ -61,7 +61,7 @@ def migrate_archipel_08(browser, game, scratch):
     browser.wait("return $('saveTransferStatus').textContent.includes('importée')")
     browser.check("return W.ship.target?.route && W.voyage.status==='underway' && !!W.economy")
     close_dialog(browser, 'gameMenuDialog')
-    report('Migration locale v0.8 → v0.9 et import JSON avec trajet actif, mission, équipage, aménagement et stock')
+    report(f'Migration locale v0.8 → v{version} et import JSON avec trajet actif, mission, équipage, aménagement et stock')
 
 
 def deterministic_profiles(browser):
@@ -164,7 +164,7 @@ def save_and_reload(browser, game):
 
 
 def discover_regional_port(browser):
-    browser.js("init('premiers-vents');paused=true;acceptMaritimeMission(MARITIME_MISSION_ID)")
+    browser.js(f"init('premiers-vents');paused=true;{QUALIFIED_CAPTAIN}acceptMaritimeMission(MARITIME_MISSION_ID)")
     remote = browser.check("""const mission=maritimeMission(MARITIME_MISSION_ID), port=island(mission.destination.id);
       return port?.outpost&&!W.seen[port.id]&&!regionalMerchants().length&&port;""")
     open_trade_book(browser)
@@ -183,7 +183,7 @@ def discover_regional_port(browser):
 
     return browser.check("""const remote=island(arguments[0]), start={x:W.ship.x,y:W.ship.y};
       const startDistance=dist(start,remote), seen=Object.keys(W.seen);
-      setCourse({x:remote.x,y:remote.y});
+      if(!setCourse(remote))return false;
       let steps=0;
       while(!W.seen[remote.id]&&W.ship.target&&steps<2400) {
         advanceNavigation(.25);steps++;reveal();
@@ -301,8 +301,15 @@ def check_stale_observation(browser, remote, previous):
 def sail_to(browser, port_id):
     browser.check("""const port=island(arguments[0]);
       if(!port)return false;
-      setCourse(W.seen[port.id]?port:{x:port.x,y:port.y});let steps=0;
-      while(W.ship.target&&steps<2400){advanceNavigation(.25);steps++;reveal()}
+      let steps=0;
+      while(dist(W.ship,port)>.001 && steps<2400){
+        if(!W.ship.target){
+          const fraction=Math.min(1,230/dist(W.ship,port));
+          const point=W.seen[port.id]?port:{x:W.ship.x+(port.x-W.ship.x)*fraction,y:W.ship.y+(port.y-W.ship.y)*fraction};
+          if(!setCourse(point))return false;
+        }
+        advanceNavigation(.25);steps++;reveal();
+      }
       render();return docked()?.id===port.id;""", port_id)
 
 

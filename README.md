@@ -1,19 +1,19 @@
 # Archipel
 
-Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.9**.
+Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.9.1**.
 
 ## Jouer hors ligne
 
 Ouvrir [index.html](index.html) dans un navigateur récent. Ce fichier contient le jeu et ses sprites. Le navigateur stocke la partie localement et le menu **Transférer une sauvegarde** permet de l’exporter en JSON.
 
-Les prototypes antérieurs sont disponibles aux tags [v0.8](https://github.com/Ryxeuf/archipel/tree/v0.8) et [v0.7.2](https://github.com/Ryxeuf/archipel/tree/v0.7.2). La v0.9 reprend une sauvegarde antérieure accessible dans le même stockage, ou son export JSON.
+La v0.9.1 reprend les sauvegardes antérieures accessibles dans le même stockage. Si le navigateur isole les fichiers HTML, exporter la partie en JSON depuis l’ancienne version puis l’importer dans la nouvelle. Les versions antérieures sont disponibles aux tags [v0.9](https://github.com/Ryxeuf/archipel/tree/v0.9), [v0.8](https://github.com/Ryxeuf/archipel/tree/v0.8) et [v0.7.2](https://github.com/Ryxeuf/archipel/tree/v0.7.2).
 
 ## Essayer la première expédition
 
 1. Depuis Port-Libre, ouvrir **Missions** et accepter **Au-delà des eaux connues**.
 2. Préparer les 20 bois. Boisvert produit du bois. Sur la partie de départ, la vente d’un lot de vivres peut aider à financer les achats au marché.
-3. Depuis **Navire**, rejoindre la **Table des cartes**. Dans la carte globale, ouvrir **Préparer l’expédition**. Consulter les projections, puis ajouter une escale connue et la destination, dans l’ordre souhaité.
-4. Prendre le départ. À chaque escale, ravitailler si nécessaire puis reprendre manuellement l’itinéraire.
+3. Depuis **Navire**, rejoindre la **Table des cartes** et ouvrir **Préparer l’expédition**. Le capitaine d’une nouvelle partie peut consulter la distance et la durée estimée. En solitaire, suivre le relèvement indiqué sur la carte maritime par une succession de caps manuels.
+4. Pour déléguer, recruter à la taverne de Port-Libre un marin qualifié et l’affecter à **Navigation** dans **Équipage**. Les niveaux 20, 40 et 60 ouvrent respectivement le cap automatique, la modification des escales et les prévisions avancées. Reprendre le voyage après chaque escale.
 5. Au comptoir de destination, ouvrir **Missions → Actives → Livrer la cargaison**. Utiliser **Retour à Port-Libre** pour rentrer, ou programmer un autre port connu.
 
 ## Observer le commerce régional
@@ -26,4 +26,4 @@ Les prototypes antérieurs sont disponibles aux tags [v0.8](https://github.com/R
 
 Modifier les sections historiques dans `index.html` et les nouveaux modules dans `src/`. Pour réintégrer les modules dans le fichier autonome, exécuter `python3 tools/embed.py`. Vérifier ensuite avec `python3 tools/embed.py --check`.
 
-Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le fonctionnement de la v0.8. Voir [le rapport de tests v0.9](docs/TEST_REPORT_V0.9.md) pour les vérifications économiques et [le rapport v0.8](docs/TEST_REPORT.md) pour les contrôles du parcours d’expédition.
+Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le prototype. Les résultats et les commandes de vérification figurent dans le [rapport de tests v0.9.1](docs/TEST_REPORT_V0.9.1.md).

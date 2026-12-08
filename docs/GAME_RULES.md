@@ -30,3 +30,20 @@ Chaque comptoir garde sa marchandise de spécialité. Son profil dépend de la g
 Découvrir un comptoir ouvre jusqu’à deux liaisons complémentaires à une distance de 220 à 950 unités. Chaque liaison possède un navire avec 360 PO de fonds, une cale de 12 unités et une vitesse de 13 unités par seconde. Le marchand charge quand le prix de vente prévu dépasse son coût d’achat et tient compte des cargaisons déjà en route vers le même marché. La vente se fait au prix en vigueur à l’arrivée. Les prix du joueur et ceux des marchands utilisent les mêmes fonctions.
 
 Le carnet enregistre les prix d’achat et de vente ainsi que le stock lors d’une consultation du marché. Les comparaisons portent sur ces relevés, par unité et avant les coûts du trajet. Un comptoir connu garde ses derniers relevés jusqu’à la consultation suivante.
+
+## Capacités de navigation en v0.9.1
+
+| Capacité | Navigation requise | Conditions |
+| --- | ---: | --- |
+| Consulter la carte globale | 0 | Être à la Table des cartes sur le pont |
+| Tracer un cap manuel | 0 | Être à bord et choisir un point à 240 unités ou moins |
+| Mettre le cap sur Port-Libre | 0 | Être à bord |
+| Mettre automatiquement le cap sur un autre lieu | 20 | Être à bord. Le lieu doit être découvert ou désigné par une mission active |
+| Ajouter, retirer ou réordonner les escales | 40 | Être à la Table des cartes équipée |
+| Consulter les prévisions avancées | 60 | Être à la Table des cartes équipée |
+
+Les seuils sont réglables dans `CAPABILITY_RULES`. Le capitaine est prioritaire s’il remplit les conditions. La délégation sélectionne un seul marin disponible, affecté à Navigation et sans solde impayée. Le meilleur niveau admissible départage les marins. Deux compétences insuffisantes ne s’additionnent pas. Une prévision ou une modification d’escale est ponctuelle et peut être faite pendant une veille de navigation. Un marin occupé à une tâche incompatible ne peut pas prendre cette action.
+
+Le cap déjà engagé continue après une perte de qualification. Le prochain cap automatique est contrôlé au départ suivant. Le départ vers Port-Libre reste possible en mer et l’itinéraire enregistré reste consultable. Une nouvelle partie commence avec un capitaine à 15 en Navigation et à 0 dans les autres compétences. Une sauvegarde ancienne sans valeur de Navigation reçoit 60 pour conserver l’accès aux outils déjà utilisés. Les niveaux enregistrés sont conservés dans l’intervalle de 0 à 100.
+
+L’aperçu ordinaire utilise la distance et la vitesse actuelle. L’estimation avancée détaille aussi les ressources et les soldes sur le trajet simulé. La pêche, l’entretien, la consommation, les salaires, les améliorations et les bonus de vitesse conservent leurs règles. La taverne de Port-Libre propose un marin capable d’exercer toutes les capacités de navigation actuelles s’il est recruté et affecté au poste.

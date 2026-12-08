@@ -277,6 +277,21 @@ body[data-mode="play"] #playShell {
   #marketEconomyBody { grid-template-columns:1fr; }
   #tradeBookBack { margin-left:auto; }
 }
+
+#crewCapabilities { padding:0 0 10px; margin:0 0 10px; border-bottom:1px solid var(--line); }
+.captain-skills { display:grid; grid-template-columns:repeat(auto-fit,minmax(98px,1fr)); gap:5px; margin:5px 0 8px; }
+.captain-skills div { background:#122631; border:1px solid var(--line); border-radius:5px; padding:5px 7px; }
+.captain-skills dt { font-size:11px; color:var(--muted); }
+.captain-skills dd { margin:0; color:#f4dfb8; font-variant-numeric:tabular-nums; }
+.navigation-abilities { list-style:none; margin:6px 0 0; padding:0; }
+.navigation-abilities li { display:flex; flex-wrap:wrap; justify-content:space-between; gap:3px 8px; padding:4px 0; }
+.navigation-abilities li span, .sailor-capability { font-size:12px; }
+.ability-ready { color:#b8eee6; }
+.sailor-capability { display:block; margin:6px 0; }
+#expeditionCapabilityStatus { display:grid; gap:2px; margin:8px 0; font-size:12px; }
+#expeditionCapabilityStatus p { margin:0; }
+#mapCapabilityStatus { color:#f3c9a7; }
+#manualMissionBearing { color:#bfe7ff; width:auto; }
 /* END maritime-style */
 </style></head><body data-mode="play">
 <section id="playShell" aria-label="Archipel">
@@ -313,6 +328,7 @@ body[data-mode="play"] #playShell {
 <dialog id="expeditionDialog" aria-labelledby="expeditionTitle">
   <div class="row"><h2 id="expeditionTitle">Préparer l’expédition</h2><button data-close="expeditionDialog">Fermer ×</button></div>
   <p id="expeditionDestination" class="mission-target"></p>
+  <div id="expeditionCapabilityStatus" aria-label="Capacités de navigation"></div>
   <dl id="expeditionMetrics" class="expedition-metrics"></dl>
   <p id="expeditionWarning" class="expedition-warning" role="status" hidden></p>
   <div id="expeditionCargo"></div>
@@ -331,7 +347,7 @@ body[data-mode="play"] #playShell {
       <button id="voyageStop" type="button">Interrompre l’itinéraire</button>
     </div>
   </div>
-  <details class="forecast-notes"><summary>Hypothèses des estimations</summary>
+  <details id="expeditionForecastNotes" class="forecast-notes"><summary>Hypothèses des estimations</summary>
     <p>Étapes en ligne droite, avec une heure de jeu toutes les 4 secondes. Le calcul part d’une heure entière avant le prochain prélèvement et tient compte des compteurs déjà accumulés. Les escales, achats et changements d’affectation sont à la charge du capitaine. La pêche sur 24 h suppose que le navire reste en mer. L’autonomie indique le premier épuisement des vivres, même si la pêche peut ensuite les rétablir.</p>
   </details>
 </dialog>
@@ -427,6 +443,9 @@ body[data-mode="play"] #playShell {
       <button id="mapResume" type="button" hidden>Reprendre</button>
       <button id="mapStop" type="button" hidden>Stopper</button>
       <button id="mapVoyageResume" type="button" hidden>Reprendre l’itinéraire</button>
+      <small id="mapCapabilityStatus" role="status" hidden></small>
+      <small id="routeCapabilityStatus" hidden></small>
+      <small id="manualMissionBearing" hidden></small>
       <small id="mapMissionLegend" hidden><span class="settled">■ Port</span> · <span class="outpost">■ Comptoir</span> · <span class="map-mission">◆ Mission</span> · Trait pointillé = cap</small>
       <small id="mapHelp"></small>
     </div>
@@ -469,10 +488,10 @@ body[data-mode="play"] #playShell {
   <p id="saveTransferStatus" role="status"></p>
 </details></div></div></aside></div></main><div id="labDialogs"><dialog id="marketDialog" aria-labelledby="marketTitle"><div class="row"><h2 id="marketTitle">Marché</h2><button data-close="marketDialog" aria-label="Fermer le marché">Fermer ×</button></div><p id="marketBalance" class="muted"></p>
         <details id="marketEconomy"><summary>Production, besoins et arrivages</summary><div id="marketEconomyBody"></div></details>
-        <button id="marketTradeBook" type="button">Carnet des marchés</button><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><div id="crewContent"></div></dialog></div><script>
+        <button id="marketTradeBook" type="button">Carnet des marchés</button><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><section id="crewCapabilities" aria-label="Compétences et capacités"></section><div id="crewContent"></div></dialog></div><script>
 'use strict';
 const $=id=>document.getElementById(id), map=$('map'), local=$('local'), ctx=map.getContext('2d'), lx=local.getContext('2d');
-const CONFIG={projectName:'Archipel',version:'0.9',tickMs:4000,walkMs:180,shipSpeed:24,npcSpeed:1.25,foodPersonHours:24,wagePerDay:3,hireCost:30,repairThreshold:90,repairWood:2};
+const CONFIG={projectName:'Archipel',version:'0.9.1',tickMs:4000,walkMs:180,shipSpeed:24,npcSpeed:1.25,foodPersonHours:24,wagePerDay:3,hireCost:30,repairThreshold:90,repairWood:2};
 $('version').textContent='v'+CONFIG.version;$('projectName').textContent=CONFIG.projectName.toUpperCase();document.title=CONFIG.projectName+' — '+CONFIG.version;$('clockHelp').textContent=`Simulation locale : ${CONFIG.tickMs/1000} s réelles = 1 h de jeu ; une journée = ${CONFIG.tickMs*24/1000} s. Aucun serveur ni progression page fermée.`;
 const ASSETS={"grass":{"file":"grass.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABcElEQVR4nN2ZuQ3CMBSGXyQkCo4WiYIFmIAF6Jgg8zEBHQswAQtQINFyFFRQRA8ZY4L9/A6HrwInsfn++EqowJBlvXrg5+16U1n8hp5Foyg+Xwyd0qZMOwjVxsLi7+x3VwDQC0KlkRhxH60gRCuniPtIByFSKYe4j1QQrJVJiPtwB5FdibuUSYr7cAVBvjj1bk/7EwAAON5P1CaD5AaRfFEp4j7UIKJP1hjfHKQG8fOkksXbeldsEF8PdlXc51cQH4Uli+fwLYjXlxxxrYmOAz+IalmvHqPxAAAAZvO0RaFL4i6HfbN1uZxv7z2AGkRXcMUBml4QnAP+LYiQOB5rXQVKCCJnmLWJI1H7AIsgpMWRpJ1gCT2ijRRxhPQsUFoQFHEk62nQOogccYTlfUBOEJSxziGOsN261CCsxRH2visxNCTEEbHByxGEpDgiPntRgtAQR9Sm75ggNMUR9fUrFISFOGK2k3GDsBAvBvd/BQueZmofyMTAFXsAAAAASUVORK5CYII="},"sand":{"file":"sand.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeUlEQVR4nN2ZO3LCMBRFr2eSKkOGMiV99uGOLh3LYANsgGXQpUvHPuhTpsyQSZXCKTKPkYVtpKf3kXMq8OeJc5H8kRo40m7WHX0+Ht4aj99w59Eoie9ensPNHWAfhGljI+I9dq8nAHZBmDSSIh5jFYRqcY54jHYQKkUlxGO0ghAtpiEeIx1EcZHwVqYpHiMVBPvk3H/78+cJALC8/+A2OUhpENkn1SIeww0i+WCL8S1BbhA3D6pZfKp3pQYxunOu4jG3grjaWLN4CWNBXL6UiFtd6CSIg2jazbpbPD4AALbtKqvYnMRD9sd3AMDX+bvfA7hBzIVQHPjrBYPXgP8WxJA47Zu8C9QQRMkwmxInkp4DPILQFieyngRr6BFT5IgTrHeB2oLgiBNFb4PeQZSIEyLzASVBcMa6hDghNiOUG4S3OCE+J6gxNDTECbVZYYkgNMUJ9XUBThAW4oTZylBKEJbihPmC5FAQHuKEy4os0A/CQ7wawnUFD34BYfsgCmmjO/YAAAAASUVORK5CYII="},"street":{"file":"street.png","width":64,"height":32,"anchor":[32,16],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAgCAYAAACinX6EAAABeElEQVR4nN2Zu07DMBSG/0hsCITKS7AxMHftVql71aer2JHYWJkZ2PoSIETVOR2qUzkmSe3jc3H4pjaX435/7VzsBo4s1suWPr89vzYev+HKo1ES38yfws0tYB+EaWMD4h227x8A7IIwaSRFPMYqCNXiHPEY7SBUikqIx2gFIVpMQzxGOojiIuGtTFM8RioI9sm5//b97A4A8PX9w22yl9Igsk+qRTyGG0TywRbjW4LcIC4eVLP4WO9KDWJw51TFYy4F8WdjzeIlDAVx/lIibnWhkyAOolmsl+3N7TUAYPX4kFVsSuIhL587AMD+99DtAdwgpkIoDpx6Qe814L8F0SdO+0bvAjUEUTLMxsSJpOcAjyC0xYmsJ8EaesQYOeIE612gtiA44kTR26B3ECXihMh8QEkQnLEuIU6IzQjlBuEtTojPCWoMDQ1xQm1WWCIITXFCfV2AE4SFOGG2MpQShKU4Yb4g2ReEhzjhsiILdIPwEK+GcF3BgyM1lx/YTcJcoQAAAABJRU5ErkJggg=="},"market":{"file":"market.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADeElEQVR4nO2av2uTQRjHv0lrWwwUSURpVYS3q+CUCg1xqKC7INilQkoLLo5dOohIF0cXQenQLu3gP6CDg6EOxg5C1wZKwKmpRSi0aBOH+KSXN+/75u7e5+4c7rP0JU3f3Pdzz/16U8Dj8Xg87pgtFduzpWLb1ednXX0w0AkfdW0TZwJmS8X2SvFG32u22+FEQDj8XCHX8zubIqwLiOp5oCMhLMJGe6wKiAsvYluCNQEy4QmbEqwIUAlP2JJgXIBOeMKGhGETNwXOG6wbnpgr5LDZPO6556ftWiZt+wgjAtL0ehRUCaIILgnsQ4A7vIiJIcFaARS+Xj8EAARBPtX93jd/9r12Qbh+ULrdJ+HD9nelymAREB7vFJxDxMbrp9LvnX/2Rvn+qQUklTynCFOkEiA73tOK2HixDgDYa//BVCa6yfPPnyjdk9ASIJZ8vX4oHUhXxLXrFwEAe41f3euktqmsEMoCwr0eBHnlQKIIcWbnQkWC0jIYV/JBkO+KIBkyBEG+u7ZzI7tMSguQGe+6IjhR3SsMHAI649317K+yfU4UkHa8uxQhu32OFZA03gG1UGlF3Ft41Pmp9Ff9REmIFfDvjbEnOhciVBAn15PTFsZGs5HDQGqpkDna6oQaNFFGnQUG8Rsj3euT0xa+fNtJzKh0cDAhYrXWYNsLUK/LBCeUNkLDQxlUZiawWm0A4BsaaRHL/c7VIewcyPer1lZ4qTwJAM5FhIPrkOow5EoER3CC5XmAKMLk0ZgzOMH6RGipPJlYDUC/CBnCS1phPIvdozPcupReAsszwbXqfvd6qTzZEVFrYLXWiP0bOjckrQCbzeOemT03ChTGs3j36jFHswEwVgBJWCjfBCA3PwCdkFESxOCF8Symrozh5cpDruZ2YX8qvFbd16oIQux1Ez0extgXI6oVEZ7gdo/OjAYnjAkgBokAzsNzzewqGBcQB4l4W/3hJDjh9H+EgM722iXOBbjG2RDQZXF5CwBYNkGAooCPn79mgOk2AFRmJlgaoMLi8lZi8J2DFgBqpxzKFXB+czsixB6/HBNeJzihPQREEZmhEVRmJno2QByY6PEwqecAUyJMByfYJkEbFcEZnGBfBUyIMBGcMLYMhkXoYDI4YXwfoLNq2AhOWNsIyYiwGZxwthG/f3e675tbm8H/G6JEeDwej8fj8djgLxdJ7rS++Z55AAAAAElFTkSuQmCC"},"tavern":{"file":"tavern.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADdElEQVR4nO2av2uTQRjHv0lqWxCqEFGSRVqHdhCcUqEhGTIorg7iokMlARfHLjrp5ugiGLroUvoPBEUcWuqgZhA6JEtKF1061K1F2jikz9vL+yt39z5353CfKeTHm/t+7p778SaAx+PxeNzRqFaGjWpl6Or7866+GBiFj3tsE2cCGtXKcOFeM/Kc7XY4ERAJP18fe82mCOsC4noewEhCSISN9lgVkBhexLIEawKkwhMWJVgRoBSesCTBuACt8IQFCVMmLgqcN1g7PDFfB/a2xq75Zed7LmPzAowIyNTrcdBIEERwSWAvAfbwIgZKgnUEUPhBrw8AWFhazHS9C3ufU1+/W70VkfBx56fSyGAREK53Cs4h4v2bp9LvffzsrfL1MwtIG/KcIkyRSYBsvXOIuFSKfubP777ydcJoCRCH/KDXlw6URUT75YvE1x40H421TWWFUF4FqNfFeh/0+kEoGRaWFoPPiTO7KmLwcBtlr6EkIGnIi4FURdDazo2sBGkBMvWuK0KXzfaH6JOKe4WJc4BOvdua/ZNKQGX7nCog3OtB3UIulNNlUHL7nCggrd4BtVAcIhJ7W4E4CYkCzt6YeKJzJUIaYXI9Oj7F7Ew+tgyk1kuZo61OqEkT5aSzQBx/MR08Pjo+xdcf3dSMSgcHEyIGnXamvcAYZ70uE5xQ2glOFXJYXSnhXacNgK80MiMM99vXCugeyPer1la4VSsDgHsRoeA6ZDoMORPBEJxguR8gijB6NGYMTrDeEWrVyqmjAYiKkCK0pBXn8tg9PMHNy9klsNwTXN/eDx63amW0amUMOu3RDJ8AnRtSV4C9rbGZ/eIMUJzLo/36IUezATCOAJLwpHYdgNz8AGAUME6CELw4l8eNq7N49fw+V3MD2O8Kr2/va42IAKHXTfR4GGM/jCiPiNAEt3t4YjQ4YUwAMUkEgCA818yugnEBSQQitn85CU44/Y8QMNpeu8S5ANc4KwFdmmsbAMCyCQIUBXza+pYDlocAsLpSYmmACs21jdTg3YNTANROOZRHwPnF7YgQe/xKQnid4IR2CYgicoVprK6UxjZAHJjo8TCZ5wBTIkwHJ9gmQRsjgjM4wb4KmBBhIjhhbBkMi9DBZHDC+D5AZ9WwEZywthGSEWEzOOFsI36nvhz55dZm8P+GOBEej8fj8Xg8NvgHJ8/a4BU8sFAAAAAASUVORK5CYII="},"yard":{"file":"yard.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADsUlEQVR4nO2avU9TURjGnxYEEhNiUrGhkjg03TQugKZNHTro7qQLA4aqC06yMBoXnXTBj7C4wL+gg4OEhigdiGyEgcSakELCRDQCdahve+73OeeeD4fzW3pb6L3ned7nPefcC4DD4XA47FGrTHVqlamOretnbV0Y6IoPOzaJNQNqlanO/ZuXA5+ZHocVA/ziJ8cGPT8zaYRxA8IqD3RN8BthYjxGDYgSz2LaBGMG8IgnTJpgxAAR8YQpE7QbICOeMGFCRsdJgf6Ak8SvbLQ8QsPYbJ943n9e/6Zs3FoSQFWXrbwfnSuEcgPSRD4JHSbEZ08QEr+zuw8AKBXzqc631T4OfHaOOb5TuR4w4eP6llB7KDHA3+8kXIURH14/5v7dmfkl4fOnNiAu8iqN0EWqOYC330vFPErFPHZ293tmyPDkzXfP+5fP30qfi5BKABv5nd197sqmSQSJp9eJwwaArglPFx96xiayTAqvp2FVl414Uhq22seBOYBNwcRhwyN+Zn4JfzAEgH+vINQCUZGXjXipmA9scpKgygPAj1w50BbsWHnOx20AT7+r6vUoqOcnDht49egaAPReCdG9QuIcINPvOmZ/dsKj2PvFE5Njg71k0fijWiLWAH/Vqbp0nIQqI8LEJ0FJYI0IMyGyBVT2e9rWING84qMIa4nIBPxzK/KOTqa6aRIhKp6dXH/9PsPIcDa0DbiWCp5bWxlRPMugKLQMAl3hjc1mrEahfYAOI3ieB/BCVecRTghdeXAgg9nyON6ttQCoa420sHG/kR9A84C/rlLW16sFALBuhF+4DKmyZ8sIFcIJJc3HGqHz1lilcELpE6F6tRCbBiBoBA/+JS03msX20SmuXkhvgpJngstre73jerWAerWAlY0WVjZakd+hzVHcCrDZPvHM7OeHgdxoFu9f3FMxbAAKE0AmPKheAcA3PwBdkWEmsMJzo1kUL43g2eJdVcPtofyp8PLanlQiCLbqOiruR+kcwCKaCP8Et310qlU4oc0AIskIoC9e1cwugnYDougb8dOKcMLq/wgB3e21TawbYBtrLSDL3MIqACjZBAGCBnz68jUDTHcAYLY8rmQAIswtrMYKbx6cAaBx8iGcgP7JzRjBVvxihHgZ4YR0C7BGZAaGMFse92yAVKCj4n5SzwG6jNAtnFA2CZpIhErhhPJVQIcROoQT2pZBvxEy6BROaN8HyKwaJoQTxjZCPEaYFE5Y24jfvjUd+DOVSeH/DWFGOBwOh8PhcJjgL1LFEAuv+hLPAAAAAElFTkSuQmCC"},"cartographer":{"file":"cartographer.png","width":64,"height":64,"anchor":[32,45],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADnklEQVR4nO2aPUxTURiG3xYEEhMiwWjoUDU2nUiciqFNTWDQnUUH44ChhjRxcGBxdHNgMDENGhbDAEt3HSTaVBJrBxMmQlJhcCKBwQFioA7lu5ze33POPT8O95kupTk973O+83NvCyQkJCQk2GO2VOjOlgpdW5+ftvXBQC+837VJrAmYLRW6hWcPPa+Z7ocVAe7wYzPTff8zKcK4AL+RB3oS3CJM9MeogKDwLKYlGBPAE54wKcGIAJHwhCkJ2gXIhCdMSBjU0Shw0WHZ8MTYzDQON7f62vzcbKXi9o/QIiDOqPtBlcCKUCVB+RRQHZ5Fx5RQWgEUfndnHwCQy2djtfdn84vntUvM9YPSHY+Ej82fQpWhRIB7vlNwFSI+vFnkfu+T5zXh9mMLCCt5VSJqy2uR71l88Viq7VgCeOe7ChFswNrymudvWaQEsCW/u7PPHUjl1ACAar0DAJh09U1khxAW4B71XD4rHIgVwa7sPFTrHeBmCdV6B2/nbgEAastNTx95JQhtg0Eln8tnHREkg4dcPuvs7VFU6x0n9OSvphM+rK887XJXAM98V13iLFGBCffJMaoSIgXIzHedIngQOT6HCog7322K4D0+BwoIm++AWCgVItxbnczW5ychUMD5GwPv6EyKkDnksIvr8ckZRobTvtOAa6vgubWVGd2oHcPvXiCKvxhyro9PzvDtRzs0o9CNgw4RrZUN4bNAEDTqPMEJoYPQ4EAK88UJvFvZAKBuasSFLfe71wfQPuAfV6mjcKWcAQDrItzBZYh1M2RLhIrghJLnAawInbfGKoMTSp8IVcqZ0GoAvCJ4cG9p46NpbB+dYvJKfAlKngmuNvac60o5g0o5g9bKBlrnMvygG6iwHeBwc6tvZb88DIyPpvH+9SMV3QagsAJIwtPyDQB86wPQC+kngQ0+PprG7WsjePVyTlV3HZQ/FV5t7ElVBMGOuo4Rd6PtixHRinAvcNtHp1qDE9oEEFEigIvwqlZ2EbQLCMIR0fhtJThh9TdCQO94bRPrAmxjbQrIsrC0DgBKDkGAoIBPX7+ngKkuAMwXJ5R0QISFpfXQ4O2DMwDUTz6EK+CicTMi2BG/GhBeJjghPQVYEamBIcwXJ/oOQCrQMeJuYq8BukToDk4oWwRNVITK4ITyXUCHCB3BCW3boFuEDDqDE9rPATK7honghLGDEI8Ik8EJawfx+/emPF9fmwz+3+AnIiEhISEhISHBBP8A5ooIxp3MP6IAAAAASUVORK5CYII="},"tree":{"file":"tree.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAACYElEQVR4nO1aO04DMRAdEC1SGqQ0VBFNtk3DAYIoQKJBlNtyA84AJ6DlBhSp4AA0tLtdqjSR0kTiAEvllbVZ72c8b2yEn4QUhcSeefNmxuMNUUJCQkKCLhb5sgptg8FRiE1dBHy/farbo77h2OijSTlGLj4Us2zi/B86XaIggKibBCSCE2A77iIBqQJVAmxHbq8vWj+jTcIJYtE+GOdtEsrNrn5tSFgXe7gt6ingivz8/Kz+M2iqAaGC4DWgD2gS1AhY5MvKFX3OWiILkSIBPs4jWyT8JMiNvF0UidoLosQpEdYFHl7u4QPPIl9WviSIEtCWm3ZV98Esm0DaokgKNB03OevjfDMFiNznAh8VQA9CxokxRLQ5joR3F3BF38YQp8rNTt15IsU26HJwjOOIOUGUgCH92jgbKuJNeBHAZT4Gxw3EFKB1oSG9T/TD0FBw1chug/aGWtFHHIT+jAJQlyMsBWhGH30r5K2AdbGHGMlZl1MHxFJAkgiNu0CD0QT0sexjPEpNXYAMQ8YJ1AjrAmcqZI2RMT3dNeCOxKwaEOIpbhd87GEXwVhI8LUDciOkAakAiLRBbTVI7id2DtAiQXof0VkATQJiffFhCEUCat0glfzp7rKaZ1MiIiqLbf3+8/vXgT0SDz+6EP04/C9+JBUSiYDQBoQG/DdCN49Xh6fE7c+gz65eP+BFGqqAVucVvz8EMIa7jM8cCiimp63vI5UAUYB05JBKECcAZSxqXVFpaeSsdDpAcgtNhCQJ0DYjRQSyCKoNQ2PJ0DgDEAWYBl1EaDkcDTQKZkJCQkJCD34BGFEELWAVsn8AAAAASUVORK5CYII="},"stump":{"file":"stump.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAApUlEQVR4nO3UsQ3CQAwF0AOhKMoqDJARqKiyS4ZgF6pUGYEBMk+orkDiKG0E75W5SPb/hUsBAAAAAAAAAADgdx0yhs7TuL/7frs/wvc5RQ6rwa+Xc+uXvZTYIsIGzdO4fwj+Ylm3sBKOEUO+2d8XEHYDhr4ry7qVUto3oL4PfRe1VuwRrMFq0NZ7pNACqoygLX9/AxSQvUA2BWQvkE0B2QsAAAApnksoGN0xSq8xAAAAAElFTkSuQmCC"},"rock":{"file":"rock.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABmklEQVR4nO3ZPU7DQBQE4AFxAZQzkDoVkps0PoEL12m4AlSUVHAFGqpISUEuQOPGrZs0psoBIo6wVDYmxCHrnbcBaT4pUqQka+/sj+0XQERERERERERERERERERERNjmq4VLs9ylWe5OfS4AcBbzYPPV4mCnn1+WAIC312W084pyoDTL3c0sH/Tbdb3Bw92t2XmaB/DbqB+yrjfte6sQzi0abYR0PhazAEI73x19ALh/fDIJkx5AmuXOauQtQrhgNsbq+O7oW6LNgFjrnT0LaAE01/BQx4w+MwTqHlCUFbO5KCgBpFnuxuMrAGEh+Kx91iwwvQ84RlFW7Wu7/fD6LSME6lWgUZQVpsmk97O/hHJ72V0CXdNkMqjDo9Gl1/dDbpNNl8DQ0fZZCqHPCCffA0IwHpCCA+ib/qF8N8Sh/u0MYD0eUwKo63dGMz/0zQJmbYDWUFPjs1gO3asCuzBCuw9o63iGQVgwK4mxZkSzvJLk2qQsZl4T9A1idz+xrhBHKz/vC2Lf5hmzJA5E/l8A+AoCiN9ZERER+eYTpAacMgS/v3gAAAAASUVORK5CYII="},"food":{"file":"food.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABGklEQVR4nO3XvQ3CMBCGYQfBAjSwBg0DkCqrsAETsAGrpIIB0rAGNFmAAioiyzg2gftCwftISIgfx3c+/zkHAAAAAAAAAAAAAAAAAADGttlW9zGeU6gf0BfIejV3zbnN/v90qKV9lDaeCt6XS4QyCVNVw33C4MPP3qkKS7LMxkY/FnyfMBGqKpgoGo3JBV/W1+4Vo1oUJQkIO7u73JLBxcQSpkiCeQLCTg4p+0/a/5Z8EWzOrSvf+N2xWqi7EmW6sKRGZ2gl+NNlv5y9fG+1KJpOgVSnrLc3q6kg2VpyleCPrl/6fpJ2l1v3PqwAyy1x1HPAUyq4HOvzgOwcYN3R06EuFIehn12GhlDeBeQJcO7zJKhvggAAAH/tAVPkZRTfDN+HAAAAAElFTkSuQmCC"},"clue":{"file":"clue.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABKklEQVR4nO3YsW3CQBjF8ZeIBdgDaiRaKnqmyARMEGUCGlagSRWxQCQaGjICDUXECE6BPjAXR5Ccv+8s5f+rEBa+e8/Gd7IEAAAAAAAAAAAAAAAAAICL6XhYTcfDquQceiUGtdAvTwP7qpKkt/fdQ/RcQgdsCH5lvviQFFtEyEC3gqcii3Ad4LfBUxFFuJw4N3jKswjXAqT2SpB8inBbBWajvqTLpHOKsHPMRn2tNsf8ydW4L4M5RdSDewnbB9SLWD5Pvh3/3B/Ox9PfeArfCP0UKuJqNymyE2wSHdw8Fhm1Q4rcAevX7fnzanMsdvUlpwJO6/RpL9BWOFv+2t4Mud0Bl4nmFeEV3Lj/Bf5ahHdwE/YMuLeIqOAm/CGYFmGig3dGF16LAQD+qy/cVnwb71RL2AAAAABJRU5ErkJggg=="},"clue_empty":{"file":"clue_empty.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABJElEQVR4nO3YO27CQBSF4ROUldAj9yhdKhqkbIoV0LGCVEgUyQaiKK2VnqwjlWm4xAyOeIzvHUv8X4Ww8Mw5Np6RJQAAAAAAAAAAAAAAAAAAXMymk2Y2nTQl5/BYYlAL/TJ/sq8aSXr//H6InkvogB3Bj6w3H5JiiwgZ6FzwVGQRrgNcGzwVUYTLiXODpzyLcC1A6q8EyacIt1WgqsaS/iadU4Sdo6rGqutt/uRa3JfBnCLawb2E7QPaRawWzyfH375+D8fT33gK3wj9FyriancpshPsEh3cjIqMOiBF7oDl68/hc11vi119yamA/TrdSP3d2rb89b0ZcrsDWhPNKsIruHH/C9xahHdwE/YMuLSIqOAm/CGYFmGigw/GEF6LAQDu1Q5bgXsjiUO2BwAAAABJRU5ErkJggg=="},"captain":{"file":"captain.png","width":64,"height":64,"anchor":[32,53],"src":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAABnElEQVR4nO2asUoDQRCGN6K1L2Bj4xNESBGQIJhSSGOqYCf2NnmCNL6AnaSKTSBlhHAIKVLkCVJGX0BbwVjdscaTy7r7zyzs/1WXY3Zn9t+ZnbsjxhBCCCGEEEJSpCbprN5obna1XS7mIrHtSTiJmeQFEEkzl9TfBl0K0MnthQ/vTpzH9+5XxTVKCMikPjteRWghgk6GXPg2oYRIPgMgXQBVr4h54V0gRDYgO4FIGxz0zjedy5bzuPEkM/3hDBpjVA9C14MncZ9RCfDYvxL3CRfg9uzU6wzwHV9FVBmgwb6Uo/Ekk3LlhIgAx18/f9dvuqV2y4fRr3trREAWyZcABdAOQBsKoB2ANhRAOwBtKIB2ANpQAO0AtBF7GbIpe+bXQkSAl9cPCTf/QuSbYKvZKP2okc0XNRcbBMmfARRAOwBtkhdApQ3mXHTbxcH3+fauEkPyGQBtMfkO/7W7B0eHxXWVzfNoCokVlgF2esc4X07yJSByCNqp7mODAJYBoWsWdQaIvAv41C9q4Tmif5U1Zjcx0IsmhBBCCDHGmG+iE2SZJ7yrjgAAAABJRU5ErkJggg=="}};
 for(const a of Object.values(ASSETS)){a.image=new Image();a.image.onload=()=>{if(W&&scene)drawLocal()};a.image.src=a.src}
@@ -484,7 +503,7 @@ const SERVICES={
   cartographer:{label:'Cartographe',dialog:'chartDialog',x:4,y:4,entry:{x:4,y:5}}
 };
 const UPGRADES={sails:{label:'Voiles',cost:65,wood:3,iron:0,desc:'Vitesse +20 % par niveau'},cargo:{label:'Cale',cost:45,wood:5,iron:0,desc:'Capacité +20 unités par niveau'},quarters:{label:'Quartiers d’équipage',cost:60,wood:4,iron:0,desc:'+2 places de marin par niveau'},lookout:{label:'Vigie',cost:40,wood:3,iron:0,desc:'Portée de découverte +15 unités par niveau'}};
-const GOODS=['wood','food','iron'], NAMES={wood:'Bois',food:'Vivres',iron:'Fer'}, BASE={wood:8,food:5,iron:13}, SIZE=240, VISION=65, KEY='archipel-mvp-v4', LEGACY_KEYS=['archipel-mvp-v3','archipel-mvp-v2','archipel-mvp-v1'];
+const GOODS=['wood','food','iron'], NAMES={wood:'Bois',food:'Vivres',iron:'Fer'}, BASE={wood:8,food:5,iron:13}, SIZE=240, VISION=65, KEY='archipel-mvp-v5', LEGACY_KEYS=['archipel-mvp-v4','archipel-mvp-v3','archipel-mvp-v2','archipel-mvp-v1'];
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 function rng(s){let a=hash(s);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return((t^(t>>>14))>>>0)/4294967296}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -503,14 +522,20 @@ function syncCrew(){W.ship.crew=members().length}
 function lookoutBonus(){return Math.round(bestSkill('lookout')*.2)}
 function fishHours(m){return 18-m.skills.fishing*.12}
 function gain(m,k,n=1){m.experience[k]=(m.experience[k]||0)+n;while(m.experience[k]>=10&&m.skills[k]<100){m.experience[k]-=10;m.skills[k]++}if(m.skills[k]>=100)m.experience[k]=0}
-function candidates(p){W.hirePools??={};if(!W.hirePools[p.id]){W.hirePools[p.id]={serial:3,people:[0,1,2].map(n=>makeSailor(p.id+'-'+n,p.id+'-'+n))}}return W.hirePools[p.id]}
-function setRole(id,role){let m=members().find(m=>m.id===id);if(!m||!Object.hasOwn(ROLES,role)||m.role===role)return;m.role=role;m.work=0;msg(m.name+' : '+ROLES[role]+'.');reveal();render();save(false)}
+function candidates(port) {
+  W.hirePools??={};
+  if(W.hirePools[port.id])return ensurePortLibreNavigator(W.hirePools[port.id],port);
+  const pool={serial:3,people:[0,1,2].map(n=>makeSailor(port.id+'-'+n,port.id+'-'+n))};
+  W.hirePools[port.id]=pool;
+  return ensurePortLibreNavigator(pool,port,pool.people[0]);
+}
+function setRole(id,role){let m=members().find(m=>m.id===id);if(!m||!Object.hasOwn(ROLES,role)||m.role===role)return;m.role=role;m.work=0;showCourseNotice();msg(m.name+' : '+ROLES[role]+'.');reveal();render();save(false)}
 function normalize(){let s=W.ship;normalizeFittings(s);
  const occupied=Object.values(fittingSlots).find(slot=>s.deckPosition&&sameDeckTile(slot,s.deckPosition));
  if(occupied)s.deckPosition={...occupied.access};
  if(!isDeckWalkable(s.deckPosition))s.deckPosition={...deckStart};s.upgrades={sails:0,cargo:0,quarters:0,lookout:0,...s.upgrades};W.cartography??={surveyed:{...W.seen},sold:{},purchased:{}};W.cartography.surveyed??={...W.seen};W.cartography.sold??={};W.cartography.purchased??={};W.contracts??={active:null,completed:{}};W.contracts.completed??={};pendingService=null;if(!Array.isArray(s.sailors)){s.sailors=Array.from({length:Math.max(0,Number(s.crew)||0)},(_,n)=>makeSailor('legacy-'+n,'legacy-'+n))}for(let m of s.sailors){m.skills.repair??=m.skills.maintenance??20;m.skills.harvest??=m.skills.gathering??20;m.role=Object.hasOwn(ROLES,m.role)?m.role:'rest';m.work??=0;m.wageHours??=0;m.debt??=0;m.experience??={};m.contribution={food:0,wood:0,harvest:0,repair:0,...m.contribution}}W.hirePools??={};syncCrew();}
 function level(k,ship=W.ship){return ship.upgrades?.[k]||0}function vision(){return VISION+15*level('lookout')+lookoutBonus()}function crewLimit(){return fittingCrewLimit()}
-function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalize();rebuildChart();$('seed').value=seed;generate(0,0);normalizeMissions();normalizeVoyage();normalizeEconomy();const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
+function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalizeCaptain();normalize();showCourseNotice();rebuildChart();$('seed').value=seed;generate(0,0);normalizeMissions();normalizeVoyage();normalizeEconomy();const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
 function appendOutpost(cx, cy, islands) {
   const blockX = Math.floor(cx / 2), blockY = Math.floor(cy / 2);
   const candidates = [
@@ -550,7 +575,7 @@ function reveal(){let p=W.ship,cx=Math.floor(p.x/SIZE),cy=Math.floor(p.y/SIZE);f
 function price(p,g,side){let v=BASE[g]*Math.sqrt(40/Math.max(1,p.stock[g]));return Math.max(1,side==='buy'?Math.ceil(clamp(v,BASE[g]*.45,BASE[g]*3)*1.12):Math.floor(clamp(v,BASE[g]*.45,BASE[g]*3)*.88))}
 function near(){return all().find(i=>W.seen[i.id]&&dist(i,W.ship)<5)}function docked(){return !W.ship.target?near():null}function servicePort(){let p=docked();return p?.port&&(!scene||scene===p.id)?p:null}function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}function capacity(ship=W.ship){return 65+20*level('cargo',ship)}function trade(g,side){let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);render();save(false)}
 function move(o,t,speed){let d=dist(o,t);if(d<=speed){o.x=t.x;o.y=t.y;return true}o.x+=(t.x-o.x)*speed/d;o.y+=(t.y-o.y)*speed/d;return false}
-function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.target);if(dist(n,p)<0.001){n.at=p.id;n.target=null;if(n.goods){let v=price(p,n.goods,'sell')*n.qty;p.stock[n.goods]+=n.qty;n.gold+=v;W.stats.npcTrades++;recordMarketFlow(p.id,{kind:'merchant',direction:'in',good:n.goods,qty:n.qty,shipName:n.name,counterpart:n.fromId,value:v});msg(`${n.name} livre ${n.qty} ${NAMES[n.goods].toLowerCase()} à ${p.name}.`);n.goods=null;n.qty=0}n.wait=2}return}let src=island(n.at),best=null;for(let dst of pactPorts())if(dst.id!==src.id)for(let g of GOODS){let q=Math.min(12,Math.max(0,src.stock[g]-12),Math.floor(n.gold/price(src,g,'buy')));let margin=q*(price(dst,g,'sell')-price(src,g,'buy'))-Math.ceil(dist(src,dst)/20);if(q>0&&margin>0&&(!best||margin>best.margin))best={dst,g,q,margin}}if(best){n.gold-=best.q*price(src,best.g,'buy');src.stock[best.g]-=best.q;n.goods=best.g;n.qty=best.q;n.fromId=src.id;n.target=best.dst.id;n.at=null}else{n.wait=4}}
+function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.target);if(dist(n,p)<0.001){n.at=p.id;n.target=null;if(n.goods){let v=price(p,n.goods,'sell')*n.qty;p.stock[n.goods]+=n.qty;n.gold+=v;W.stats.npcTrades++;recordMarketFlow(p.id,{kind:'merchant',direction:'in',good:n.goods,qty:n.qty,shipName:n.name,counterpart:n.fromId,value:v});msg(`${n.name} livre ${n.qty} ${NAMES[n.goods].toLowerCase()} à ${p.name}.`);n.goods=null;n.qty=0}n.wait=2}return}if(!merchantCanNavigate(n))return;let src=island(n.at),best=null;for(let dst of pactPorts())if(dst.id!==src.id)for(let g of GOODS){let q=Math.min(12,Math.max(0,src.stock[g]-12),Math.floor(n.gold/price(src,g,'buy')));let margin=q*(price(dst,g,'sell')-price(src,g,'buy'))-Math.ceil(dist(src,dst)/20);if(q>0&&margin>0&&(!best||margin>best.margin))best={dst,g,q,margin}}if(best){n.gold-=best.q*price(src,best.g,'buy');src.stock[best.g]-=best.q;n.goods=best.g;n.qty=best.q;n.fromId=src.id;n.target=best.dst.id;n.at=null}else{n.wait=4}}
 function advanceNavigation(dt) {
   const ship=W.ship, target=ship.target;
   let arrived=false;
@@ -592,7 +617,7 @@ function repair() {
   msg('Réparation de la coque : '+cost+' bois.');
   render();
 }
-function recruit(id){let s=W.ship,p=servicePort();if(!p||s.gold<CONFIG.hireCost||s.crew>=crewLimit())return;let pool=candidates(p),i=pool.people.findIndex(m=>m.id===id);if(i<0)return;let m=pool.people.splice(i,1)[0];s.gold-=CONFIG.hireCost;s.sailors.push(m);syncCrew();let serial=pool.serial++;pool.people.push(makeSailor(p.id+'-'+serial,p.id+'-'+serial));msg(m.name+' rejoint l’équipage. Affectez-lui une tâche.');render();save(false)}
+function recruit(id){let s=W.ship,p=servicePort();if(!p||s.gold<CONFIG.hireCost||s.crew>=crewLimit())return;let pool=candidates(p),i=pool.people.findIndex(m=>m.id===id);if(i<0)return;let m=pool.people.splice(i,1)[0];s.gold-=CONFIG.hireCost;s.sailors.push(m);syncCrew();let serial=pool.serial++;const candidate=makeSailor(p.id+'-'+serial,p.id+'-'+serial);pool.people.push(candidate);ensurePortLibreNavigator(pool,p,candidate);msg(m.name+' rejoint l’équipage. Affectez-lui une tâche.');render();save(false)}
 function addTestSailor(){let s=W.ship;if(members().length>=crewLimit())return;let id='test-'+Date.now();let m=makeSailor(id,id);m.name='Marin test';m.specialty='fishing';m.skills={navigation:1,fishing:3,lookout:1,repair:2,harvest:1};s.sailors.push(m);syncCrew();msg('Un marin de test rejoint gratuitement l’équipage pour valider l’autonomie.');render();save(false)}
 function dismiss(id){let s=W.ship,m=members().find(m=>m.id===id);if(!servicePort()||!m||m.debt||!confirm('Libérer '+m.name+' de son engagement ?'))return;s.sailors=s.sailors.filter(a=>a.id!==id);syncCrew();msg(m.name+' quitte l’équipage au port.');render();save(false)}
 function land(){let i=docked();if(!i)return;W.ship.target=null;resetDeck();scene=i.id;chartOnShore=false;localPos={x:0,y:0};path=[];pendingService=null;notice='';localGrid(i);msg('Débarquement : '+i.name);render()}
@@ -731,6 +756,7 @@ function loadWorld(raw) {
   try {
     W = next;
     W.ship.foodHours ??= 0;
+    normalizeCaptain({legacy:!next.captain});
     normalize();
     for (const [key, list] of Object.entries(W.chunks)) {
       const [x,y] = key.split(',').map(Number);
@@ -747,6 +773,7 @@ function loadWorld(raw) {
     path = [];
     notice = '';
     $('seed').value = W.seed;
+    showCourseNotice();
     render();
   } catch (error) {
     W = previous.world;
@@ -1072,42 +1099,12 @@ function knownPorts() {
     .sort((a,b) => Number(b.id === 'p0') - Number(a.id === 'p0') || a.name.localeCompare(b.name, 'fr'));
 }
 
-function setCourse(target,{route=false}={}) {
-  if(scene || !target || !Number.isFinite(target.x) || !Number.isFinite(target.y))return false;
-  if(!route)voyageInterrupt('manual');
-  const ship=W.ship;
-  ship.target=dist(ship,target)<.001?null:{x:target.x,y:target.y};
-  if(ship.target && target.port) {
-    ship.target.portId=target.id;
-    if(route)ship.target.route=true;
-    markMissionVoyage(target.id);
-    msg('Cap sur '+target.name+'.');
-  }
-  render();
-  save(false);
-  return true;
-}
-
-function headToPort(id) {
-  const port=portChoices().find(place=>place.id===id);
-  if(!port)return;
-  if(deckChartVisible())openChartDestination(port);
-  else setCourse(port);
-}
-
-function stopCourse() {
-  voyageInterrupt('stopped');
-  W.ship.target=null;
-  render();
-  save(false);
-}
-
 function sailingStatus() {
   const ship = W.ship, target = ship.target;
   const p = docked();
   if (!target) return p ? (p.port ? 'À quai · ' : 'Au mouillage · ') + p.name : 'En mer';
   const destination = target.portId && island(target.portId);
-  return (destination ? 'Cap sur ' + destination.name : 'Navigation en cours') +
+  return (destination ? 'Cap sur ' + destination.name : target.manual?'Cap manuel':'Navigation en cours') +
     ' · ' + Math.ceil(dist(ship, target) / navigationSpeed()) + ' s' + (paused ? ' · En pause' : '');
 }
 
@@ -1117,6 +1114,7 @@ function updateMaritime() {
   if ($('mapStatus').textContent !== status) $('mapStatus').textContent = status;
   $('mapStop').hidden = !W.ship.target;
   $('mapResume').hidden = !(paused && W.ship.target);
+  updateManualMissionBearing();
   if ($('knownPorts').hidden) return;
   const known = portChoices();
   if (known.length !== portRows.length || known.some((p,n) => portRows[n].id !== p.id || portRows[n].name !== p.name || portRows[n].mission!==p.mission)) {
@@ -1138,9 +1136,12 @@ function updateMaritime() {
     const p = known[n], {button, detail} = portRows[n];
     const eta = Math.ceil(dist(W.ship, p) / navigationSpeed());
     const here = current?.id === p.id, underway = W.ship.target?.portId === p.id;
-    const label = here ? 'À quai' : (underway ? 'En route · ' : '') + eta + ' s';
-    if (detail.textContent !== label) detail.textContent = label;
-    button.disabled = !!scene || here || underway;
+    const decision=courseDecision(p);
+    const canInspect=deckChartVisible();
+    const label=here?'À quai':underway?'En route · '+eta+' s':decision.allowed?eta+' s'
+      :canInspect?'Voir la destination':decision.message;
+    if(detail.textContent!==label)detail.textContent=label;
+    button.disabled=!!scene||(!canInspect&&(here||underway||!decision.allowed));
   }
 }
 
@@ -1260,8 +1261,13 @@ map.addEventListener('click', e => {
   }
   const label = mapLabels.findLast(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
   const point = best < 10 ? nearest : label?.island || nearest;
-  if(point?.port && deckChartVisible())openChartDestination(point);
-  else if(point || chartMode==='centered')setCourse(point||target);
+  if(deckChartVisible()) {
+    if(point?.port)openChartDestination(point);
+    else if(point)setCourse(point);
+  } else if(chartMode==='centered') {
+    if(point&&courseDecision(point).allowed)setCourse(point);
+    else setManualBearing(point||target);
+  }
 });
 const CELL_X = 42, CELL_Y = 21, TILE_SCALE = 84 / 64;
 const iso = (x,y) => ({x:(x-y)*CELL_X, y:(x+y)*CELL_Y});
@@ -1492,6 +1498,7 @@ function setMode(mode) {
   closeServices();
   if (fullscreenDialog.open) fullscreenDialog.close();
   uiMode=mode;
+  showCourseNotice();
   chartOnShore=false;
   resetDeck();
   const play=mode==='play';
@@ -1547,8 +1554,9 @@ function renderScene(p,service) {
   const position=ashore && usableLocalPosition(localGrid(ashore));
   const onResource=position && !ashore.port && ['tree','food','clue'].includes(position.kind);
   const canHarvest=position?.qty && !path.length && (position.kind==='clue'||canStow(position.kind==='tree'?'wood':'food'));
-  const bought=(!scene && !W.ship.target)?Object.keys(W.cartography.purchased)
+  const bought=(!game && !scene && !W.ship.target)?Object.keys(W.cartography.purchased)
     .filter(id=>!W.cartography.surveyed[id]&&island(id)):[];
+  const boughtCourse=bought.length?shipCapability(NAV_CAPS.autoCourse):null;
   $('maritimeSlot').classList.toggle('hide',!sailing);
   $('portStage').classList.toggle('hide',sailing||aboard);
   $('deckStage').classList.toggle('hide',!aboard);
@@ -1559,7 +1567,7 @@ function renderScene(p,service) {
     ? 'Carte de consultation. Remontez à bord pour prendre le cap.'
     : chartMode==='global'
       ? 'Faites glisser la carte pour l’explorer. Cliquez sur un repère connu pour prendre le cap.'
-      : 'Cliquez sur la carte pour prendre le cap. Les eaux sombres restent à explorer.';
+      : 'Touchez la carte pour tracer un cap manuel. Les eaux sombres restent à explorer.';
   if (aboard) {
     updateDeckInfo();
     updateDeckActors();
@@ -1576,7 +1584,7 @@ function renderScene(p,service) {
   }
 
   const nextKey=JSON.stringify([W.seed,uiMode,scene,sailing,aboard,p?.id,service?.id,position?.kind,
-    Boolean(canHarvest),Boolean(path.length),bought,W.quest,paused]);
+    Boolean(canHarvest),Boolean(path.length),bought,boughtCourse?.message,W.quest,paused]);
   if (nextKey===contextKey)return;
   contextKey=nextKey;
   const context=$('context');
@@ -1596,7 +1604,8 @@ function renderScene(p,service) {
     if (p) action(p.port?'Débarquer au port':'Débarquer sur l’île',land,false,game);
     for(const id of bought) {
       const i=island(id);
-      if(!game)action('Cap : '+i.name,()=>setCourse(i));
+      const button=action('Cap : '+i.name,()=>setCourse(i),!boughtCourse.allowed);
+      button.title=boughtCourse.message;
     }
   }
   if(service && !(ashore&&sailing)) {
@@ -1969,6 +1978,7 @@ function finishDeckWalk() {
   deckPending=null;
   if(station==='helm')closeDeck();
   else if(station==='chart'||station==='expedition') {
+    if(!shipCapability(NAV_CAPS.chart).allowed)return;
     deckView='chart';
     render();
     if(station==='expedition')openExpedition();
@@ -2441,8 +2451,8 @@ deckCanvas.addEventListener('click',e=>{
 function closeServices(){for(const id of [...sharedDialogs,...playDialogs])if($(id).open)$(id).close()}
 function openService(id){if(id!=='crewDialog'&&!servicePort())return;closeServices();$(id).showModal();refreshServices();if(id==='marketDialog')save(false)}
 function roleStatus(m){if(m.debt)return 'Solde impayée : travail suspendu ('+m.debt+' PO)';if(portShoreLeave())return 'En escale';let s=W.ship;switch(m.role){case 'fishing':return !docked()&&!scene?(canStow('food')?'Pêche en cours · '+Math.floor(m.work)+'/'+Math.ceil(fishHours(m))+' h':'Cale pleine'):'Pêche disponible en mer, même à l’arrêt';case 'navigation':return 'Bonus individuel +'+(m.skills.navigation*.25).toFixed(1)+' % (meilleur navigateur)';case 'lookout':return 'Portée individuelle +'+Math.round(m.skills.lookout*.2)+' u (meilleure vigie)';case 'repair':return s.hp>CONFIG.repairThreshold?'Coque en bon état':s.inv.wood<repairCost()?'Bois insuffisant':'Réparation · '+m.work+'/4 h';case 'harvest':return 'Aide à récolter 1 unité supplémentaire par action à terre';default:return 'Disponible, au repos'}}
-function crewCard(m,hire=false){let d=document.createElement('div');d.className='crew-card';let head=document.createElement('div');head.className='crew-head';let avatar=document.createElement('img');avatar.className='crew-avatar';avatar.alt='';avatar.src=CREW_ART[m.portrait%CREW_ART.length];let info=document.createElement('div');info.innerHTML='<b>'+esc(m.name)+'</b><br><small>Spécialité : '+SKILLS[m.specialty]+' · '+CONFIG.wagePerDay+' PO/jour</small>';head.append(avatar,info);d.append(head);let skills=document.createElement('div');skills.className='skills';for(let [k,label] of Object.entries(SKILLS)){let item=document.createElement('div');item.className='skill';item.innerHTML='<span>'+label+'</span><b>'+m.skills[k]+'</b>';skills.append(item)}d.append(skills);if(hire){d.append(b('Engager · '+CONFIG.hireCost+' PO',()=>recruit(m.id),W.ship.gold<CONFIG.hireCost||members().length>=crewLimit()));return d}let label=document.createElement('label');label.textContent='Affectation';let select=document.createElement('select');select.setAttribute('aria-label','Affectation de '+m.name);select.dataset.sailor=m.id;for(let [k,v] of Object.entries(ROLES)){let o=document.createElement('option');o.value=k;o.textContent=v;select.append(o)}select.value=m.role;select.onchange=()=>{let value=select.value;select.blur();setRole(m.id,value)};label.append(select);d.append(label);let status=document.createElement('p');status.className=m.debt?'bad':'good';status.textContent=roleStatus(m);d.append(status);let rep=document.createElement('small');rep.textContent='Bilan : '+(m.contribution.navigationHours||0)+' h à la navigation · '+m.contribution.food+' vivres pêchés · '+m.contribution.harvest+' ressources récoltées · '+m.contribution.repair+' % de coque restaurés';d.append(rep);if(servicePort()){let r=document.createElement('div');r.className='row';r.append(b('Libérer au port',()=>dismiss(m.id),!!m.debt));d.append(r)}return d}
-function refreshCrew(){let c=$('crewContent'),focus=document.activeElement?.dataset.sailor;if(focus&&c.contains(document.activeElement)){// Ne pas interrompre un choix dans le menu natif durant un tick.
+function crewCard(m,hire=false){let d=document.createElement('div');d.className='crew-card';let head=document.createElement('div');head.className='crew-head';let avatar=document.createElement('img');avatar.className='crew-avatar';avatar.alt='';avatar.src=CREW_ART[m.portrait%CREW_ART.length];let info=document.createElement('div');info.innerHTML='<b>'+esc(m.name)+'</b><br><small>Spécialité : '+SKILLS[m.specialty]+' · '+CONFIG.wagePerDay+' PO/jour</small>';head.append(avatar,info);d.append(head);let skills=document.createElement('div');skills.className='skills';for(let [k,label] of Object.entries(SKILLS)){let item=document.createElement('div');item.className='skill';item.innerHTML='<span>'+label+'</span><b>'+m.skills[k]+'</b>';skills.append(item)}d.append(skills,sailorNavigationPreview(m,hire));if(hire){d.append(b('Engager · '+CONFIG.hireCost+' PO',()=>recruit(m.id),W.ship.gold<CONFIG.hireCost||members().length>=crewLimit()));return d}let label=document.createElement('label');label.textContent='Affectation';let select=document.createElement('select');select.setAttribute('aria-label','Affectation de '+m.name);select.dataset.sailor=m.id;for(let [k,v] of Object.entries(ROLES)){let o=document.createElement('option');o.value=k;o.textContent=v;select.append(o)}select.value=m.role;select.onchange=()=>{let value=select.value;select.blur();setRole(m.id,value)};label.append(select);d.append(label);let status=document.createElement('p');status.className=m.debt?'bad':'good';status.textContent=roleStatus(m);d.append(status);let rep=document.createElement('small');rep.textContent='Bilan : '+(m.contribution.navigationHours||0)+' h à la navigation · '+m.contribution.food+' vivres pêchés · '+m.contribution.harvest+' ressources récoltées · '+m.contribution.repair+' % de coque restaurés';d.append(rep);if(servicePort()){let r=document.createElement('div');r.className='row';r.append(b('Libérer au port',()=>dismiss(m.id),!!m.debt));d.append(r)}return d}
+function refreshCrew(){renderCrewCapabilities();let c=$('crewContent'),focus=document.activeElement?.dataset.sailor;if(focus&&c.contains(document.activeElement)){// Ne pas interrompre un choix dans le menu natif durant un tick.
  return}c.replaceChildren();let ms=members(),paid=ms.filter(m=>!m.debt),fish=active('fishing').reduce((n,m)=>n+24/fishHours(m),0),cost=ms.length*CONFIG.wagePerDay;let p=document.createElement('div');p.innerHTML=`<p><b>${ms.length}/${crewLimit()} marins</b> · Solde ${cost} PO/jour · ${ms.length+1} vivres/jour</p><p class="muted">Pêche en mer : ~${fish.toFixed(1)} vivres/jour · Navigation +${(navBonus()*100).toFixed(1)} % · Vigie +${lookoutBonus()} u · ${paid.length} marin(s) sans arriéré.</p>${uiMode==='lab'?'<p class="muted">Pour tester l’autonomie, affectez un marin à Pêche ou Navigation puis avancez le temps.</p>':''}`;c.append(p);if(!ms.length){let info=document.createElement('div');info.className='crew-card';info.innerHTML='<b>Aucun marin recruté</b><p class="muted">Recrutez des marins dans la taverne d’un port.</p>';let row=document.createElement('div');row.className='row';if(servicePort())row.append(b('Ouvrir la taverne',()=>openService('recruitDialog')));if(uiMode==='lab')row.append(b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()));info.append(row);c.append(info)}for(let m of ms)c.append(crewCard(m))}
 
 function canUpgrade(k){let s=W.ship,u=UPGRADES[k],n=level(k);return !!servicePort()&&n<2&&s.gold>=u.cost*(n+1)&&s.inv.wood>=u.wood*(n+1)&&s.inv.iron>=u.iron*(n+1)}
@@ -2474,7 +2484,7 @@ function refreshYard(p) {
   }
   dialog.scrollTop=scroll;
 }
-function refreshChart(p){let c=$('chartContent'),offer=chartOffer(),s=W.ship,ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&island(id)&&!island(id).port);$('chartTitle').textContent='Cartographe — '+p.name;c.innerHTML=`<p>Votre trésorerie : ${s.gold} PO.</p><h3>Carte nautique</h3><p>${offer?'Une carte révèle une destination encore inconnue sur votre carte maritime. La visite reste à faire.':'Aucune nouvelle carte disponible.'}</p>`;if(offer)c.append(b('Acheter une carte (18 PO)',()=>buyChart(offer.id),s.gold<18));let div=document.createElement('div');div.className='upgrade';div.innerHTML=`<h3>Vendre ses relevés</h3><p>${ids.length} île(s) personnellement découverte(s), non vendue(s). Une seule vente par île.</p>`;div.append(b('Vendre les relevés ('+ids.length*12+' PO)',sellCharts,!ids.length));c.append(div);let known=Object.keys(W.cartography.purchased).filter(id=>island(id));if(known.length){let d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Destinations acquises</h3>';for(let id of known){let i=island(id),r=document.createElement('p');r.textContent=i.name+' — '+(W.cartography.surveyed[id]?'visitée':'à découvrir')+' · '+Math.round(dist(W.ship,i))+' unités';d.append(r);if(!scene)d.append(b('Naviguer vers '+i.name,()=>{closeServices();setCourse(i)}));}if(scene)d.append(document.createTextNode('Retournez à bord pour choisir le cap vers ces destinations.'));c.append(d)}}
+function refreshChart(p){let c=$('chartContent'),offer=chartOffer(),s=W.ship,ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&island(id)&&!island(id).port);$('chartTitle').textContent='Cartographe — '+p.name;c.innerHTML=`<p>Votre trésorerie : ${s.gold} PO.</p><h3>Carte nautique</h3><p>${offer?'Une carte révèle une destination encore inconnue sur votre carte maritime. La visite reste à faire.':'Aucune nouvelle carte disponible.'}</p>`;if(offer)c.append(b('Acheter une carte (18 PO)',()=>buyChart(offer.id),s.gold<18));let div=document.createElement('div');div.className='upgrade';div.innerHTML=`<h3>Vendre ses relevés</h3><p>${ids.length} île(s) personnellement découverte(s), non vendue(s). Une seule vente par île.</p>`;div.append(b('Vendre les relevés ('+ids.length*12+' PO)',sellCharts,!ids.length));c.append(div);let known=Object.keys(W.cartography.purchased).filter(id=>island(id));if(known.length){let d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Destinations acquises</h3>';for(let id of known){let i=island(id),r=document.createElement('p');r.textContent=i.name+' — '+(W.cartography.surveyed[id]?'visitée':'à découvrir')+' · '+Math.round(dist(W.ship,i))+' unités';d.append(r);if(!scene){let result=courseDecision(i);let row=b('Naviguer vers '+i.name,()=>{if(setCourse(i))closeServices()},!result.allowed);d.append(row);if(!result.allowed){let note=document.createElement('small');note.textContent=result.message;d.append(note)}}}if(scene)d.append(document.createTextNode('Retournez à bord pour choisir le cap vers ces destinations.'));c.append(d)}}
 function offerContract(p){if(p.outpost)return null;let dest=pactPorts().filter(i=>i.id!==p.id).sort((a,b)=>a.stock[p.prod]-b.stock[p.prod]||a.id.localeCompare(b.id))[0];return dest?{origin:p.id,destination:dest.id,good:p.prod,qty:5,reward:5*BASE[p.prod]+25}:null}
 function acceptContract(){let p=servicePort();if(!p||W.contracts.active||W.contracts.completed[p.id])return;let c=offerContract(p);if(!c)return;W.contracts.active=c;msg('Contrat accepté : livrer '+c.qty+' '+NAMES[c.good].toLowerCase()+' à '+island(c.destination).name+'.');render()}
 function deliverContract(){let p=servicePort(),c=W.contracts.active,s=W.ship;if(!p||!c||p.id!==c.destination||s.inv[c.good]<c.qty)return;s.inv[c.good]-=c.qty;p.stock[c.good]+=c.qty;recordMarketFlow(p.id,{kind:'delivery',good:c.good,qty:c.qty,missionTitle:'Contrat de transport'});s.gold+=c.reward;W.contracts.completed[c.origin]=true;W.contracts.active=null;msg('Contrat livré : '+c.reward+' PO.');render()}
@@ -2482,6 +2492,227 @@ function contractPanel(p){let c=W.contracts.active||offerContract(p),d=document.
 function refreshServices(){let p=servicePort(),s=W.ship;if($('crewDialog').open)refreshCrew();if(!p){for(let id of ['marketDialog','recruitDialog','yardDialog','chartDialog'])if($(id).open)$(id).close();return}if($('yardDialog').open)refreshYard(p);if($('chartDialog').open)refreshChart(p);if($('marketDialog').open){$('marketTitle').textContent='Marché — '+p.name;$('marketBalance').textContent=`Or : ${s.gold} PO · Cale : ${load()}/${capacity()} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}`;renderMarketEconomy(p);let m=$('market');let focused=document.activeElement?.dataset.trade; m.innerHTML='<table><thead><tr><th>Produit</th><th>Stock port</th><th>Votre cale</th><th>Achat / vente (unité)</th><th>Transaction</th></tr></thead><tbody></tbody></table>';let tb=m.querySelector('tbody');for(let g of GOODS){let tr=document.createElement('tr');tr.innerHTML=`<td>${NAMES[g]}</td><td>${p.stock[g]}</td><td>${s.inv[g]}</td><td>${price(p,g,'buy')} / ${price(p,g,'sell')} PO</td><td class="trade-buttons"></td>`;let buy=b('Acheter 5',()=>trade(g,'buy'),p.stock[g]<5||s.gold<5*price(p,g,'buy')||!canStow(g,5)),sell=b('Vendre 5',()=>trade(g,'sell'),s.inv[g]<5);buy.dataset.trade=g+'buy';sell.dataset.trade=g+'sell';tr.lastElementChild.append(buy,sell);tb.append(tr)}if(focused){let el=m.querySelector(`[data-trade="${focused}"]`);if(el&&!el.disabled)el.focus()}}if($('recruitDialog').open){$('recruitTitle').textContent='Taverne — '+p.name;let c=$('recruitContent');c.innerHTML=`<p>Choisissez un marin selon ses compétences. Une fois recruté, il est disponible dans la gestion d’équipage.</p><p class="muted">${members().length}/${crewLimit()} marins · ${s.gold} PO · ${CONFIG.hireCost} PO de recrutement · ${CONFIG.wagePerDay} PO/jour · 1 vivre/jour par marin.</p>`;for(let m of candidates(p).people)c.append(crewCard(m,true));if(!p.outpost)c.append(contractPanel(p))}}
 
 /* BEGIN maritime-script */
+const NAV_CAPS = {
+  chart: 'navigation.chart',
+  manual: 'navigation.manual',
+  home: 'navigation.home',
+  autoCourse: 'navigation.autoCourse',
+  plan: 'navigation.plan',
+  forecast: 'navigation.forecast'
+};
+
+const NAVIGATOR_REQUIREMENT = {skill: 'navigation', skillLabel: 'Navigation', assignment: 'navigation'};
+const CHART_TABLE_REQUIREMENT = {
+  station: 'chart', stationLabel: 'Table des cartes', equipment: 'chartTable', equipmentLabel: 'table des cartes'
+};
+
+const CAPABILITY_RULES = {
+  [NAV_CAPS.chart]: {mode: 'instant', task: 'navigation', ...CHART_TABLE_REQUIREMENT},
+  [NAV_CAPS.manual]: {mode: 'continuous', task: 'navigation'},
+  [NAV_CAPS.home]: {mode: 'continuous', task: 'navigation', safety: true},
+  [NAV_CAPS.autoCourse]: {
+    mode: 'continuous', task: 'navigation', ...NAVIGATOR_REQUIREMENT, minimum: 20
+  },
+  [NAV_CAPS.plan]: {
+    mode: 'instant', task: 'navigation', ...NAVIGATOR_REQUIREMENT, ...CHART_TABLE_REQUIREMENT, minimum: 40
+  },
+  [NAV_CAPS.forecast]: {
+    mode: 'instant', task: 'navigation', ...NAVIGATOR_REQUIREMENT, ...CHART_TABLE_REQUIREMENT, minimum: 60
+  }
+};
+
+function capabilityTaskCompatible(actor, rule) {
+  const active = actor.currentTask ?? (actor.kind === 'sailor' && actor.role !== 'rest' ? actor.role : null);
+  if (!active) return true;
+  const id = typeof active === 'string' ? active : active.id ?? active.capability;
+  const activeRule = Object.hasOwn(CAPABILITY_RULES, id) ? CAPABILITY_RULES[id] : null;
+  const mode = active.mode ?? activeRule?.mode ?? 'continuous';
+  const task = active.task ?? active.assignment ?? activeRule?.task ?? id;
+  return mode !== 'continuous' || task === rule.task;
+}
+
+function evaluateCapability(id, {actors = [], station = null, equipment = [], aboard = true} = {}) {
+  const rule = Object.hasOwn(CAPABILITY_RULES, id) ? CAPABILITY_RULES[id] : null;
+  const denied = (reason, message, candidate = null) => ({allowed: false, actor: null, reason, message, rule, candidate});
+
+  if (!rule) return denied('unknown', 'Cette capacité est inconnue.');
+  if (!aboard) return denied('unavailable', 'Remontez à bord pour utiliser cette capacité.');
+  if (rule.station && station !== rule.station) {
+    return denied('station', 'Rejoignez le poste « ' + (rule.stationLabel || rule.station) + ' ».');
+  }
+  if (rule.equipment && !equipment.includes(rule.equipment)) {
+    return denied('equipment', 'Équipement requis · ' + (rule.equipmentLabel || rule.equipment) + '.');
+  }
+
+  const skillName = rule.skillLabel || rule.skill;
+  const level = actor => Number.isFinite(actor.skills?.[rule.skill]) ? actor.skills[rule.skill] : 0;
+  const roster = actors.filter(actor => actor?.kind === 'captain' || actor?.kind === 'sailor');
+  if (!roster.length) return denied('unavailable', 'Aucun personnage ne peut prendre ce poste.');
+  roster.sort((a, b) => Number(b.kind === 'captain') - Number(a.kind === 'captain') ||
+    level(b) - level(a) || String(a.id).localeCompare(String(b.id), 'fr'));
+  if (rule.safety) return {allowed: true, actor: roster[0], reason: null, message: '', rule};
+
+  const skilled = rule.skill ? roster.filter(actor => level(actor) >= rule.minimum) : roster;
+  if (!skilled.length) return denied('skill', skillName + ' · Niveau ' + rule.minimum + ' requis.', roster[0]);
+
+  const assigned = skilled.filter(actor => actor.kind === 'captain' || !rule.assignment || actor.role === rule.assignment);
+  if (!assigned.length) {
+    return denied('assignment', 'Affectez un marin qualifié au poste « ' + (skillName || rule.assignment) + ' ».', skilled[0]);
+  }
+
+  const paid = assigned.filter(actor => actor.kind === 'captain' || !(actor.debt > 0));
+  if (!paid.length) return denied('unpaid', 'Réglez la solde du marin avant de lui déléguer cette action.', assigned[0]);
+
+  const actor = paid.find(member => member.available !== false && capabilityTaskCompatible(member, rule));
+  if (!actor) return denied('unavailable', 'Les personnages qualifiés sont occupés ou indisponibles.', paid[0]);
+  return {allowed: true, actor, reason: null, message: '', rule};
+}
+
+function shipCapability(id) {
+  const aboard = !scene;
+  const station = stations.chart;
+  const position = W.ship.deckPosition;
+  const atDeckTable = deckChartVisible() || (id === NAV_CAPS.chart && deckVisible());
+  const atChart = aboard && atDeckTable && position && station?.access && sameDeckTile(position, station.access);
+  const sailors = (W.ship.sailors || []).map(sailor => ({...sailor, kind: 'sailor'}));
+  return evaluateCapability(id, {
+    actors: [W.captain, ...sailors],
+    station: atChart ? 'chart' : null,
+    equipment: aboard && station ? ['chartTable'] : [],
+    aboard
+  });
+}
+
+function normalizeCaptain({legacy = false} = {}) {
+  const saved = W.captain;
+  const skills = {};
+  for (const skill of Object.keys(SKILLS)) {
+    const value = saved?.skills?.[skill];
+    const initial = skill === 'navigation' ? (legacy ? 60 : 15) : 0;
+    skills[skill] = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : initial;
+  }
+  W.captain = {
+    ...saved, id: saved?.id || 'captain', name: saved?.name || 'Capitaine', kind: 'captain',
+    skills, role: 'navigation', debt: 0, available: saved?.available !== false
+  };
+  return W.captain;
+}
+
+function merchantPilot(ship) {
+  if (Number.isFinite(ship.pilot?.skills?.navigation)) return ship.pilot;
+  const roll = rng(W.seed + '|merchant-pilot|' + ship.id);
+  const skills = Object.fromEntries(Object.keys(SKILLS).map(skill => [skill, 0]));
+  skills.navigation = 40 + Math.floor(roll() * 31);
+  ship.pilot = {
+    id: 'pilot:' + ship.id, name: 'Capitaine · ' + ship.name, kind: 'captain',
+    skills, role: 'navigation', debt: 0, available: true
+  };
+  return ship.pilot;
+}
+
+function ensurePortLibreNavigator(pool, port, newCandidate = null) {
+  if (port.id !== 'p0') return pool;
+  const minimum = Math.max(60, CAPABILITY_RULES[NAV_CAPS.autoCourse].minimum,
+    CAPABILITY_RULES[NAV_CAPS.plan].minimum, CAPABILITY_RULES[NAV_CAPS.forecast].minimum);
+  if (pool.people.some(sailor => sailor.skills?.navigation >= minimum)) return pool;
+
+  // Only a new candidate may be promoted; existing games keep their saved roster intact.
+  let candidate = newCandidate;
+  if (!candidate || !pool.people.includes(candidate)) {
+    const serial = Number.isInteger(pool.serial) ? pool.serial : pool.people.length;
+    const id = port.id + '-navigator-' + serial;
+    pool.serial = serial + 1;
+    candidate = makeSailor(id, id);
+    pool.people.push(candidate);
+  }
+  candidate.specialty = 'navigation';
+  candidate.skills.navigation = minimum;
+  return pool;
+}
+
+const MANUAL_COURSE_RANGE=240;
+
+function courseDecision(target) {
+  if(!target||!Number.isFinite(target.x)||!Number.isFinite(target.y)) {
+    return {allowed:false,actor:null,reason:'destination',message:'Destination invalide.'};
+  }
+  if(!target.id) {
+    const decision=shipCapability(NAV_CAPS.manual);
+    if(!decision.allowed)return decision;
+    if(dist(W.ship,target)>MANUAL_COURSE_RANGE+.0001) {
+      return {allowed:false,actor:null,reason:'range',
+        message:'Un cap manuel couvre au plus '+MANUAL_COURSE_RANGE+' unités à la fois.'};
+    }
+    return decision;
+  }
+  const place=island(target.id);
+  if(!place||(place.id!=='p0'&&!W.seen[place.id]&&!missionMapDestinations().some(port=>port.id===place.id))) {
+    return {allowed:false,actor:null,reason:'destination',message:'Ce lieu doit être connu pour y mettre automatiquement le cap.'};
+  }
+  return shipCapability(place.id==='p0'?NAV_CAPS.home:NAV_CAPS.autoCourse);
+}
+
+function showCourseNotice(message='') {
+  const notice=$('mapCapabilityStatus');
+  notice.textContent=message;
+  notice.hidden=!message;
+}
+
+function setCourse(target,{route=false}={}) {
+  if(route && (!target?.port || W.voyage.status!=='underway' || W.voyage.stops[0]!==target.id)) {
+    showCourseNotice('Cette destination n’est pas la prochaine étape de l’itinéraire.');
+    return false;
+  }
+  const decision=courseDecision(target);
+  if(!decision.allowed) {
+    showCourseNotice(decision.message);
+    return false;
+  }
+  const place=target.id?island(target.id):target;
+  if(!route)voyageInterrupt('manual');
+  const ship=W.ship;
+  ship.target=dist(ship,place)<.001?null:{x:place.x,y:place.y};
+  if(ship.target) {
+    if(place.port)ship.target.portId=place.id;
+    if(route)ship.target.route=true;
+    if(!place.id)ship.target.manual=true;
+    if(place.id) {
+      markMissionVoyage(place.id);
+      if(decision.actor)ship.target.plottedBy=decision.actor.name;
+      msg('Cap sur '+place.name+(ship.target.plottedBy?' · tracé par '+ship.target.plottedBy:'')+'.');
+    }
+  }
+  showCourseNotice();
+  render();
+  save(false);
+  return true;
+}
+
+function setManualBearing(target) {
+  const ship=W.ship, distance=dist(ship,target);
+  const fraction=distance>MANUAL_COURSE_RANGE?MANUAL_COURSE_RANGE/distance:1;
+  return setCourse({x:ship.x+(target.x-ship.x)*fraction,y:ship.y+(target.y-ship.y)*fraction});
+}
+
+function headToPort(id) {
+  const port=portChoices().find(place=>place.id===id);
+  if(!port)return;
+  if(deckChartVisible())openChartDestination(port);
+  else setCourse(port);
+}
+
+function stopCourse() {
+  voyageInterrupt('stopped');
+  W.ship.target=null;
+  showCourseNotice();
+  render();
+  save(false);
+}
+
+function merchantCanNavigate(ship) {
+  return evaluateCapability(NAV_CAPS.autoCourse,{actors:[merchantPilot(ship)]}).allowed;
+}
+
 const DAY_HOURS=24;
 
 function members(ship=W.ship) {
@@ -2848,7 +3079,7 @@ function saveVoyageEdit() {
 
 function voyageAddStop(id, {next = false} = {}) {
   const voyage = W.voyage;
-  if (voyage.status === 'underway' || !voyagePortKnown(id)) return false;
+  if (voyage.status === 'underway' || !voyagePortKnown(id) || !shipCapability(NAV_CAPS.plan).allowed) return false;
   if (voyage.status === 'completed') {
     voyage.status = 'draft';
     voyage.lastPortId = null;
@@ -2861,7 +3092,8 @@ function voyageAddStop(id, {next = false} = {}) {
 
 function voyageRemoveStop(index) {
   const voyage = W.voyage;
-  if (voyage.status === 'underway' || !Number.isInteger(index) || !voyage.stops[index]) return false;
+  if (voyage.status === 'underway' || !Number.isInteger(index) || !voyage.stops[index] ||
+      !shipCapability(NAV_CAPS.plan).allowed) return false;
   voyage.stops.splice(index, 1);
   if (!voyage.stops.length) {
     voyage.status = voyage.lastPortId ? 'completed' : 'draft';
@@ -2874,7 +3106,7 @@ function voyageMoveStop(index, delta) {
   const voyage = W.voyage;
   const to = index + delta;
   if (voyage.status === 'underway' || !Number.isInteger(index) || !Number.isInteger(delta) ||
-      !delta || !voyage.stops[index] || !voyage.stops[to]) return false;
+      !delta || !voyage.stops[index] || !voyage.stops[to] || !shipCapability(NAV_CAPS.plan).allowed) return false;
   const [id] = voyage.stops.splice(index, 1);
   voyage.stops.splice(to, 0, id);
   return saveVoyageEdit();
@@ -2931,93 +3163,113 @@ function withdrawMissionCourse(id) {
   }
 }
 
-const quietVoyageReport = () => {};
-
-function forecastVoyageHour(ship, traveling) {
-  const foodUsed = consumeShipProvisions(ship, quietVoyageReport);
-  const {fishCaught, wagesPaid, wagesDue, woodUsed, repairAmount} = crewTick(ship, {
-    atSea: traveling, traveling, report: quietVoyageReport
-  });
-  return {foodUsed, fishCaught, wages: wagesPaid, wagesDue, woodUsed, repairAmount};
-}
-
-function forecastVoyageProvisions() {
-  const ship = structuredClone(W.ship);
-  const day = DAY_HOURS;
-  const horizon = 365 * day;
-  const people = 1 + ship.crew;
-  let dailyFishing = 0;
-  let autonomyHours = ship.inv.food > 0 ? null : 0;
-  let hours = 0;
-  while (hours < day || (autonomyHours === null && hours < horizon)) {
-    // Once nobody can fish, the remaining supply depends only on the ration clock.
-    if (!ship.sailors.some(sailor => sailor.role === 'fishing' && sailor.debt <= ship.gold)) {
-      const personHours = ship.inv.food * CONFIG.foodPersonHours - (ship.foodHours || 0);
-      const emptyAt = hours + Math.ceil(personHours / people);
-      if (autonomyHours === null && emptyAt <= horizon) autonomyHours = emptyAt;
-      break;
-    }
-    const {fishCaught} = forecastVoyageHour(ship, true);
-    hours++;
-    if (hours <= day) dailyFishing += fishCaught;
-    if (ship.inv.food === 0 && autonomyHours === null) autonomyHours = hours;
-  }
-  return {autonomyHours, dailyConsumption: people * day / CONFIG.foodPersonHours, dailyFishing};
-}
-
-function forecastVoyage(stops = voyageStops()) {
-  const ship = structuredClone(W.ship);
-  const tickSeconds = CONFIG.tickMs / 1000;
-  let untilTick = tickSeconds;
+function previewVoyage(stops = voyageStops()) {
+  const speed = navigationSpeed();
   let origin = W.ship;
-  const result = {
-    distance: 0, legs: [], seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0,
-    foodExhausted: ship.inv.food === 0
-  };
-  for (const stop of stops) {
-    const leg = {
-      id: stop.id, name: stop.name, distance: dist(origin, stop),
-      seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0
-    };
-    let remaining = leg.distance;
-    while (remaining > 0) {
-      const speed = navigationSpeed(ship);
-      const secondsToPort = remaining / speed;
-      if (secondsToPort < untilTick - 1e-9) {
-        leg.seconds += secondsToPort;
-        untilTick -= secondsToPort;
+  let distance = 0;
+  const legs = stops.map(stop => {
+    const length = dist(origin, stop);
+    origin = stop;
+    distance += length;
+    return {id: stop.id, name: stop.name, distance: length, seconds: length / speed};
+  });
+  return {distance, legs, seconds: distance / speed};
+}
+
+var forecastVoyage = (() => {
+  const quietVoyageReport = () => {};
+
+  function forecastVoyageHour(ship, traveling) {
+    const foodUsed = consumeShipProvisions(ship, quietVoyageReport);
+    const {fishCaught, wagesPaid, wagesDue, woodUsed, repairAmount} = crewTick(ship, {
+      atSea: traveling, traveling, report: quietVoyageReport
+    });
+    return {foodUsed, fishCaught, wages: wagesPaid, wagesDue, woodUsed, repairAmount};
+  }
+
+  function forecastVoyageProvisions() {
+    const ship = structuredClone(W.ship);
+    const day = DAY_HOURS;
+    const horizon = 365 * day;
+    const people = 1 + ship.crew;
+    let dailyFishing = 0;
+    let autonomyHours = ship.inv.food > 0 ? null : 0;
+    let hours = 0;
+    while (hours < day || (autonomyHours === null && hours < horizon)) {
+      // Once nobody can fish, the remaining supply depends only on the ration clock.
+      if (!ship.sailors.some(sailor => sailor.role === 'fishing' && sailor.debt <= ship.gold)) {
+        const personHours = ship.inv.food * CONFIG.foodPersonHours - (ship.foodHours || 0);
+        const emptyAt = hours + Math.ceil(personHours / people);
+        if (autonomyHours === null && emptyAt <= horizon) autonomyHours = emptyAt;
         break;
       }
-
-      // An arrival on a tick feeds the crew at the quay, where they cannot fish.
-      const arrived = secondsToPort <= untilTick + 1e-9;
-      leg.seconds += arrived ? secondsToPort : untilTick;
-      remaining = arrived ? 0 : remaining - speed * untilTick;
-      untilTick = tickSeconds;
-      const hour = forecastVoyageHour(ship, !arrived);
-      leg.foodUsed += hour.foodUsed;
-      leg.fishCaught += hour.fishCaught;
-      leg.wages += hour.wages;
-      leg.wagesDue += hour.wagesDue;
-      leg.woodUsed += hour.woodUsed;
-      leg.repairAmount += hour.repairAmount;
-      if (ship.inv.food === 0) result.foodExhausted = true;
+      const {fishCaught} = forecastVoyageHour(ship, true);
+      hours++;
+      if (hours <= day) dailyFishing += fishCaught;
+      if (ship.inv.food === 0 && autonomyHours === null) autonomyHours = hours;
     }
-    result.legs.push(leg);
-    result.distance += leg.distance;
-    result.seconds += leg.seconds;
-    result.foodUsed += leg.foodUsed;
-    result.fishCaught += leg.fishCaught;
-    result.wages += leg.wages;
-    result.wagesDue += leg.wagesDue;
-    result.woodUsed += leg.woodUsed;
-    result.repairAmount += leg.repairAmount;
-    origin = stop;
+    return {autonomyHours, dailyConsumption: people * day / CONFIG.foodPersonHours, dailyFishing};
   }
-  result.endingFood = ship.inv.food;
-  result.unpaidWages = ship.sailors.reduce((total, sailor) => total + sailor.debt, 0);
-  return {...result, ...forecastVoyageProvisions()};
-}
+
+  function simulateVoyage(stops) {
+    const ship = structuredClone(W.ship);
+    const tickSeconds = CONFIG.tickMs / 1000;
+    let untilTick = tickSeconds;
+    let origin = W.ship;
+    const result = {
+      distance: 0, legs: [], seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0,
+      foodExhausted: ship.inv.food === 0
+    };
+    for (const stop of stops) {
+      const leg = {
+        id: stop.id, name: stop.name, distance: dist(origin, stop),
+        seconds: 0, foodUsed: 0, fishCaught: 0, wages: 0, wagesDue: 0, woodUsed: 0, repairAmount: 0
+      };
+      let remaining = leg.distance;
+      while (remaining > 0) {
+        const speed = navigationSpeed(ship);
+        const secondsToPort = remaining / speed;
+        if (secondsToPort < untilTick - 1e-9) {
+          leg.seconds += secondsToPort;
+          untilTick -= secondsToPort;
+          break;
+        }
+
+        // An arrival on a tick feeds the crew at the quay, where they cannot fish.
+        const arrived = secondsToPort <= untilTick + 1e-9;
+        leg.seconds += arrived ? secondsToPort : untilTick;
+        remaining = arrived ? 0 : remaining - speed * untilTick;
+        untilTick = tickSeconds;
+        const hour = forecastVoyageHour(ship, !arrived);
+        leg.foodUsed += hour.foodUsed;
+        leg.fishCaught += hour.fishCaught;
+        leg.wages += hour.wages;
+        leg.wagesDue += hour.wagesDue;
+        leg.woodUsed += hour.woodUsed;
+        leg.repairAmount += hour.repairAmount;
+        if (ship.inv.food === 0) result.foodExhausted = true;
+      }
+      result.legs.push(leg);
+      result.distance += leg.distance;
+      result.seconds += leg.seconds;
+      result.foodUsed += leg.foodUsed;
+      result.fishCaught += leg.fishCaught;
+      result.wages += leg.wages;
+      result.wagesDue += leg.wagesDue;
+      result.woodUsed += leg.woodUsed;
+      result.repairAmount += leg.repairAmount;
+      origin = stop;
+    }
+    result.endingFood = ship.inv.food;
+    result.unpaidWages = ship.sailors.reduce((total, sailor) => total + sailor.debt, 0);
+    return {...result, ...forecastVoyageProvisions()};
+  }
+
+  return function forecastVoyage(stops = voyageStops()) {
+    if (!shipCapability(NAV_CAPS.forecast).allowed) return null;
+    return simulateVoyage(stops);
+  };
+})();
 
 const missionStates = {
   available:'Disponible', accepted:'Acceptée', in_progress:'En cours',
@@ -3159,16 +3411,20 @@ function missionCard(mission) {
     missionButton(actions,mission,'deliver','Livrer la cargaison',()=>{
       if(deliverMaritimeMission(mission.id)){missionTab='completed';refreshMissionPanel();}
     },!delivery,true);
+    const decision=courseDecision(destination);
     missionButton(actions,mission,'course','Mettre le cap',()=>{
       if(setCourse(destination))closeServices();
-    },!!scene||atDestination);
+    },!decision.allowed||atDestination);
     missionButton(actions,mission,'plan','Préparer à la table des cartes',()=>prepareMissionAtTable(mission.id),!!scene);
     missionButton(actions,mission,'abandon','Abandonner',()=>{
       if(abandonMaritimeMission(mission.id)){missionTab='closed';refreshMissionPanel();}
     });
     const note=document.createElement('small');
+    note.className='mission-capability';
     note.textContent=atDestination?(delivery?'La cargaison peut être remise ici.':'Il manque des marchandises pour livrer.')
-      :(scene?'Remontez à bord pour prendre le cap.':'Livraison au comptoir, une fois à quai.');
+      :scene?'Remontez à bord pour prendre le cap.'
+      :decision.allowed?navigationAvailability(decision)+' · Livraison au comptoir, une fois à quai.'
+      :decision.message+' Le relèvement de la mission reste affiché sur la carte de navigation.';
     actions.append(note);
   }
   if(actions.children.length)card.append(actions);
@@ -3240,22 +3496,28 @@ function fillVoyageSelect(choices,mission) {
   else if(target&&choices.some(port=>port.id===target))select.value=target;
 }
 
-function expeditionMetrics(forecast) {
+function expeditionMetrics(estimate,advanced) {
   const ship=W.ship, section=$('expeditionMetrics');
-  const days=forecast.autonomyHours===null?'Plus d’un an':seaNumber.format(forecast.autonomyHours/DAY_HOURS)+' j';
+  const consumption=(ship.crew+1)*DAY_HOURS/CONFIG.foodPersonHours;
   const values=[
-    ['Distance restante',seaDistance(forecast.distance)],['Temps de mer',seaTime(forecast.seconds)],
+    ['Distance restante',seaDistance(estimate.distance)],
+    [advanced?'Temps de mer':'Durée à vitesse actuelle',seaTime(estimate.seconds)],
     ['Vitesse actuelle',seaNumber.format(navigationSpeed())+' u/s'],['Coque',ship.hp+' %'],
     ['Équipage',ship.crew?'Capitaine + '+ship.crew+' marin'+(ship.crew>1?'s':''):'Capitaine seul'],['Cale',load()+' / '+capacity()+' u'],
     ['Vivres à bord',ship.inv.food+(fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':'')],
-    ['Consommation',seaNumber.format(forecast.dailyConsumption)+' '+(forecast.dailyConsumption===1?'vivre':'vivres')+' / j'],
-    ['Pêche estimée sur 24 h',forecast.dailyFishing+' vivres'],
-    ['Autonomie alimentaire',days],
-    ['Entretien estimé',forecast.woodUsed+' bois · +'+forecast.repairAmount+' % coque'],
-    ['Vivres consommés en route',forecast.foodUsed+' · '+forecast.fishCaught+' pêchés'],
-    ['Soldes en route',forecast.wages+' PO'+(forecast.unpaidWages?' · '+forecast.unpaidWages+' PO impayés':'')],
+    ['Consommation',seaNumber.format(consumption)+' '+(consumption===1?'vivre':'vivres')+' / j'],
     ['Trésorerie',ship.gold+' PO']
   ];
+  if(advanced) {
+    const days=estimate.autonomyHours===null?'Plus d’un an':seaNumber.format(estimate.autonomyHours/DAY_HOURS)+' j';
+    values.push(
+      ['Pêche estimée sur 24 h',estimate.dailyFishing+' vivres'],
+      ['Autonomie alimentaire',days],
+      ['Entretien estimé',estimate.woodUsed+' bois · +'+estimate.repairAmount+' % coque'],
+      ['Vivres consommés en route',estimate.foodUsed+' · '+estimate.fishCaught+' pêchés'],
+      ['Soldes en route',estimate.wages+' PO'+(estimate.unpaidWages?' · '+estimate.unpaidWages+' PO impayés':'')]
+    );
+  }
   section.replaceChildren(...values.map(([label,value])=>{
     const item=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
     term.textContent=label;
@@ -3269,10 +3531,10 @@ function expeditionCargo(mission,forecast) {
   const section=$('expeditionCargo');
   section.replaceChildren();
   const warnings=[];
-  if(forecast.foodExhausted && forecast.seconds>0) {
+  if((forecast?.foodExhausted && forecast.seconds>0)||W.ship.inv.food===0) {
     warnings.push('Les vivres pourraient s’épuiser en mer. Ajoutez une escale ou ravitaillez avant le départ.');
   }
-  if(forecast.unpaidWages && forecast.seconds>0)warnings.push('La trésorerie pourrait laisser des soldes impayées.');
+  if(forecast?.unpaidWages && forecast.seconds>0)warnings.push('La trésorerie pourrait laisser des soldes impayées.');
   if(mission) {
     const title=document.createElement('h3'), rows=document.createElement('ul');
     title.textContent='Cargaison · '+mission.title;
@@ -3281,8 +3543,8 @@ function expeditionCargo(mission,forecast) {
       const available=W.ship.inv[good]||0;
       row.textContent=available+' / '+quantity+' '+NAMES[good].toLowerCase()+' en cale';
       rows.append(row);
-      const arrival=forecast.legs.findIndex(leg=>leg.id===mission.destination.id);
-      const used=good==='wood'
+      const arrival=forecast?.legs.findIndex(leg=>leg.id===mission.destination.id)??-1;
+      const used=forecast&&good==='wood'
         ? forecast.legs.slice(0,arrival<0?forecast.legs.length:arrival+1).reduce((sum,leg)=>sum+leg.woodUsed,0)
         : 0;
       if(available>=quantity && available-used<quantity)warnings.push('L’entretien pourrait entamer le bois réservé à la livraison.');
@@ -3294,7 +3556,7 @@ function expeditionCargo(mission,forecast) {
   if(warning.textContent!==text)warning.textContent=text;
 }
 
-function renderVoyageLegs(stops,forecast) {
+function renderVoyageLegs(stops,estimate,locked) {
   const list=$('voyageLegs'), focus=preferredLegFocus||document.activeElement?.dataset.legControl;
   preferredLegFocus=null;
   if(!stops.length) {
@@ -3302,7 +3564,7 @@ function renderVoyageLegs(stops,forecast) {
     return;
   }
   const busy=W.voyage.status==='underway';
-  const direct=forecast.legs;
+  const direct=estimate.legs;
   list.replaceChildren(...stops.map((stop,index)=>{
     const row=document.createElement('li'), display=document.createElement('div');
     const label=document.createElement('span'), actions=document.createElement('div');
@@ -3315,7 +3577,7 @@ function renderVoyageLegs(stops,forecast) {
       ['↓','Descendre',()=>movePlannerStop(index,1,'Descendre'),index===stops.length-1],
       ['×','Retirer',()=>voyageRemoveStop(index),false]
     ]) {
-      const control=b(text,command,busy||disabled);
+      const control=b(text,command,busy||locked||disabled);
       control.dataset.legControl=index+':'+verb;
       control.setAttribute('aria-label',verb+' '+stop.name);
       actions.append(control);
@@ -3345,24 +3607,37 @@ function renderExpedition() {
   const completed=W.voyage.status==='completed'&&!stops.length;
   const preview=!stops.length&&!completed;
   const previewTarget=choices.find(port=>port.id===$('voyageSelect').value)||missionDestination(mission);
-  const forecast=forecastVoyage(preview&&previewTarget?[previewTarget]:stops);
+  const course=preview&&previewTarget?[previewTarget]:stops;
+  const plan=shipCapability(NAV_CAPS.plan), forecastAccess=shipCapability(NAV_CAPS.forecast);
+  const forecast=forecastVoyage(course), estimate=forecast||previewVoyage(course);
+  const capabilities=$('expeditionCapabilityStatus');
+  capabilities.replaceChildren(...[
+    ['Modifier les escales',plan],['Prévisions avancées',forecastAccess],
+    ...(stops.length?[['Cap de la prochaine étape',courseDecision(stops[0])]]:[])
+  ].map(([label,decision])=>{
+    const row=document.createElement('p');
+    row.className=decision.allowed?'ability-ready':'muted';
+    row.textContent=label+' · '+navigationAvailability(decision);
+    return row;
+  }));
   const last=island(W.voyage.lastPortId);
   const destination=completed?last:stops.at(-1)||previewTarget;
   $('expeditionDestination').textContent=destination?(completed?'Arrivée · ':preview?'Trajet direct estimé vers ':'Dernière étape · ')+destination.name:'Choisissez une destination.';
-  expeditionMetrics(forecast);
+  expeditionMetrics(estimate,!!forecast);
+  $('expeditionForecastNotes').hidden=!forecast;
   expeditionCargo(mission,forecast);
-  renderVoyageLegs(stops,forecast);
+  renderVoyageLegs(stops,estimate,!plan.allowed);
   const state=W.voyage.status;
   $('voyageStatus').textContent=stops.length||completed
     ? voyageStates[state]+(state==='at_stop'&&last?' · '+last.name:'')
-    : 'Ajoutez une destination pour tracer l’itinéraire.';
+    : plan.allowed ? 'Ajoutez une destination pour tracer l’itinéraire.' : 'Aucune escale programmée.';
   const visited=W.voyage.arrivals.map(event=>island(event.portId)?.name).filter(Boolean);
   $('voyageVisited').hidden=!visited.length;
   $('voyageVisited').textContent=visited.length?'Étapes atteintes · '+visited.join(' → '):'';
   const busy=W.voyage.status==='underway';
-  $('voyageAdd').disabled=busy||!choices.length;
+  $('voyageAdd').disabled=busy||!choices.length||!plan.allowed;
   $('voyageStop').disabled=!busy;
-  $('voyageStart').disabled=busy||!stops.length||!!scene;
+  $('voyageStart').disabled=busy||!stops.length||!courseDecision(stops[0]).allowed;
   $('voyageStart').textContent=W.voyage.status==='paused'||W.voyage.status==='at_stop'?'Reprendre l’itinéraire':'Prendre le départ';
 }
 
@@ -3378,18 +3653,28 @@ function refreshChartDestination() {
   $('chartDestinationTitle').textContent=port.name;
   $('chartDestinationInfo').textContent=(port.mission?'Destination de mission':port.outpost?'Comptoir connu':'Port connu')
     +' · '+seaDistance(dist(W.ship,port));
-  $('chartDestinationCourse').disabled=!!scene||servicePort()?.id===port.id;
-  const busy=W.voyage.status==='underway';
-  $('chartDestinationAdd').disabled=busy||servicePort()?.id===port.id;
-  $('chartDestinationNote').textContent=busy?'Interrompez l’itinéraire pour modifier les escales.':'';
+  const course=courseDecision(port), plan=shipCapability(NAV_CAPS.plan);
+  const here=servicePort()?.id===port.id, busy=W.voyage.status==='underway';
+  $('chartDestinationCourse').disabled=!course.allowed||here;
+  $('chartDestinationAdd').disabled=busy||here||!plan.allowed;
+  $('chartDestinationNote').textContent=[
+    !here&&!course.allowed?course.message:'',
+    busy?'Interrompez l’itinéraire pour modifier les escales.':!here&&!plan.allowed?plan.message:''
+  ].filter(Boolean).join(' ');
 }
 
 function syncMaritimeControls() {
   $('mapMissionLegend').hidden=!activeMaritimeMissions().length;
   $('openExpedition').hidden=!deckChartVisible();
   const resume=!!W.voyage.stops.length&&W.voyage.status!=='underway'&&!scene;
-  $('mapVoyageResume').hidden=!resume;
-  $('mapVoyageResume').textContent=W.voyage.status==='draft'?'Suivre l’itinéraire':'Reprendre l’itinéraire';
+  const resumeButton=$('mapVoyageResume');
+  const course=resume?courseDecision(voyageStops()[0]):null;
+  resumeButton.hidden=!resume;
+  resumeButton.disabled=!!course&&!course.allowed;
+  resumeButton.textContent=W.voyage.status==='draft'?'Suivre l’itinéraire':'Reprendre l’itinéraire';
+  const notice=$('routeCapabilityStatus');
+  notice.hidden=!resumeButton.disabled;
+  notice.textContent=resumeButton.disabled?course.message:'';
 }
 
 function updateMaritimeDialogs() {
@@ -3609,7 +3894,7 @@ function regionalEconomyTick() {
     }
     const source = locations.get(ship.at);
     const destination = locations.get(ship.ends.find(id => id !== ship.at));
-    if (!source || !destination) continue;
+    if (!source || !destination || !merchantCanNavigate(ship)) continue;
     const cargo = regionalShipment(ship, source, destination, inbound);
     if (!cargo && !regionalShipment(ship, destination, source, inbound)) continue;
     ship.at = null;
@@ -3762,6 +4047,80 @@ $('tradeBookBack').onclick=()=>{
   closeServices();
   visitService('market');
 };
+
+const navigationActions=[
+  [NAV_CAPS.autoCourse,'Cap automatique'],
+  [NAV_CAPS.plan,'Itinéraire multi-escales'],
+  [NAV_CAPS.forecast,'Prévisions avancées']
+];
+
+function navigationAvailability(decision) {
+  return decision.allowed?(decision.actor?'Exécutant · '+decision.actor.name:'Accessible'):decision.message;
+}
+
+function renderCrewCapabilities() {
+  const panel=$('crewCapabilities'), captain=W.captain;
+  const title=document.createElement('h3');
+  title.textContent='Compétences du capitaine';
+  const skills=document.createElement('dl');
+  skills.className='captain-skills';
+  for(const [key,label] of Object.entries(SKILLS)) {
+    const row=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
+    term.textContent=label;
+    data.textContent=captain.skills[key]+' / 100';
+    row.append(term,data);
+    skills.append(row);
+  }
+  const access=document.createElement('p');
+  access.className='muted';
+  access.textContent='Cap manuel, retour à Port-Libre et consultation de la Table des cartes accessibles sans seuil.';
+  const list=document.createElement('ul');
+  list.className='navigation-abilities';
+  for(const [id,label] of navigationActions) {
+    const entry=document.createElement('li'), name=document.createElement('b'), requirement=document.createElement('span');
+    const decision=shipCapability(id);
+    name.textContent=label+' · '+CAPABILITY_RULES[id].minimum+' / 100';
+    requirement.textContent=navigationAvailability(decision);
+    requirement.className=decision.allowed?'ability-ready':'muted';
+    entry.append(name,requirement);
+    list.append(entry);
+  }
+  panel.replaceChildren(title,skills,access,list);
+}
+
+function sailorNavigationPreview(sailor, hiring) {
+  const text=document.createElement('small');
+  text.className='sailor-capability';
+  if(!hiring && sailor.debt) {
+    text.textContent='Délégation suspendue par la solde impayée.';
+    return text;
+  }
+  const potential={...sailor,kind:'sailor',role:'navigation'};
+  const context={actors:[potential],station:'chart',equipment:['chartTable']};
+  const options=navigationActions.filter(([id])=>evaluateCapability(id,context).allowed).map(([,label])=>label.toLowerCase());
+  if(!options.length) {
+    text.textContent='Navigation · aucun seuil atteint.';
+  } else {
+    text.textContent=(hiring||sailor.role!=='navigation'?'En l’affectant à Navigation · ':'Délégation possible · ')+options.join(', ')+'.';
+  }
+  return text;
+}
+
+function updateManualMissionBearing() {
+  const display=$('manualMissionBearing');
+  const mission=activeMaritimeMissions().find(item=>item.destination);
+  if(!mission||scene||deckChartVisible()||shipCapability(NAV_CAPS.autoCourse).allowed) {
+    display.hidden=true;
+    return;
+  }
+  const ship=W.ship, target=mission.destination;
+  const distance=dist(ship,target);
+  const bearing=(Math.atan2(target.x-ship.x,ship.y-target.y)*180/Math.PI+360)%360;
+  const compass=['nord','nord-est','est','sud-est','sud','sud-ouest','ouest','nord-ouest'];
+  display.hidden=false;
+  display.textContent=distance<5?'◆ Mission · À destination':
+    '◆ Mission · '+compass[Math.round(bearing/45)%8]+' ('+Math.round(bearing)%360+'°) · '+seaDistance(distance);
+}
 /* END maritime-script */
 for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p><p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if($('tradeBookDialog').open)renderTradeBook();if(uiMode==='play')renderGameHud();else{renderTradeTraffic();$('debug').innerHTML=`<p>Seed : ${esc(W.seed)}<br>Secteurs générés : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}

@@ -1,5 +1,14 @@
 # Historique des versions
 
+## v0.9.1 — Compétences, capacités et délégation
+
+- Compétences individuelles du capitaine. La navigation débute à 15 sur 100 pour une nouvelle partie et à 60 lors de la reprise d’une ancienne partie sans compétence de navigation enregistrée.
+- Registre de capacités partagé avec les marchands PNJ. Une action mobilise un seul personnage disponible. La délégation requiert un marin qualifié, affecté à la navigation et à jour de sa solde.
+- Cap automatique à partir de 20, édition des escales à partir de 40 et prévisions avancées à partir de 60. La Table des cartes, le cap manuel et le retour de sécurité vers Port-Libre restent disponibles. La carte maritime affiche le relèvement de la mission pour guider les trajets en solitaire.
+- Un capitaine peut conserver le cap engagé après la réaffectation ou un impayé de son navigateur. Les étapes préparées restent en mémoire et chaque nouveau départ vérifie la capacité requise.
+- La taverne de Port-Libre propose un navigateur qualifié. Les fenêtres Équipage, Ports et Préparer l’expédition indiquent les prérequis et le personnage qui peut agir.
+- Migration du stockage local vers v5 et conservation de l’import et de l’export JSON. Les découvertes, missions, itinéraires et données du commerce régional sont repris.
+
 ## v0.9 — Économie procédurale
 
 - Profils de production et de consommation propres aux comptoirs. Leurs stocks modifient les prix et les besoins affichés.

@@ -188,7 +188,7 @@ function regionalEconomyTick() {
     }
     const source = locations.get(ship.at);
     const destination = locations.get(ship.ends.find(id => id !== ship.at));
-    if (!source || !destination) continue;
+    if (!source || !destination || !merchantCanNavigate(ship)) continue;
     const cargo = regionalShipment(ship, source, destination, inbound);
     if (!cargo && !regionalShipment(ship, destination, source, inbound)) continue;
     ship.at = null;

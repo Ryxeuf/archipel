@@ -4,11 +4,15 @@ import tempfile
 import time
 
 from chromium_driver import Chromium
-from test_expedition import DESTINATION, MISSION, ROOT, advance, chart, close_dialog, open_missions, plan, select
+from test_expedition import (
+    CHART_TABLE_FIXTURE, DESTINATION, MISSION, QUALIFIED_CAPTAIN, ROOT,
+    advance, chart, close_dialog, open_missions, plan, select,
+)
 
 
 def abandoned_course(browser):
     browser.check(f"""init('premiers-vents');paused=true;
+      {QUALIFIED_CAPTAIN} {CHART_TABLE_FIXTURE}
       acceptMaritimeMission(MARITIME_MISSION_ID);
       const target={DESTINATION}, before=[W.ship.gold,W.ship.inv.wood,W.ship.x,W.ship.y];
       voyageAddStop(target.id);voyageStart();
@@ -20,7 +24,7 @@ def abandoned_course(browser):
 
 
 def planner_controls(browser):
-    browser.js("init('premiers-vents'); acceptMaritimeMission(MARITIME_MISSION_ID);W.seen.p1=true;W.seen.p2=true")
+    browser.js(f"init('premiers-vents'); {QUALIFIED_CAPTAIN} acceptMaritimeMission(MARITIME_MISSION_ID);W.seen.p1=true;W.seen.p2=true")
     chart(browser)
     plan(browser)
     select(browser, '#voyageSelect', 'p1')
@@ -56,6 +60,7 @@ def equipment(browser):
     results = browser.check(f"""const results=[];
       for(const bench of [false,true]) {{
         init('contre-courant');paused=true;
+        {QUALIFIED_CAPTAIN} {CHART_TABLE_FIXTURE}
         W.ship.gold=220;
         if(bench)changeFitting('aft','bench');
         const builder=makeSailor('charpentier','charpentier');
@@ -82,6 +87,7 @@ def equipment(browser):
     ], results
 
     browser.check(f"""init('îles-du-sud');paused=true;W.ship.gold=600;
+      {QUALIFIED_CAPTAIN} {CHART_TABLE_FIXTURE}
       const origin=island('p0');
       for(let n=0;n<3;n++)recruit(candidates(origin).people[0].id);
       acceptMaritimeMission(MARITIME_MISSION_ID);
@@ -97,7 +103,7 @@ def equipment(browser):
 
 
 def poor_provisions_and_export(browser, scratch):
-    browser.js("init('premiers-vents'); W.ship.inv.food=0; acceptMaritimeMission(MARITIME_MISSION_ID)")
+    browser.js(f"init('premiers-vents'); {QUALIFIED_CAPTAIN} W.ship.inv.food=0; acceptMaritimeMission(MARITIME_MISSION_ID)")
     chart(browser)
     plan(browser)
     browser.click('#voyageAdd')

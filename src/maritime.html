@@ -11,6 +11,7 @@
 <dialog id="expeditionDialog" aria-labelledby="expeditionTitle">
   <div class="row"><h2 id="expeditionTitle">Préparer l’expédition</h2><button data-close="expeditionDialog">Fermer ×</button></div>
   <p id="expeditionDestination" class="mission-target"></p>
+  <div id="expeditionCapabilityStatus" aria-label="Capacités de navigation"></div>
   <dl id="expeditionMetrics" class="expedition-metrics"></dl>
   <p id="expeditionWarning" class="expedition-warning" role="status" hidden></p>
   <div id="expeditionCargo"></div>
@@ -29,7 +30,7 @@
       <button id="voyageStop" type="button">Interrompre l’itinéraire</button>
     </div>
   </div>
-  <details class="forecast-notes"><summary>Hypothèses des estimations</summary>
+  <details id="expeditionForecastNotes" class="forecast-notes"><summary>Hypothèses des estimations</summary>
     <p>Étapes en ligne droite, avec une heure de jeu toutes les 4 secondes. Le calcul part d’une heure entière avant le prochain prélèvement et tient compte des compteurs déjà accumulés. Les escales, achats et changements d’affectation sont à la charge du capitaine. La pêche sur 24 h suppose que le navire reste en mer. L’autonomie indique le premier épuisement des vivres, même si la pêche peut ensuite les rétablir.</p>
   </details>
 </dialog>

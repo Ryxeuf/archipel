@@ -138,16 +138,20 @@ function missionCard(mission) {
     missionButton(actions,mission,'deliver','Livrer la cargaison',()=>{
       if(deliverMaritimeMission(mission.id)){missionTab='completed';refreshMissionPanel();}
     },!delivery,true);
+    const decision=courseDecision(destination);
     missionButton(actions,mission,'course','Mettre le cap',()=>{
       if(setCourse(destination))closeServices();
-    },!!scene||atDestination);
+    },!decision.allowed||atDestination);
     missionButton(actions,mission,'plan','Préparer à la table des cartes',()=>prepareMissionAtTable(mission.id),!!scene);
     missionButton(actions,mission,'abandon','Abandonner',()=>{
       if(abandonMaritimeMission(mission.id)){missionTab='closed';refreshMissionPanel();}
     });
     const note=document.createElement('small');
+    note.className='mission-capability';
     note.textContent=atDestination?(delivery?'La cargaison peut être remise ici.':'Il manque des marchandises pour livrer.')
-      :(scene?'Remontez à bord pour prendre le cap.':'Livraison au comptoir, une fois à quai.');
+      :scene?'Remontez à bord pour prendre le cap.'
+      :decision.allowed?navigationAvailability(decision)+' · Livraison au comptoir, une fois à quai.'
+      :decision.message+' Le relèvement de la mission reste affiché sur la carte de navigation.';
     actions.append(note);
   }
   if(actions.children.length)card.append(actions);
@@ -219,22 +223,28 @@ function fillVoyageSelect(choices,mission) {
   else if(target&&choices.some(port=>port.id===target))select.value=target;
 }
 
-function expeditionMetrics(forecast) {
+function expeditionMetrics(estimate,advanced) {
   const ship=W.ship, section=$('expeditionMetrics');
-  const days=forecast.autonomyHours===null?'Plus d’un an':seaNumber.format(forecast.autonomyHours/DAY_HOURS)+' j';
+  const consumption=(ship.crew+1)*DAY_HOURS/CONFIG.foodPersonHours;
   const values=[
-    ['Distance restante',seaDistance(forecast.distance)],['Temps de mer',seaTime(forecast.seconds)],
+    ['Distance restante',seaDistance(estimate.distance)],
+    [advanced?'Temps de mer':'Durée à vitesse actuelle',seaTime(estimate.seconds)],
     ['Vitesse actuelle',seaNumber.format(navigationSpeed())+' u/s'],['Coque',ship.hp+' %'],
     ['Équipage',ship.crew?'Capitaine + '+ship.crew+' marin'+(ship.crew>1?'s':''):'Capitaine seul'],['Cale',load()+' / '+capacity()+' u'],
     ['Vivres à bord',ship.inv.food+(fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':'')],
-    ['Consommation',seaNumber.format(forecast.dailyConsumption)+' '+(forecast.dailyConsumption===1?'vivre':'vivres')+' / j'],
-    ['Pêche estimée sur 24 h',forecast.dailyFishing+' vivres'],
-    ['Autonomie alimentaire',days],
-    ['Entretien estimé',forecast.woodUsed+' bois · +'+forecast.repairAmount+' % coque'],
-    ['Vivres consommés en route',forecast.foodUsed+' · '+forecast.fishCaught+' pêchés'],
-    ['Soldes en route',forecast.wages+' PO'+(forecast.unpaidWages?' · '+forecast.unpaidWages+' PO impayés':'')],
+    ['Consommation',seaNumber.format(consumption)+' '+(consumption===1?'vivre':'vivres')+' / j'],
     ['Trésorerie',ship.gold+' PO']
   ];
+  if(advanced) {
+    const days=estimate.autonomyHours===null?'Plus d’un an':seaNumber.format(estimate.autonomyHours/DAY_HOURS)+' j';
+    values.push(
+      ['Pêche estimée sur 24 h',estimate.dailyFishing+' vivres'],
+      ['Autonomie alimentaire',days],
+      ['Entretien estimé',estimate.woodUsed+' bois · +'+estimate.repairAmount+' % coque'],
+      ['Vivres consommés en route',estimate.foodUsed+' · '+estimate.fishCaught+' pêchés'],
+      ['Soldes en route',estimate.wages+' PO'+(estimate.unpaidWages?' · '+estimate.unpaidWages+' PO impayés':'')]
+    );
+  }
   section.replaceChildren(...values.map(([label,value])=>{
     const item=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
     term.textContent=label;
@@ -248,10 +258,10 @@ function expeditionCargo(mission,forecast) {
   const section=$('expeditionCargo');
   section.replaceChildren();
   const warnings=[];
-  if(forecast.foodExhausted && forecast.seconds>0) {
+  if((forecast?.foodExhausted && forecast.seconds>0)||W.ship.inv.food===0) {
     warnings.push('Les vivres pourraient s’épuiser en mer. Ajoutez une escale ou ravitaillez avant le départ.');
   }
-  if(forecast.unpaidWages && forecast.seconds>0)warnings.push('La trésorerie pourrait laisser des soldes impayées.');
+  if(forecast?.unpaidWages && forecast.seconds>0)warnings.push('La trésorerie pourrait laisser des soldes impayées.');
   if(mission) {
     const title=document.createElement('h3'), rows=document.createElement('ul');
     title.textContent='Cargaison · '+mission.title;
@@ -260,8 +270,8 @@ function expeditionCargo(mission,forecast) {
       const available=W.ship.inv[good]||0;
       row.textContent=available+' / '+quantity+' '+NAMES[good].toLowerCase()+' en cale';
       rows.append(row);
-      const arrival=forecast.legs.findIndex(leg=>leg.id===mission.destination.id);
-      const used=good==='wood'
+      const arrival=forecast?.legs.findIndex(leg=>leg.id===mission.destination.id)??-1;
+      const used=forecast&&good==='wood'
         ? forecast.legs.slice(0,arrival<0?forecast.legs.length:arrival+1).reduce((sum,leg)=>sum+leg.woodUsed,0)
         : 0;
       if(available>=quantity && available-used<quantity)warnings.push('L’entretien pourrait entamer le bois réservé à la livraison.');
@@ -273,7 +283,7 @@ function expeditionCargo(mission,forecast) {
   if(warning.textContent!==text)warning.textContent=text;
 }
 
-function renderVoyageLegs(stops,forecast) {
+function renderVoyageLegs(stops,estimate,locked) {
   const list=$('voyageLegs'), focus=preferredLegFocus||document.activeElement?.dataset.legControl;
   preferredLegFocus=null;
   if(!stops.length) {
@@ -281,7 +291,7 @@ function renderVoyageLegs(stops,forecast) {
     return;
   }
   const busy=W.voyage.status==='underway';
-  const direct=forecast.legs;
+  const direct=estimate.legs;
   list.replaceChildren(...stops.map((stop,index)=>{
     const row=document.createElement('li'), display=document.createElement('div');
     const label=document.createElement('span'), actions=document.createElement('div');
@@ -294,7 +304,7 @@ function renderVoyageLegs(stops,forecast) {
       ['↓','Descendre',()=>movePlannerStop(index,1,'Descendre'),index===stops.length-1],
       ['×','Retirer',()=>voyageRemoveStop(index),false]
     ]) {
-      const control=b(text,command,busy||disabled);
+      const control=b(text,command,busy||locked||disabled);
       control.dataset.legControl=index+':'+verb;
       control.setAttribute('aria-label',verb+' '+stop.name);
       actions.append(control);
@@ -324,24 +334,37 @@ function renderExpedition() {
   const completed=W.voyage.status==='completed'&&!stops.length;
   const preview=!stops.length&&!completed;
   const previewTarget=choices.find(port=>port.id===$('voyageSelect').value)||missionDestination(mission);
-  const forecast=forecastVoyage(preview&&previewTarget?[previewTarget]:stops);
+  const course=preview&&previewTarget?[previewTarget]:stops;
+  const plan=shipCapability(NAV_CAPS.plan), forecastAccess=shipCapability(NAV_CAPS.forecast);
+  const forecast=forecastVoyage(course), estimate=forecast||previewVoyage(course);
+  const capabilities=$('expeditionCapabilityStatus');
+  capabilities.replaceChildren(...[
+    ['Modifier les escales',plan],['Prévisions avancées',forecastAccess],
+    ...(stops.length?[['Cap de la prochaine étape',courseDecision(stops[0])]]:[])
+  ].map(([label,decision])=>{
+    const row=document.createElement('p');
+    row.className=decision.allowed?'ability-ready':'muted';
+    row.textContent=label+' · '+navigationAvailability(decision);
+    return row;
+  }));
   const last=island(W.voyage.lastPortId);
   const destination=completed?last:stops.at(-1)||previewTarget;
   $('expeditionDestination').textContent=destination?(completed?'Arrivée · ':preview?'Trajet direct estimé vers ':'Dernière étape · ')+destination.name:'Choisissez une destination.';
-  expeditionMetrics(forecast);
+  expeditionMetrics(estimate,!!forecast);
+  $('expeditionForecastNotes').hidden=!forecast;
   expeditionCargo(mission,forecast);
-  renderVoyageLegs(stops,forecast);
+  renderVoyageLegs(stops,estimate,!plan.allowed);
   const state=W.voyage.status;
   $('voyageStatus').textContent=stops.length||completed
     ? voyageStates[state]+(state==='at_stop'&&last?' · '+last.name:'')
-    : 'Ajoutez une destination pour tracer l’itinéraire.';
+    : plan.allowed ? 'Ajoutez une destination pour tracer l’itinéraire.' : 'Aucune escale programmée.';
   const visited=W.voyage.arrivals.map(event=>island(event.portId)?.name).filter(Boolean);
   $('voyageVisited').hidden=!visited.length;
   $('voyageVisited').textContent=visited.length?'Étapes atteintes · '+visited.join(' → '):'';
   const busy=W.voyage.status==='underway';
-  $('voyageAdd').disabled=busy||!choices.length;
+  $('voyageAdd').disabled=busy||!choices.length||!plan.allowed;
   $('voyageStop').disabled=!busy;
-  $('voyageStart').disabled=busy||!stops.length||!!scene;
+  $('voyageStart').disabled=busy||!stops.length||!courseDecision(stops[0]).allowed;
   $('voyageStart').textContent=W.voyage.status==='paused'||W.voyage.status==='at_stop'?'Reprendre l’itinéraire':'Prendre le départ';
 }
 
@@ -357,18 +380,28 @@ function refreshChartDestination() {
   $('chartDestinationTitle').textContent=port.name;
   $('chartDestinationInfo').textContent=(port.mission?'Destination de mission':port.outpost?'Comptoir connu':'Port connu')
     +' · '+seaDistance(dist(W.ship,port));
-  $('chartDestinationCourse').disabled=!!scene||servicePort()?.id===port.id;
-  const busy=W.voyage.status==='underway';
-  $('chartDestinationAdd').disabled=busy||servicePort()?.id===port.id;
-  $('chartDestinationNote').textContent=busy?'Interrompez l’itinéraire pour modifier les escales.':'';
+  const course=courseDecision(port), plan=shipCapability(NAV_CAPS.plan);
+  const here=servicePort()?.id===port.id, busy=W.voyage.status==='underway';
+  $('chartDestinationCourse').disabled=!course.allowed||here;
+  $('chartDestinationAdd').disabled=busy||here||!plan.allowed;
+  $('chartDestinationNote').textContent=[
+    !here&&!course.allowed?course.message:'',
+    busy?'Interrompez l’itinéraire pour modifier les escales.':!here&&!plan.allowed?plan.message:''
+  ].filter(Boolean).join(' ');
 }
 
 function syncMaritimeControls() {
   $('mapMissionLegend').hidden=!activeMaritimeMissions().length;
   $('openExpedition').hidden=!deckChartVisible();
   const resume=!!W.voyage.stops.length&&W.voyage.status!=='underway'&&!scene;
-  $('mapVoyageResume').hidden=!resume;
-  $('mapVoyageResume').textContent=W.voyage.status==='draft'?'Suivre l’itinéraire':'Reprendre l’itinéraire';
+  const resumeButton=$('mapVoyageResume');
+  const course=resume?courseDecision(voyageStops()[0]):null;
+  resumeButton.hidden=!resume;
+  resumeButton.disabled=!!course&&!course.allowed;
+  resumeButton.textContent=W.voyage.status==='draft'?'Suivre l’itinéraire':'Reprendre l’itinéraire';
+  const notice=$('routeCapabilityStatus');
+  notice.hidden=!resumeButton.disabled;
+  notice.textContent=resumeButton.disabled?course.message:'';
 }
 
 function updateMaritimeDialogs() {

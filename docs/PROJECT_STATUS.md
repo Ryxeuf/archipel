@@ -1,4 +1,17 @@
-# État du projet — v0.9
+# État du projet — v0.9.1
+
+Le capitaine a ses propres compétences. Le cap automatique, l’édition des escales et les prévisions avancées utilisent un registre partagé de capacités. Une action peut être déléguée à un marin qualifié au poste de navigation. Les capitaines marchands utilisent également le registre pour leur départ. La navigation manuelle, le relèvement de mission, la carte globale depuis le pont et le retour à Port-Libre restent accessibles à un capitaine novice.
+
+Les sauvegardes v0.9 reprennent l’état de l’expédition, les découvertes et les données économiques. La migration donne 60 en Navigation aux capitaines d’anciennes parties qui n’ont pas encore de valeur enregistrée. Les nouvelles parties commencent à 15.
+
+## Périmètre et limites de la v0.9.1
+
+- Les nouvelles capacités portent sur la navigation. L’apprentissage du capitaine, la transmission des compétences et l’extension aux autres postes sont prévus en v0.9.2.
+- La Table des cartes est intégrée au pont. La vérification d’équipement est disponible dans le registre. Aucun module de navigation amovible n’est proposé dans cette version.
+- Les caps manuels se tracent par segments de 240 unités maximum. Les itinéraires programmés suivent les mêmes traversées directes que les versions précédentes.
+- Les tests mobiles utilisent l’émulation Chromium. Le détail des vérifications figure dans le [rapport v0.9.1](TEST_REPORT_V0.9.1.md).
+
+## Référence v0.9
 
 Les comptoirs ont des profils de production et de besoins déterministes. Les liaisons régionales se déploient à mesure que le joueur découvre les comptoirs. Leurs marchands prélèvent les marchandises au départ et les ajoutent à l’inventaire réel du port à l’arrivée. Le carnet des marchés mémorise les cotations constatées par le capitaine.
 

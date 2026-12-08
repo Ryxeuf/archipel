@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SCREENSHOTS = ROOT / 'docs' / 'screenshots'
 MISSION = 'maritimeMission(MARITIME_MISSION_ID)'
 DESTINATION = f'missionDestination({MISSION})'
+QUALIFIED_CAPTAIN = 'if(W.captain) W.captain.skills.navigation=60;'
+CHART_TABLE_FIXTURE = "W.ship.deckPosition={...stations.chart.access};deckView='chart';"
 
 
 def passed(number, name):
@@ -146,6 +148,7 @@ def visibility_and_metrics(browser):
     browser.click('#leaveDeck')
 
     browser.check(f"""init('premiers-vents');paused=true;acceptMaritimeMission(MARITIME_MISSION_ID);
+      {QUALIFIED_CAPTAIN} {CHART_TABLE_FIXTURE}
       const stop={DESTINATION}, a=forecastVoyage([stop]);
       const before=W.ship.inv.food; W.ship.inv.food=before+6;
       const b=forecastVoyage([stop]);
@@ -214,7 +217,7 @@ def discover_boisvert(browser):
 
 
 def itinerary_and_delivery(browser, target, screenshots):
-    browser.js("init('premiers-vents');window.testHourProgress=0")
+    browser.js(f"init('premiers-vents');window.testHourProgress=0;{QUALIFIED_CAPTAIN}")
     open_missions(browser)
     browser.click('[data-mission-action="accept"]')
     destination = browser.check(f'return {DESTINATION}.id')
@@ -398,7 +401,7 @@ def regressions(browser):
 def mobile(browser, screenshots):
     browser.cdp('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=2, mobile=True)
     browser.cdp('Emulation.setTouchEmulationEnabled', enabled=True, maxTouchPoints=1)
-    browser.js("init('premiers-vents')")
+    browser.js(f"init('premiers-vents');{QUALIFIED_CAPTAIN}")
     open_missions(browser)
     browser.click('[data-mission-action="accept"]')
     browser.click('[data-mission-action=plan]')
@@ -426,6 +429,7 @@ def accelerated_matrix(browser):
       for(const seed of ['premiers-vents','îles-du-sud','contre-courant']) {{
         for(const roles of [[],['fishing'],['navigation','fishing']]) {{
           init(seed); paused=true;
+          {QUALIFIED_CAPTAIN} {CHART_TABLE_FIXTURE}
           W.ship.sailors=roles.map((role,index)=>{{const id='essai-'+index;const sailor=makeSailor(id,id);
             sailor.role=role;return sailor;}});
           syncCrew();W.ship.inv={{wood:24,food:18,iron:0}};
