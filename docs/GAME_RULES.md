@@ -116,7 +116,21 @@ Les 307 principes des neuf ateliers, en complément des 134 principes économiqu
 - Relations directionnelles multidimensionnelles, confiance spécialisée, loyauté, réputation locale par témoins, consentement et engagements distincts des sentiments.
 - Travail, formation, mobilité et patrimoine réels ; reconversion et départ sans suppression ; aucune classe ni promotion automatique.
 - Navire organisation humaine et matérielle, hiérarchie adaptable, postes et quarts, priorités, délégation et budgets bornés, succession opérationnelle sans transfert de propriété, solo préservé.
-- Besoins automatisés, fatigue, moral, stress et santé distincts, soins et récupération réels, capacités temporaires distinctes de maîtrise. **Incapacité temporaire en v0.15 ; mortalité définitive à arbitrer ultérieurement.**
+- Besoins automatisés, fatigue, moral, stress et santé distincts, soins et récupération réels, capacités temporaires distinctes de maîtrise. **Incapacité temporaire en v0.15 et v0.16 ; mortalité commune avec succession validée à long terme, non implémentée.**
 - Coopération volontaire, objectifs collectifs, autorité et réservations, conflits contextualisés, organisations persistantes ; gouvernances complexes, factions et flottes reportées selon roadmap.
 
 Le périmètre immédiat ne couvre pas toutes les règles cibles. La v0.15 dépend de la recette v0.14 ; pas de serveur, nouvelle filière, mort permanente, entreprise complète ni combat libre. Les paramètres et modalités de réalisation sont des propositions testables, pas des arbitrages chiffrés définitifs.
+
+
+## Règles cibles validées — monde maritime v0.16 (non livrées)
+
+[634 principes des onze ateliers](design/MARITIME_WORLD.md), [spécification](specs/V0.16.md), [recette](specs/V0.16_TEST_PLAN.md). Les règles livrées historiques ci-dessus restent inchangées tant que la version n'est pas réalisée.
+
+- Rencontres entre acteurs réels, perception asymétrique et intentions distinctes ; protection minimale explicite à certains lieux, sécurité dynamique ailleurs. Piraterie sans classe ni gain créé.
+- Temps réel tactique, pas fixes, horloge commune, ordres persistants, même navigation en commerce et combat. Vent/météo régionale ; courants et marées reportés.
+- Équipements modulaires compatibles, consommables réels, avaries localisées et réparations temporelles. Jauge synthétique, naufrage multicritère sans voies d'eau en v0.16.
+- Commandement hybride, affectation automatique par défaut et contrôle facultatif, observations réelles et communication interne simplifiée ; liaisons physiques, groupes, combat individuel générique et compétence générale.
+- Fuite réelle, reddition contraignante avec rupture tracée, captivité individualisée et jouable, organisations persistantes et protections anti-blocage.
+- Butin réel, possession distincte de propriété, lots traçables, prise de navire sans reset, équipage de prise, possession multiple simple. Rémunération contractuelle hybride, résultat net distribuable par défaut ; paiements réels uniques.
+- Blessures et soins réels, incapacité temporaire pour tous, aucune mort ni séquelle permanente en v0.16 ; personnage principal maintenu, reprise financée sans navire gratuit. Long terme : mortalité commune avec succession et continuité, incarnation hybride préparée, vieillissement biologique distinct configurable, séquelles rares et réadaptation.
+- IA déterministe commune, aucun LLM requis, difficulté et régulation émergentes sans quota ni scaling joueur. Laboratoire transversal, état complet séparé du joueur, interventions auditées et forks isolés. Recette 1/30/90 jours sur >=3 graines ; valeurs chiffrées à mesurer.

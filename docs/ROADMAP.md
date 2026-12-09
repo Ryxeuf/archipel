@@ -13,7 +13,7 @@
 | v0.13.1 | Premier mobilier graphique du pont — livrée |
 | v0.14 — P0 | Économie et chaînes de production — conception validée, [spécification v0.14](specs/V0.14.md), non implémentée |
 | v0.15 — P0 | Autonomie des PNJ et gestion humaine de l’équipage — conception validée, [spécification v0.15](specs/V0.15.md), non implémentée |
-| v0.16 — P1 | Piraterie, combat libre et abordage — à spécifier |
+| v0.16 — P1 | Monde maritime, piraterie, combat libre et abordage — conception validée, [spécification](specs/V0.16.md), non implémentée |
 | v0.17 — P1 | Réputation et factions — à spécifier |
 | v0.18 — P1 | Missions émergentes et circulation de l’information — à spécifier |
 | v0.19 — P2 | Construction et personnalisation des navires — à spécifier |
@@ -101,7 +101,7 @@ Demande du 9 décembre 2026 : disposer d'un centre de contrôle du monde en temp
 | LAB-05 | P0 v0.15 A–J | Inspecteur PNJ : identité, mémoire, connaissances, besoins, objectifs, Utility AI (candidats, scores, raisons, prérequis), plans, relations, tâches, historique et échecs ; suivi d'un acteur et comparaison |
 | LAB-06 | P1 v0.14–0.20 | Administration : recherche/filtrage, inspection état brut, création/modification contrôlée, téléportation de test, réparations, audit, sauvegardes, diagnostics, permissions et distinction intervention hors règles |
 | LAB-07 | P1 v0.16–0.19 | Inspecteurs combat, factions, témoins/information, missions, chantiers et configurations de navires ; instrumentation livrée avec chaque mécanique |
-| LAB-08 | P0 v0.20 | Simulation sans rendu, campagnes multi-graines, scénarios A/B, balayage des paramètres, statistiques, rapports, comparaison interversions, profiling CPU/mémoire/ticks/sauvegarde, tests de régression et invariants |
+| LAB-08 | P0 sous-ensemble v0.16, finalisation v0.20 | Simulation sans rendu, campagnes multi-graines, scénarios A/B, balayage des paramètres, statistiques, rapports, comparaison interversions, profiling CPU/mémoire/ticks/sauvegarde, tests de régression et invariants |
 | LAB-09 | P0 phase serveur | Console de supervision sécurisée, rôles joueur/observateur/GM/admin, audit durable, métriques et alertes, sauvegarde/restauration, maintenance et actions autorisées côté serveur |
 
 ### Scénarios et critères de recette
@@ -139,11 +139,24 @@ Dépend de la v0.14 reçue. Neuf ateliers validés : 307 principes, plus arbitra
 
 **Validation :** conservation économique et démographique, décisions déterministes et limitées aux connaissances, aucun double emploi ni dépassement de mandat, progression réelle, reprise après échec et sauvegarde, solo et parcours historiques préservés, simulations 30/90 jours multi-graines, HTML hors ligne et mobile. Pas de LLM obligatoire, de mortalité définitive, de nouveau combat ni de flotte complète. Les valeurs sont expérimentales. Les extensions restent dans les chantiers suivants.
 
-## v0.16 — Piraterie, combat libre et abordage (P1)
+## v0.16 — Monde maritime, piraterie, combat libre et abordage (P1)
 
-Dépend de v0.15. Interception des navires réellement simulés, choix d’engager, fuir ou se rendre ; tester un combat tactique avec distance, orientation, armes, munitions, équipage et dégâts localisés. Introduire le transfert de cargaison et l’abordage minimal après validation du combat naval. Étendre le socle de blessures et d'incapacité de v0.15 ; définir naufrage, capture, récupération et arbitrer la mortalité définitive avant toute perte irréversible liée à la mort. Conserver l’affrontement scénarisé existant comme régression.
+Onze ateliers validés le 9 décembre 2026 : 634 principes, total 1 075 avec v0.14/15. [Référentiel](design/MARITIME_WORLD.md), [spécification](specs/V0.16.md), [backlog de 53 tickets](specs/V0.16_BACKLOG.md), [recette](specs/V0.16_TEST_PLAN.md). Non implémentée ; dépend de la réception v0.14 et v0.15.
 
-**Validation :** confrontation non scénarisée entre acteurs, fuite viable, munitions et dommages persistants, butin transféré sans duplication, conséquences sur le trafic et les stocks, reprise de navigation et sauvegarde pendant les phases autorisées. Pas de PvP réseau.
+- A : Fondations maritimes.
+- B : Rencontres.
+- C : Équipements et combat naval.
+- D : Intégrité et équipage.
+- E : Abordage.
+- F : Résolution et captivité.
+- G : Patrimoine et prises.
+- H : Santé et continuité.
+- I : Autonomie et équilibre.
+- J : Laboratoire et recette transversaux — transversal dès A, extension de LAB-00 à LAB-09.
+
+Arbitrages : temps réel tactique à pas fixes sur horloge commune ; vent et météo seulement ; dégâts localisés, pas de voies d'eau ; commandement hybride ; abordage physique ; reddition contraignante, captivité jouable ; propriété distincte de possession, contrats hybrides et net distribuable ; possession multiple simple sans flotte complète ; incapacité temporaire pour tous, personnage principal conservé, reprise financée ; IA déterministe, difficulté et économie émergentes.
+
+Recette : invariants, reprise après défaite, simulations sans joueur 1/30/90 jours sur au moins trois graines, comparaison des modes d'exécution, migration, mobile/hors ligne. Aucun LLM ni serveur requis. LAB-07 est livré avec les mécanismes correspondants, sous-ensemble headless/campagnes de LAB-08 anticipé en v0.16, finalisation en v0.20.
 
 ## v0.17 — Réputation et factions (P1)
 
@@ -184,7 +197,9 @@ Intégrer les systèmes précédents et finaliser le laboratoire commencé en v0
 | P2 | Immobilier et construction terrestre | entrepreneuriat + droits ; terrains, bâtiments, capacités, reconversion |
 | P2 | Développement des localités | démographie + construction ; croissance, déclin, abandon, reprise, chroniques |
 | P2 | Organisations et flottes avancées | v0.15 + entrepreneuriat + v0.17–0.18 ; compagnies, gouvernance, parts, fusion/scission, mandats en cascade, coordination distante |
-| P2 | Santé et cycle de vie avancés | v0.15–0.16 + démographie ; eau/nutrition, maladies, séquelles, vieillissement, mortalité à arbitrer, héritage |
+| P2 | Santé et cycle de vie avancés | v0.15–0.16 + démographie ; eau/nutrition, maladies, séquelles, vieillissement biologique distinct configurable, mortalité commune avec succession et continuité, héritage |
+| P2 | Navigation et avaries avancées | v0.16 + v0.19 ; courants, marées, profondeur, voies d'eau/inondation, pompes et incendies |
+| P2 | Incarnation et succession | santé/cycle de vie + organisations ; incarnation hybride, séquelles rares, héritage et transmission, sans dynastie obligatoire |
 | P2 | Mobilité professionnelle avancée | v0.15 + entrepreneuriat ; joueur salarié d'un PNJ, aisance liée à pratique, retraite et carrières avancées |
 | P3 | Territoires et colonisation | localités + factions ; hors périmètre immédiat |
 
