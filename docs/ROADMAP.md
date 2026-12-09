@@ -25,6 +25,17 @@
 
 Les flottes, la colonisation, les compagnies avancées, la géopolitique, les races multiples et les matérias restent hors du périmètre immédiat.
 
+## Chantier DEV — Qualification du développeur local (P0 immédiat)
+
+Décision du 9 décembre 2026 : qualifier la production de code métier local avant d'industrialiser la CI. Voir [issue #1](https://github.com/Ryxeuf/archipel/issues/1). Environnement installé : CachyOS, i7-10700K, 32 Go DDR4, RTX 3070 8 Go, Ollama et OpenCode, modèle archipel-coder (Qwen3-Coder 30B Q4_K_M), contexte OpenCode 32K. Lecture et édition validées ; exécution et réparation autonomes des tests non démontrées.
+
+- DEV-AGENT-01 : établir une référence verte avec `python3 tools/verify.py`, injecter une régression métier réversible dans un worktree de test sans publication, constater un échec reproductible, puis faire corriger l'agent à partir du diagnostic seul. Vérifier indépendamment le diff, le test ciblé et la suite complète ; tests et garde-fous inchangés.
+- DEV-AGENT-02 : réaliser un petit ticket métier réel avec critères d'acceptation indépendants, puis un ticket multifichier. Mesurer durée, tentatives, erreurs, tests et réussite sans assistance.
+- DEV-AGENT-03 : exécution non interactive, worker mono-tâche et boucle locale de correction bornée (3 tentatives proposées). Le code de sortie des contrôles et les invariants priment sur les déclarations du modèle. Régénérer le HTML autonome si nécessaire. Aucun commit/push automatique tant que les garde-fous ne sont pas validés.
+- DEV-INFRA : connecter les tickets Ready autorisés au worker, protéger main, finaliser la CI manuellement ou autrement, ouvrir les PR après contrôles locaux, réparer les échecs CI et fusionner automatiquement uniquement après checks obligatoires. La CI reste indispensable avant activation de la publication autonome, mais n'est plus le sujet du benchmark du modèle. Les changements de garde-fous nécessitent une validation humaine.
+
+Aucune garantie d'absence totale de bugs ; les critères indépendants, les tests de non-régression et la traçabilité constituent les conditions de livraison. Les priorités gameplay et LAB restent inchangées.
+
 ## v0.9.1 — Compétences, capacités et délégation
 
 Objectif : faire du recrutement un choix qui ouvre de nouvelles possibilités, au-delà des seuls bonus de performance. Conserver un jeu sans classes imposées et sans points d’action.
