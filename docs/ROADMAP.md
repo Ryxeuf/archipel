@@ -18,7 +18,7 @@
 | v0.18 — P1 | Missions émergentes et circulation de l’information — à spécifier |
 | v0.19 — P2 | Construction et personnalisation des navires — à spécifier |
 | v0.20 — P0 transversal | Consolidation, simulation et équilibrage global — à spécifier |
-| En parallèle | Structuration progressive du moteur et laboratoire |
+| Dès v0.14 — P0 transversal | Structuration du moteur, observabilité, laboratoire et administration (LAB-00 à LAB-09) |
 | En parallèle | Art Pack Pilot 01 : pipeline et intégration progressive des sprites ([spécifications](ASSET_INTEGRATION.md)) |
 | Phase suivante | Architecture serveur persistante |
 | v1.0 | Première alpha multijoueur |
@@ -80,6 +80,36 @@ La conception est menée séparément de l’implémentation : documenter les ar
 - Définir avant les activités passives : cadence de simulation, progression pendant les absences, ordres persistants, mise en sécurité et conséquences de la déconnexion. Prototyper ces cas via l’avance contrôlée du temps ; ne pas supposer que le HTML continue à tourner fermé.
 - Pour chaque version : spécification validée, règles configurables, migration sans perte d’acquis, tests déterministes et scénarios jouables sans laboratoire, vérification hors ligne et mobile, rapport de tests et mise à jour documentaire. Conserver les anciens sprites en secours. Aucun backend, compte utilisateur ou synchronisation réseau requis.
 - Laboratoire évolutif : pause, pas à pas, accélération, graines reproductibles, observation des stocks, flux monétaires, décisions et événements ; comparer une situation de référence et des perturbations.
+
+## Chantier transversal LAB — Observabilité, laboratoire et administration (P0 dès v0.14)
+
+Demande du 9 décembre 2026 : disposer d'un centre de contrôle du monde en temps réel, d'outils d'analyse et d'expérimentation selon les règles effectivement implémentées. Étendre le laboratoire existant sans remplacer les parcours joueur. Le découpage ci-dessous constitue un backlog proposé, non une livraison ni une validation de nouvelles règles métier.
+
+### Modes et architecture
+- Joueur : informations et actions limitées aux connaissances, capacités et droits du personnage. Laboratoire : vue omnisciente, expériences isolées. Administration : supervision et interventions explicites, journalisées. Interface commune possible pour les deux derniers modes.
+- Moteur unique, horloge logique, RNG contrôlé, commandes validées, événements structurés, identifiants stables, registre des règles/paramètres et version du moteur. Aucune règle métier dupliquée dans l'interface. Les outils annoncent les capacités réellement disponibles ; fonctionnalité future désactivée et expliquée, jamais simulée fictivement comme livrée.
+- Séparer lecture, commandes normales, commandes de scénario et corrections administratives. Journal des interventions (acteur, date logique, motif, avant/après). Expériences sur copies par défaut ; confirmation des opérations destructrices. Préserver la sauvegarde joueur et l'autonomie hors ligne. Futur serveur : autorisation côté serveur, pas seulement masquage UI.
+
+### Backlog incrémental
+| Lot | Priorité / échéance | Contenu et résultat attendu |
+| --- | --- | --- |
+| LAB-00 | P0 avant ou avec v0.14 A | Inventaire du laboratoire existant et des systèmes livrés, catalogue capacités, séparation des modes, inspection en lecture seule, journal de simulation, socle de commandes et horloge |
+| LAB-01 | P0 v0.14 A | Pause/reprise, tick, avance par durée, vitesses configurables, avance par condition avec limite, snapshots, restauration, fork isolé, seed et export/import JSON ; replay si état RNG et commandes reproductibles |
+| LAB-02 | P0 v0.14 A–C | Carte omnisciente et filtres, suivi d'entités, navires/ports/ressources/routes, inspecteurs navigation (cap, trajectoire, vent, courant si implémentés), journal filtrable et chronologie |
+| LAB-03 | P0 v0.14 B–D | Stocks, prix, flux, production, consommation, réservations, transport, comptabilité, provenance, pénuries, alertes invariants, graphiques et export CSV/JSON |
+| LAB-04 | P0 v0.14 D | Catalogue de scénarios et perturbations compatibles avec les règles, préconditions, portée, durée et intensité ; comparaison référence/perturbation, suivi des conséquences, retour au snapshot |
+| LAB-05 | P0 v0.15 A–J | Inspecteur PNJ : identité, mémoire, connaissances, besoins, objectifs, Utility AI (candidats, scores, raisons, prérequis), plans, relations, tâches, historique et échecs ; suivi d'un acteur et comparaison |
+| LAB-06 | P1 v0.14–0.20 | Administration : recherche/filtrage, inspection état brut, création/modification contrôlée, téléportation de test, réparations, audit, sauvegardes, diagnostics, permissions et distinction intervention hors règles |
+| LAB-07 | P1 v0.16–0.19 | Inspecteurs combat, factions, témoins/information, missions, chantiers et configurations de navires ; instrumentation livrée avec chaque mécanique |
+| LAB-08 | P0 v0.20 | Simulation sans rendu, campagnes multi-graines, scénarios A/B, balayage des paramètres, statistiques, rapports, comparaison interversions, profiling CPU/mémoire/ticks/sauvegarde, tests de régression et invariants |
+| LAB-09 | P0 phase serveur | Console de supervision sécurisée, rôles joueur/observateur/GM/admin, audit durable, métriques et alertes, sauvegarde/restauration, maintenance et actions autorisées côté serveur |
+
+### Scénarios et critères de recette
+- Catalogue initial selon capacités existantes : trajet commercial, variation météo, avarie/combat existant, rupture de vivres, changement d'équipage, progression des compétences, découverte et retour au port. Puis pénurie/reprise, arrêt de production, choc de demande, immobilisation de trafic, comportements PNJ, conflits et propagation d'information à mesure de leur implémentation.
+- Injection normale = commande/événement traité par les règles ; modification exceptionnelle = intervention identifiée, jamais confondue avec un résultat naturel. Les paramètres expérimentaux sont versionnés, exportables et isolés des valeurs par défaut.
+- À état, version, paramètres, seed et commandes identiques, les vitesses de simulation et le mode sans rendu doivent produire un résultat métier identique. Replay déterministe à valider avant de le déclarer disponible. Avance bornée et annulable ; aucune simulation supposée active quand le HTML est fermé.
+- Réussir un parcours joueur sans privilège, basculer en lecture seule sans mutation, cloner une sauvegarde et vérifier que l'original reste intact, reproduire une expérience, déclencher un point d'arrêt, exporter les résultats, identifier une violation d'invariant et retrouver ses événements causaux.
+- Chaque nouvelle mécanique doit exposer état, commandes/événements, règles et paramètres actifs, diagnostics, indicateurs, scénario de recette, invariants et limites de l'outil. Un lot n'est livré qu'après tests et documentation ; pas de nouveaux systèmes métier inventés pour remplir un tableau de bord.
 
 ## v0.14 — Économie et chaînes de production (P0)
 
