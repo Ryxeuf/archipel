@@ -1,5 +1,9 @@
 # Feuille de route
 
+## Orientation prioritaire — MVP multijoueur (10 décembre 2026)
+
+Le besoin utilisateur est de livrer un jeu simple, agréable et multijoueur avant les approfondissements. [Proposition de périmètre et jalons MVP](specs/MULTIPLAYER_MVP.md) : stabilisation ciblée, vertical slice serveur, boucles partagées, pré-alpha puis extensions. Les spécifications v0.14–20 ci-dessous restent la vision long terme, pas des prérequis automatiques de la première alpha. Le gate intégral v0.20 s'applique à la qualification complète ; un gate alpha réduit A0–A5 est proposé, détails à valider. Les paragraphes historiques imposant l'intégralité de v0.20 avant serveur sont donc à lire comme l'ancien ordre de réalisation, non la nouvelle priorité. Aucune modification du code ni de version.
+
 | Version | Périmètre |
 | --- | --- |
 | v0.8 | Missions maritimes et logistique — livrée |

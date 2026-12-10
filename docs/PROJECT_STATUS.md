@@ -134,3 +134,7 @@ Douze ateliers sous validation globale, [référentiel](design/SHIP_CUSTOMIZATIO
 ## Conception v0.20 (10 décembre 2026, non livrée)
 
 Douze ateliers sous validation globale, [référentiel](design/WORLD_QUALIFICATION.md), [spécification](specs/V0.20.md), [49 tickets](specs/V0.20_BACKLOG.md), [118 scénarios](specs/V0.20_TEST_PLAN.md). Conception v0.14–20 documentée, 75 ateliers archivés. Version jouable documentée v0.13.1/sauvegarde v10 inchangées ; aucune implémentation ou recette acquise par ce commit. Prochaine réalisation : v0.14 et LAB sous réserve de qualification DEV ; prochaine conception : [architecture serveur](specs/SERVER_DESIGN_PLAN.md), sans stack imposée. Gate serveur NO-GO tant que preuves G0–G6 absentes. Paramètres, seuils et mesures non acquis.
+
+## Recentrage MVP multijoueur (10 décembre 2026)
+
+Direction utilisateur : livrer un jeu simple et agréable en multijoueur avant enrichissements. [Périmètre proposé et jalons](specs/MULTIPLAYER_MVP.md). Les 75 ateliers et les 309 tickets existants sont conservés ; la qualification intégrale v0.20 n'est plus un prérequis automatique de la première alpha. Détails et gate réduit proposés à arbitrer. Aucun code ni test exécuté ; version documentée v0.13.1 inchangée.

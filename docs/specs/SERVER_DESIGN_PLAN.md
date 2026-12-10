@@ -24,3 +24,7 @@ Commencer par comparer monolithe modulaire autoritaire et séparation processus 
 
 ## Gates proposés
 S0 noyau portable reçu et prototype qualifié ; S1 environnement isolé avec persistance et reprise après panne ; S2 plusieurs clients et acteurs autonomes concurrents sans double effet ni fuite ; S3 charge et résilience mesurées, restauration testée, droits/admin et audit reçus ; S4 alpha limitée avec critères opérationnels et gameplay, rollback et support. Définir nombre de joueurs, charge, disponibilité, RPO/RTO et coût après benchmark ; pas de promesse de capacité. Les politiques d'identité, de création de monde, de modération, de sauvegardes solo et de continuité hors connexion doivent être décidées avant ouverture. Aucun choix de framework, DB ou hébergement imposé dans cette préparation.
+
+## Recentrage du 10 décembre 2026
+
+La conception serveur doit partir du [MVP multijoueur réduit](MULTIPLAYER_MVP.md), non de l'implémentation intégrale de v0.14–20. Le programme ci-dessus reste une réserve de sujets ; les gates S0–S4 devront être adaptés au périmètre alpha et à son gate A0–A5 proposé. Ne pas engager de choix de stack avant arbitrage du MVP.
