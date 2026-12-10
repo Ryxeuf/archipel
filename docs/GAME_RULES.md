@@ -173,3 +173,15 @@ Périmètre borné par la spécification ; systèmes complexes reportés. Aucun 
 - Laboratoire transversal, déterminisme, conservation et campagnes 1/30/90/365 j >=3 graines, 1825 exploratoire ; paramètres et seuils à mesurer.
 
 Aucune modification de code, version ou sauvegarde par la consolidation.
+
+## Règles cibles v0.19 — navires et personnalisation (non livrées)
+
+[Référentiel](design/SHIP_CUSTOMIZATION.md), [spécification](specs/V0.19.md), [ateliers](workshops/README.md#v019--10-décembre-2026). Validation globale ; détails délégués.
+
+- Identité persistante, coque, plan, modules, espaces, organisation, titre et garde distincts.
+- Polaires et manœuvres v0.16, charge et personnel réels ; masse/volume/encombrement et stabilité abstraite, aucun double malus.
+- Grilles, liaisons, empreintes et cheminement métier indépendants des sprites ; stations accessibles et capacités réelles.
+- Compartiments, manutention, lots et droits tiers ; places humaines et couchettes par quarts, confort via besoins existants.
+- Avaries localisées et entretien avec moyens ; plans versionnés, chantiers et travaux temporels, transformation sans reset ni perte arbitraire.
+- Spécialisations libres et préréglages modifiables, identité visuelle sans effet métier, fallback et animations préservés.
+- Autonomie et mandats communs, laboratoire dès premier lot, campagnes et migrations ; aucun chiffre d'équilibrage définitif. Courants, marées, profondeur avancée, voies d'eau, pompes, incendies et mortalité reportés.

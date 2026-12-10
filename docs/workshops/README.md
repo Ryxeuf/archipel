@@ -73,3 +73,20 @@ Validations : [05](v0.17/validations/05.md) · [06](v0.17/validations/06.md) · 
 - [12-mission-simulation-and-balance.md](v0.18/12-mission-simulation-and-balance.md)
 
 [Checklist atelier 01](v0.18/validations/01.md). Ateliers 02–12 : détails délégués sous validation globale.
+
+## v0.19 — 10 décembre 2026
+
+Douze nouveaux ateliers conçus sous validation globale ; total historique 63 ateliers v0.14–19. Les nombres sont pédagogiques, non mesurés. [Validation globale](v0.19/validations/GLOBAL.md).
+
+- [01-architecture-et-coques.md](v0.19/01-architecture-et-coques.md)
+- [02-greements-et-propulsion.md](v0.19/02-greements-et-propulsion.md)
+- [03-masse-et-stabilite.md](v0.19/03-masse-et-stabilite.md)
+- [04-ponts-et-circulation.md](v0.19/04-ponts-et-circulation.md)
+- [05-stations-et-equipements-metiers.md](v0.19/05-stations-et-equipements-metiers.md)
+- [06-cale-stockage-et-garde.md](v0.19/06-cale-stockage-et-garde.md)
+- [07-habitation-et-confort.md](v0.19/07-habitation-et-confort.md)
+- [08-integrite-et-entretien.md](v0.19/08-integrite-et-entretien.md)
+- [09-plans-et-construction.md](v0.19/09-plans-et-construction.md)
+- [10-transformation-et-patrimoine.md](v0.19/10-transformation-et-patrimoine.md)
+- [11-specialisation-et-visuels.md](v0.19/11-specialisation-et-visuels.md)
+- [12-autonomie-et-laboratoire.md](v0.19/12-autonomie-et-laboratoire.md)

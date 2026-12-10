@@ -189,13 +189,15 @@ Lots : A besoins, B cycle de vie, C financement, D transport tiers, E exploratio
 
 ## v0.19 — Construction et personnalisation des navires (P2)
 
-[Programme proposé des ateliers v0.19](specs/V0.19_DESIGN_PLAN.md), non validé. Dépend des recettes v0.14, capacités v0.15, besoins de combat v0.16, droits v0.17 et services/logistique v0.18. Étendre coques et modules, implantation du pont, stations, capacité, poids et compromis de vitesse ; prérequis artisanaux et coûts réels ; tester des spécialisations commerce, exploration et combat. Séparer apparence, empreinte, collision et effet métier.
+Douze ateliers conçus sous validation globale du 10 décembre 2026 ; non implémentés. [Référentiel](design/SHIP_CUSTOMIZATION.md), [spécification](specs/V0.19.md), [42 tickets](specs/V0.19_BACKLOG.md), [82 scénarios](specs/V0.19_TEST_PLAN.md). Dépend des socles v0.14–18 reçus.
 
-**Validation :** configurations distinctes sans modèle dominant évident, stations accessibles, aucune superposition invalide, cargaison et équipage préservés lors d’un changement admissible, coûts et délais cohérents, sauvegarde et repli graphique.
+Lots A architecture, B gréement, C masse/stabilité, D espaces/circulation, E stations, F stockage, G habitation, H intégrité, I construction, J transformation, K visuels, L autonomie et recette. L01/02 transversaux dès A. Coques et plans modulaires, masse/volume et stabilité abstraite, grille et espaces reliés, stations et couchettes accessibles, chantier réel, patrimoine conservé, spécialisations libres, fallback graphique. Pas de physique navale avancée, courants, marées, voies d'eau, pompes, incendies, mortalité ou flottes avancées.
+
+Recette : conservation, aucune superposition invalide, accès et affectations réels, coûts/délais et compromis mesurés, migration, mobile/offline, 144 campagnes 1/30/90/365 j sur trois graines, 1825 exploratoire ; aucun test exécuté.
 
 ## v0.20 — Consolidation, simulation et équilibrage global (P0 transversal)
 
-Intégrer les systèmes précédents et finaliser le laboratoire commencé en v0.14. Tester plusieurs graines et horizons, économie sans intervention, comportements concurrents, événements de rupture et reprise après absence simulée. Mesurer temps de simulation, mémoire et taille de sauvegarde. Identifier les invariants, commandes, événements et données à transférer côté serveur ; arbitrer le modèle temporel et les conflits entre acteurs avant le réseau.
+[Programme proposé des ateliers v0.20](specs/V0.20_DESIGN_PLAN.md), non validé. Intégrer les systèmes précédents et finaliser le laboratoire commencé en v0.14. Tester plusieurs graines et horizons, économie sans intervention, comportements concurrents, événements de rupture et reprise après absence simulée. Mesurer temps de simulation, mémoire et taille de sauvegarde. Identifier les invariants, commandes, événements et données à transférer côté serveur ; arbitrer le modèle temporel et les conflits entre acteurs avant le réseau.
 
 **Critère de passage vers le serveur :** règles fondamentales documentées et validées ; boucles jouables de marchand, explorateur et pirate ; absence de blocage économique systémique dans les scénarios de référence ; simulations reproductibles, sauvegardes migrables et tests de régression réussis. L’équilibrage final reste itératif.
 

@@ -126,3 +126,7 @@ Huit PNG préparés, dont quatre visibles à Port-Libre et sur l’île des Brum
 ## Archives et traçabilité de conception
 
 [Archives détaillées des ateliers](workshops/README.md) et [historique des premières versions](workshops/EARLY_HISTORY.md). Les 51 ateliers v0.14–v0.18 sont archivés, avec statut de provenance explicite ; les onze ateliers v0.18 restants sont approfondis sous validation globale. Toute idée, décision et modification doit désormais être documentée, commitée et versionnée au fil de l'eau conformément à [AGENTS.md](../AGENTS.md). Aucun changement du code ou de la version jouable par cette opération.
+
+## Conception v0.19 (10 décembre 2026, non livrée)
+
+Douze ateliers sous validation globale, [référentiel](design/SHIP_CUSTOMIZATION.md), [spécification](specs/V0.19.md), [42 tickets](specs/V0.19_BACKLOG.md), [82 scénarios](specs/V0.19_TEST_PLAN.md). Version jouable documentée v0.13.1/sauvegarde v10 inchangées. Aucun code ni test de jeu. Prochaine conception : [v0.20](specs/V0.20_DESIGN_PLAN.md). Réalisation : v0.14 et LAB, selon qualification DEV. Archives : 63 ateliers v0.14–19 ; détails nouveaux délégués, paramètres non mesurés.

@@ -70,3 +70,24 @@ Conserver LAB-00–09 et extensions précédentes. [Spécification](../specs/V0.
 
 Commandes typées (uniquement si règle implémentée) : avancer jusqu'à échéance ou événement borné, suspendre une liaison, modifier demande/stock par opération justifiée, rendre prestataire indisponible, simuler incident, injecter assertion ou correction avec provenance, tester concurrence et interruption avant/après effet. Lecture seule sans mutation ; fork isolé par défaut ; intervention originale confirmée et auditée, apports/retraits explicitement sources/puits. Pas de modification cachée du monde ni invention de preuve en mode normal. Comparer les projections sans exposer la vérité au joueur.
 LAB-08 : 12 profils x 3 graines x 4 durées = 144 exécutions, 17496 jours logiques avant variantes ; 1825 exploratoires. Mesurer besoins non satisfaits, latence, charges, garde, réservations, paiements, répétitions, corrections, croissance des graphes, CPU/mémoire/taille/latences. Export JSON/CSV avec version, seed, config, snapshot, commandes, journal, hashes et violations. Seuils fondés sur mesures ; aucune proportion de missions imposée. [Recette](../specs/V0.18_TEST_PLAN.md). Aucun test exécuté.
+
+## Extension v0.19 — navires (non livrée)
+
+LAB-00–09 conservés ; L01/02 dès A. [Recette](../specs/V0.19_TEST_PLAN.md).
+
+| Inspecteur | Mesures et expériences |
+| --- | --- |
+| Coque et plan | Identité, interfaces, comparaison profils et contraintes |
+| Navigation | Polaires, charge, vent, temps, coûts, manœuvres |
+| Masse/volume | Références uniques, moments, surcharge après avarie |
+| Espaces | Grille, empreinte, accès, graphe et occupation, rotation |
+| Stations | Capacités, disponibilité, tâches, affectations |
+| Stockage | Lots, garde, réservations, manutention, places humaines |
+| Habitation | Couchettes, quarts, repos, besoins et confort |
+| Intégrité | Avaries, modules, état, travaux et intrants |
+| Chantiers | Plans, devis, étapes, fonds, dépôts, réception |
+| Transformation | Contraintes futures, droits tiers, patrimoine |
+| Graphisme | Manifestes, ancrages, fallback, comparaison hash métier |
+| Autonomie | Candidats, contraintes, mandats et coûts |
+
+Éditeur de plan en lecture/aperçu sans mutation ; expérimentations sur fork (placement, charge, avarie, interruption, transformation et comparaison A/B), original seulement commande admin confirmée auditée. Aucun bien créé silencieusement. Export version/seed/config/snapshot/commandes/hash/mesures. 144 exécutions, 17496 jours logiques hors variantes ; 1825 exploratoire. Seuils après mesures, aucune dominance ou égalité forcée. Aucun test exécuté.
