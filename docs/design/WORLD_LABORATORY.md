@@ -49,3 +49,24 @@ Conserver LAB-00 à 09 et les fonctions v0.16 ; extension par domaine selon [sp�
 Interface commune : recherche, filtres, suivi d'entité, état brut et projection connue, graphe causal, droits et réservations, historique, échéances, décisions candidates, contraintes et raisons. Vue lecture seule sans mutation. Expérience sur fork avec configuration/seed/version/snapshot, événement injecté via commande typée, résultat et export JSON/CSV ; action admin sur original explicitement confirmée et auditée (acteur, date, motif, avant/après, source/puits). Ne pas confondre injection expérimentale et événement naturel ; ne pas neutraliser invariants. Pas d'accès aux informations cachées en mode joueur ni via API de projection/erreurs.
 
 LAB-08 : 12 profils proposés x 3 graines x 4 durées (1/30/90/365 j), campagnes 1825 j exploratoires, comparaisons continue/segmentée/sauvegarde/reprise/headless. Export versions, paramètres, hashes, événements, violations, métriques CPU/mémoire/latences/taille ; distinguer mesures d'équilibrage et invariants bloquants. Seuils de performance et continuité anti-blocage à définir avant réception sur mesures. Voir [plan de recette](../specs/V0.17_TEST_PLAN.md). Aucun test exécuté par cette consolidation.
+
+## Extension v0.18 — missions et circulation de l'information (non livrée)
+
+Conserver LAB-00–09 et extensions précédentes. [Spécification](../specs/V0.18.md), [backlog](../specs/V0.18_BACKLOG.md). L01/02 transversaux dès A/G, instrumentation avec chaque ticket.
+| Lot | Inspecteurs / mesures | Expérience isolée |
+| --- | --- | --- |
+| A | besoin réel/perçu, prévisions datées, causes, couverture et stratégies | retard livraison, pénurie, besoin non financé |
+| B | offres/versions/candidatures, engagements et contributions | acceptations concurrentes, expiration, retrait |
+| C | fonds libres/réservés, droits, paiements et dettes | défaut, partage, reprise après paiement partiel |
+| D | lots, capacité par segment, garde et trajet | avarie, dépôt, remise partielle |
+| E | zone connue/couverte, observations, rapport, secours | recherche négative, disparition, assistance |
+| F | tâches, moyens, durée, qualité et réception | indisponibilité, interruption réparation |
+| G | carte réelle/connue, assertions, racines et fraîcheur | rumeur contradictoire, correction différée |
+| H | réseau réel/connu, files, gardes, tentatives et statuts | rupture de relais, perte, relance et accusé |
+| I | offre, contenu accessible, support, licences, transactions | vente contestée, copie et partage |
+| J | candidats, utilité, contraintes, mandats, tâches et retries | absence, révocation, replanification |
+| K | projection joueur, journal et notifications | comparaison état réel/connu, tests de fuite |
+| L | hashes, invariants, migration, performance | replay, campagnes headless |
+
+Commandes typées (uniquement si règle implémentée) : avancer jusqu'à échéance ou événement borné, suspendre une liaison, modifier demande/stock par opération justifiée, rendre prestataire indisponible, simuler incident, injecter assertion ou correction avec provenance, tester concurrence et interruption avant/après effet. Lecture seule sans mutation ; fork isolé par défaut ; intervention originale confirmée et auditée, apports/retraits explicitement sources/puits. Pas de modification cachée du monde ni invention de preuve en mode normal. Comparer les projections sans exposer la vérité au joueur.
+LAB-08 : 12 profils x 3 graines x 4 durées = 144 exécutions, 17496 jours logiques avant variantes ; 1825 exploratoires. Mesurer besoins non satisfaits, latence, charges, garde, réservations, paiements, répétitions, corrections, croissance des graphes, CPU/mémoire/taille/latences. Export JSON/CSV avec version, seed, config, snapshot, commandes, journal, hashes et violations. Seuils fondés sur mesures ; aucune proportion de missions imposée. [Recette](../specs/V0.18_TEST_PLAN.md). Aucun test exécuté.

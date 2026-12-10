@@ -1,0 +1,11 @@
+# Économie des missions — v0.18
+
+Validation globale atelier 3 : approfondissements proposés.
+C1. Besoin non solvable reste visible au commanditaire ; aucun fonds ajouté. Réutiliser comptabilité et contrats v0.14/v0.17. Budget libre = trésorerie moins réservations ; public intégralement réservé par défaut. Engagement partiellement garanti/non garanti indiqué avant acceptation ; dette si défaut.
+C2. Récompense fixe, par unité acceptée, étape vérifiée, partage collectif ou combinaison explicite. Monnaie, biens, services ou droits réellement disponibles et transférables ; bénévolat consenti, aucun pouvoir institutionnel implicite. Séparer remboursement de frais et rémunération, éviter double compensation.
+C3. Attribution crée droit/obligation, paiement réalise transfert. Plafond cumulatif par contrat et tranche, identité du bénéficiaire, arrondi entier conservatif, solde impayé, aucune nouvelle prime pour payer une dette. Réservation libérée après exécution ou annulation valide, jamais avant règlement d'un droit garanti.
+C4. Prestataire compare coûts propres, vivres, salaires, risques, délai, opportunités et financement ; résultat net et trésorerie distincts, rentabilité non garantie. Avance uniquement si clause et fonds, récupération d'avance par obligation si applicable, pas de reprise magique.
+C5. Contrats collectifs : contributions, responsabilités, quote-parts, gestionnaire habilité ; chacun conserve patrimoine et autonomie ; pas de partage improvisé après résultat sauf accord. Un besoin peut être fractionné en tranches indépendantes ou cofinancé, sans multiplier droits sur même résultat.
+C6. Litiges, défaut, révision et recours réutilisent v0.17 ; financement et dettes inspectables, aucune récompense de réputation ou XP hors activités et observations réelles. Appels d'offres sophistiqués, assurance et crédit avancés reportés.
+
+Statut : conception non implémentée. Les détails nouveaux sont des choix de conception délégués, à vérifier lors de la recette ; aucun chiffre de laboratoire n'est une mesure. Voir [référentiel](EMERGENT_MISSIONS.md), [spécification](../specs/V0.18.md). Invariants communs, déterminisme, persistance, joueur/PNJ et laboratoire applicables.

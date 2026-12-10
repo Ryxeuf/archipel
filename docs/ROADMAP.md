@@ -15,7 +15,7 @@
 | v0.15 — P0 | Autonomie des PNJ et gestion humaine de l’équipage — conception validée, [spécification v0.15](specs/V0.15.md), non implémentée |
 | v0.16 — P1 | Monde maritime, piraterie, combat libre et abordage — conception validée, [spécification](specs/V0.16.md), non implémentée |
 | v0.17 — P1 | Réputation, factions et institutions — conception validée, [spécification](specs/V0.17.md), non implémentée |
-| v0.18 — P1 | Missions émergentes et circulation de l’information — à spécifier |
+| v0.18 — P1 | Missions émergentes et circulation de l’information — conception consolidée, [spécification](specs/V0.18.md), non implémentée |
 | v0.19 — P2 | Construction et personnalisation des navires — à spécifier |
 | v0.20 — P0 transversal | Consolidation, simulation et équilibrage global — à spécifier |
 | Dès v0.14 — P0 transversal | Structuration du moteur, observabilité, laboratoire et administration (LAB-00 à LAB-09) |
@@ -181,13 +181,15 @@ Recette : invariants, absence d'omniscience, continuité Port-Libre et détentio
 
 ## v0.18 — Missions émergentes et circulation de l’information (P1)
 
-Dépend de v0.14 à v0.17. [Plan proposé des ateliers de conception v0.18](specs/V0.18_DESIGN_PLAN.md), non validé. Réutiliser les commissions, preuves et transmissions de v0.17. Générer des demandes à partir de pénuries, risques, expéditions et besoins réels : livraison, escorte, exploration, recherche et sauvetage. Définir émetteur, budget, conditions, échéance éventuelle, réservation et résolution par un acteur. Étendre le carnet de marchés aux rumeurs, cartes et signalements datés, transmissibles et potentiellement obsolètes. Les contrats scénarisés restent compatibles.
+Dépend de v0.14–17 reçues. [Douze ateliers](design/EMERGENT_MISSIONS.md), [spécification](specs/V0.18.md), [62 tickets](specs/V0.18_BACKLOG.md), [100 scénarios](specs/V0.18_TEST_PLAN.md). Atelier 1 validé, approfondissements 2–12 sous validation globale ; non implémentée.
 
-**Validation :** une pénurie crée une demande financée, un PNJ ou joueur peut la satisfaire une seule fois ; annulation ou expiration cohérente si le besoin disparaît ; informations partielles et datées, aucune découverte implicite, pas de duplication de récompense.
+Lots : A besoins, B cycle de vie, C financement, D transport tiers, E exploration/secours, F services, G connaissances/cartes, H courrier, I marché de l'information, J autonomie, K interfaces, L intégration. L01/02 transversaux dès A/G ; ordre exact selon graphe. Réutiliser commissions, preuves, contrats, activités et messages de v0.17, sans moteur parallèle. Missions écrites et exploration libre préservées, aucune quantité minimale d'offres, résultat négatif possible selon clause. Courrier physique et relais simples, licences simples, pas de finance/logistique avancée, LLM obligatoire ni serveur.
+
+**Recette :** conservation fonds/quantités/garde et droits, résolution et traitement uniques, provenance et connaissance limitée, reprise et migrations, mobile/hors ligne, monde autonome sans quota, Port-Libre ; campagnes 1/30/90/365 j >=3 graines, 1825 exploratoire. LAB-07 missions et information, LAB-08 campagnes ; seuils techniques à mesurer, aucun test exécuté.
 
 ## v0.19 — Construction et personnalisation des navires (P2)
 
-Dépend des recettes v0.14 et des besoins de combat v0.16. Étendre coques et modules, implantation du pont, stations, capacité, poids et compromis de vitesse ; prérequis artisanaux et coûts réels ; tester des spécialisations commerce, exploration et combat. Séparer apparence, empreinte, collision et effet métier.
+[Programme proposé des ateliers v0.19](specs/V0.19_DESIGN_PLAN.md), non validé. Dépend des recettes v0.14, capacités v0.15, besoins de combat v0.16, droits v0.17 et services/logistique v0.18. Étendre coques et modules, implantation du pont, stations, capacité, poids et compromis de vitesse ; prérequis artisanaux et coûts réels ; tester des spécialisations commerce, exploration et combat. Séparer apparence, empreinte, collision et effet métier.
 
 **Validation :** configurations distinctes sans modèle dominant évident, stations accessibles, aucune superposition invalide, cargaison et équipage préservés lors d’un changement admissible, coûts et délais cohérents, sauvegarde et repli graphique.
 

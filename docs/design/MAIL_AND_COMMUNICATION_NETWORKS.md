@@ -1,0 +1,11 @@
+# Courrier et communications — v0.18
+
+Validation globale atelier 8 ; approfondissements proposés.
+H1. Message immuable par version, auteur, destinataire individuel/organisation, contenu autorisé, références documentaires, confidentialité, priorité, date, canal, état. Brouillon, expédié, en garde, en transit, déposé, reçu, échec/retour ; réception ≠ lecture ≠ action. Correction est message nouveau lié.
+H2. Communication locale en présence selon moyens et disponibilité ; distante via messager, navire, relais portuaire ou service existant. Graphe de liaisons dérivé des activités et accords, non canal instantané universel. Planifier selon routes connues, délais, capacité et coûts ; aucune création de transporteur au départ.
+H3. Envoi physique utilise enveloppe/document ou unité de chargement déclarée, garde unique, capacité et déplacement réel. Remise à relais ou destinataire autorisé par opération persistante ; preuve de remise, destinataire absent -> dépôt autorisé, attente ou retour selon clause. Copie explicitement créée distincte de l'original, jamais duplication d'un objet unique.
+H4. Retards, indisponibilité, avarie, perte, interception ou refus selon règles communes ; statut réel distinct du dernier statut connu par émetteur. Accusé de réception lui-même transmis, pas de suivi omniscient. Relance explicite avec identifiant logique commun ; destinataire déduplique traitement sans supprimer les traces des tentatives.
+H5. Coût réel de transport, rémunération, capacité des bureaux, stocks et budget ; courrier gratuit seulement si pris en charge ou échange direct. Priorité par engagement/urgence/capacité, pas d'omnicanal. Révocation de mandat ou offre peut arriver après expiration, aucune validité rétroactive inventée.
+H6. Réutiliser messages institutionnels v0.17, migrer en transit sans doubler leur livraison ; réseau simple avec relais et trajet planifié, pas d'infrastructure télégraphique, cryptographie ou réseau clandestin avancé. Simuler loin du joueur, conserver délais/causalité ; inspecter files, gardes, latences et échecs.
+
+Statut : conception non implémentée. Détails nouveaux délégués, à éprouver en recette ; aucun chiffre de laboratoire n'est une mesure. Voir [référentiel](EMERGENT_MISSIONS.md), [spécification](../specs/V0.18.md).

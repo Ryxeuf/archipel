@@ -1,0 +1,11 @@
+# Cycle de vie — v0.18
+
+Validation globale atelier 2 : approfondissements proposés ci-dessous.
+B1. Offre brouillon/publiée/suspendue/expirée/retirée/épuisée distincte du contrat proposé/accepté/en cours/soumis/en examen/contesté/résolu/rompu. Une offre peut rester ouverte pour plusieurs contrats ; états de réalisation, attribution et règlement indépendants.
+B2. Publication référence besoin, commanditaire, version, visibilité, objectif, conditions d'admissibilité, durée, budget, preuve, règles d'attribution et annulation. Date de connaissance séparée de date de publication ; acceptation vérifie version et disponibilité réelles, réponse ne divulgue pas données privées. Négociation et contre-proposition sans modifier version acceptée.
+B3. Candidatures non engagements ; mode ouvert, exclusif ou collectif ; attribution selon critères déclarés, pas premier signalement universel. Réserver atomiquement fonds/quantités/capacités concernés lors de l'engagement, unicité par objectif/tranche. En cas de concurrence, ordre logique stable, résultat de refus motivé accessible, jamais double réservation.
+B4. Objectif structuré par conditions métier (quantité, lieu, délai, qualité, preuve, activité ou résultat) ; progrès dérivé des opérations réelles, pas de compteur manuel. Résultat déjà obtenu peut être admissible uniquement si contrat le prévoit. Contributions référencées, pas de crédit multiple incompatible.
+B5. Soumission puis vérification selon connaissances et preuve v0.17 ; partiel, négatif, contesté, échec et réexamen. Distinction résultat réel, reconnaissance et paiement. Clôture conserve historique et obligations, reprise idempotente.
+B6. Expiration offre interdit nouveaux engagements, pas annulation automatique de contrat actif. Échéance contractuelle, résiliation amiable, impossibilité, manquement ou retrait par clause explicite ; libérer uniquement réservations non engagées, conserver droits acquis et garde des biens. Réouverture si besoin persiste sans réattribuer paiement soldé.
+
+Statut : conception non implémentée. Les détails nouveaux sont des choix de conception délégués, à vérifier lors de la recette ; aucun chiffre de laboratoire n'est une mesure. Voir [référentiel](EMERGENT_MISSIONS.md), [spécification](../specs/V0.18.md). Invariants communs, déterminisme, persistance, joueur/PNJ et laboratoire applicables.

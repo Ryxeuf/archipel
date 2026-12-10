@@ -1,0 +1,11 @@
+# Informations, cartes et rumeurs — v0.18
+
+Validation globale atelier 7 ; approfondissements proposés.
+G1. Réutiliser connaissance v0.15 et provenance v0.17 : vérité, observation, souvenir, assertion, document et conclusion distincts. Donnée structurée avec sujet, valeur ou zone, date observation/réception, source racine, précision, confiance, droits d'accès. Inconnu distinct de faux. Aucune mise à jour omnisciente.
+G2. Carte individuelle en couches : géographie stable observée, toponymes, ressources, dangers, routes, frontières, prix et services dynamiques. Chaque couche porte provenance et fraîcheur ; zones non vues inconnues ; carte copiée transmet seulement son contenu, non découverte personnelle ni expérience gratuite. Fusion de cartes par références, garder contradictions et résolution spatiale, pas d'écrasement automatique.
+G3. Rumeur = assertion communiquée, éventuellement incomplète, erronée, déformée ou ancienne ; propagation selon contacts, accès, intérêts et délais. Même origine répétée ne devient pas confirmation indépendante. Correction/rétractation conserve historique et suit les canaux ordinaires.
+G4. Obsolescence différenciée : géographie stable non périmée par défaut, prix/positions/dangers datés ; vieillissement réduit utilité ou confiance contextuelle, ne transforme pas automatiquement fait ancien en mensonge. Estimations distinguées des mesures ; hypothèses concurrentes consultables.
+G5. Carnet personnel filtré par connaissances et droits, partage collectif explicite ; connaissance mémorisée distincte de possession d'un document. Départ d'équipage ne supprime pas souvenirs ; révocation d'accès n'efface pas connaissance déjà acquise. Secrets et provenance privée protégés dans les projections.
+G6. Information peut créer besoin, objectif et offre via décision ; pas de mission ni prix garanti. Rétention bornée par archivage/synthèse conservant sources et références juridiques, contractuelles et historiques ; aucun LLM n'invente faits. Cartographie scientifique avancée reportée.
+
+Statut : conception non implémentée. Détails nouveaux délégués, à éprouver en recette ; aucun chiffre de laboratoire n'est une mesure. Voir [référentiel](EMERGENT_MISSIONS.md), [spécification](../specs/V0.18.md).

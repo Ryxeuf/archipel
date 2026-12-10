@@ -18,6 +18,10 @@ Onze ateliers validés : 634 principes, soit 1 075 depuis v0.14. [Référentiel]
 
 Douze ateliers validés. [Référentiel](design/INSTITUTIONAL_WORLD.md), [spécification](specs/V0.17.md), [60 tickets documentaires](specs/V0.17_BACKLOG.md), [87 scénarios de recette](specs/V0.17_TEST_PLAN.md), [laboratoire](design/WORLD_LABORATORY.md). Dépend des versions v0.14–16 reçues. Version jouable documentée v0.13.1, sauvegarde v10 inchangées ; aucune modification de code ni test de jeu dans cette consolidation. Les synthèses sont thématiques et non une transcription exhaustive des cases cochées ; seuils techniques et anti-blocage à préciser avant recette. Prochaine conception : [v0.18](specs/V0.18_DESIGN_PLAN.md). Prochaine réalisation : socle v0.14 et LAB, sous réserve de qualification DEV conformément à la roadmap.
 
+## Conception missions et information v0.18 (10 décembre 2026, non livrée)
+
+Douze ateliers consolidés : atelier 1 validé, ateliers 2–12 approfondis sous validation globale, sans validation individuelle ligne à ligne. [Référentiel](design/EMERGENT_MISSIONS.md), [spécification](specs/V0.18.md), [62 tickets documentaires](specs/V0.18_BACKLOG.md), [100 scénarios](specs/V0.18_TEST_PLAN.md), [laboratoire](design/WORLD_LABORATORY.md). Dépend des versions v0.14–17 reçues. Version jouable documentée v0.13.1 et sauvegarde v10 inchangées ; aucun code ni test de jeu modifié. Fixtures, paramètres et seuils techniques proposés/non mesurés. Prochaine conception : [v0.19](specs/V0.19_DESIGN_PLAN.md). Prochaine réalisation : socle v0.14 et LAB sous réserve de qualification DEV.
+
 ## Référence v0.13
 
 Le prototype solo hors ligne rassemble la navigation, le commerce, les missions, l’équipage, les aventures, le combat et la construction. Le journal des missions suit les activités en cours. Les sauvegardes v0.12 sont reprises en v10 et le démarrage essaie une sauvegarde antérieure lorsqu’une clé récente est illisible.

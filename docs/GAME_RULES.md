@@ -154,3 +154,22 @@ Douze ateliers validés : [référentiel](design/INSTITUTIONAL_WORLD.md), [spéc
 - Laboratoire transversal et moteur déterministe, expériences isolées, audit et campagnes 1/30/90/365 j sur >=3 graines, 1825 j exploratoires ; aucune mesure de performance encore réalisée.
 
 Périmètre borné par la spécification ; systèmes complexes reportés. Aucun serveur ni LLM requis. Les seuils et fixtures sont des propositions, non des résultats de recette.
+
+## Règles cibles v0.18 — missions émergentes et information (non livrées)
+
+[Référentiel des douze ateliers](design/EMERGENT_MISSIONS.md), [spécification](specs/V0.18.md), [62 tickets](specs/V0.18_BACKLOG.md), [100 scénarios](specs/V0.18_TEST_PLAN.md). Atelier 1 validé ; ateliers 2–12 retenus sous validation globale et approfondis par délégation. Les règles historiques livrées restent inchangées.
+
+- Besoins réels/perçus, aspirations, objectifs, opportunités, offres, contrats et activités distincts ; comparer stratégies ordinaires et missions, aucun quota ni priorité joueur. Prévision datée et engagements distincts des stocks reçus.
+- Offres versionnées, candidatures non engagements, attribution ouverte/exclusive/collective selon clauses, réservations atomiques, preuves et résultat réel ; expiration offre distincte de rupture contrat, droits acquis conservés.
+- Financement réel, garantie intégrale publique par défaut, non garanti et bénévolat explicites, attribution/dette/paiement séparés, plafonds et versements uniques.
+- Transport tiers : titre/garde/capacité/quantités distincts, trajets et remises réels, relais et fractions sans duplication ; incidents persistants.
+- Exploration libre ou commanditée, objectifs effort/résultat, rapports négatifs admissibles selon contrat ; aucune cible créée à acceptation, secours réel, droits tiers conservés.
+- Prestations par tâches, temps, ressources, capacités et critères de réception ; escorte sans attaque obligatoire, réparation sans remise à neuf gratuite.
+- Cartes individuelles en couches, provenance, fraîcheur, rumeurs et corrections différées, aucune corroboration par simple copie, aucune découverte implicite.
+- Courrier local ou transport physique distant, relais et garde réels, message/version/tentative/réception/lecture distincts, relances et accusés non instantanés, traitement unique.
+- Marché de l'information : original/copie/connaissance/licence distincts, valeur contextuelle, confidentialité et droits, paiement réel et recours ; aucun acheteur garanti.
+- Autonomie PNJ/joueur, mandats bornés, replanification sans annuler passé, absences selon règles communes ; HTML fermé ne progresse pas spontanément.
+- Interface offres connues, journal, carte, courrier et notifications filtrés, narration facultative sans invention métier ; missions écrites compatibles.
+- Laboratoire transversal, déterminisme, conservation et campagnes 1/30/90/365 j >=3 graines, 1825 exploratoire ; paramètres et seuils à mesurer.
+
+Aucune modification de code, version ou sauvegarde par la consolidation.
