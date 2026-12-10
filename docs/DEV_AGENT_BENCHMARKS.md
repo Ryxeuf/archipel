@@ -23,3 +23,12 @@ Priorité qualification métier avant CI. Conserver matériel et modèle à ce s
 
 ## Suite
 B02 proposé : régression sur seuil de navigation ou disponibilité dans src/capabilities.js, avec tests/test_capabilities.py, puis B03 petit ticket métier réel avec tests indépendants. B04 exécution non interactive, B05 boucle bornée, B06 livraison CI. Ne pas considérer B01-B totalement réceptionné avant contrôle du diff.
+
+## B02 — capacités métier
+10 décembre 2026 : benchmark déclaré validé par Rémy. Protocole proposé : mutation de la comparaison inclusive du seuil de compétence dans src/capabilities.js, régénération HTML, test ciblé test_capabilities.py, correction contextualisée, validation indépendante. Les logs, le diff final, la durée et le nombre de tentatives de B02 n'ont pas été transmis ; ne pas inventer ces mesures.
+
+## B04 — exécution non interactive
+10 décembre 2026 : smoke test OpenCode 1.19.6 en mode plan, --pure, --format json, --dir et modèle ollama/archipel-coder. Lecture de README.md réussie, réponse correcte (Archipel, python3 tools/verify.py), 7 événements JSON, 112 tokens de sortie cumulés, durée entre premier et dernier événement 9,425 s, pipeline 0 0. Evénements step_start, tool_use, text, step_finish, sessionID, statut outil, raison de fin, compteurs de tokens/cache disponibles. Pas de modification visible ; édition non interactive et restrictions effectives restent à tester. Le flux stderr doit être séparé du JSON stdout dans le worker.
+
+## Orientation suivante
+Passer au worker MVP local run-once, sans publication, et exécuter B03 (ticket métier réel avec tests indépendants) via ce worker plutôt que multiplier les benchmarks manuels. La réussite B02 est déclarative ; la qualification de l'édition non interactive, du contrôle de périmètre, de l'isolation, de la réparation bornée et de la reprise reste nécessaire. Voir docs/workshops/dev/2026-12-10-ORCHESTRATION.md.
