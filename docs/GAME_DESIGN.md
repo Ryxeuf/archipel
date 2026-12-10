@@ -43,3 +43,8 @@ Une rumeur devient une destination, puis une exploration à pied. Le journal con
 ## Construire et choisir sa coque en v0.12
 
 Le chantier donne un débouché au bois et au fer. La coque de transport permet d’emporter davantage de fret sur une même traversée. La coque fine réduit le temps de mer au prix d’une cale plus petite. Les modèles déjà construits peuvent être remontés au port, selon la cargaison. Ce choix se fait durant la préparation, avec les mêmes aménagements, marins et réserves.
+
+
+## Archives et traçabilité de conception
+
+[Archives détaillées des ateliers](workshops/README.md) et [historique des premières versions](workshops/EARLY_HISTORY.md). Les 51 ateliers v0.14–v0.18 sont archivés, avec statut de provenance explicite ; les onze ateliers v0.18 restants sont approfondis sous validation globale. Toute idée, décision et modification doit désormais être documentée, commitée et versionnée au fil de l'eau conformément à [AGENTS.md](../AGENTS.md). Aucun changement du code ou de la version jouable par cette opération.

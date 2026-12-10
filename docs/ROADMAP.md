@@ -243,3 +243,8 @@ Le chantier graphique, engagé pendant v0.9.1/v0.9.2, continue indépendamment d
 **G2 / v0.13.1** — Table des cartes, réserve, établi et couchettes intégrés en mode pilote ; anciens dessins conservés. [Recette](TEST_GRAPHICS_G2.md).
 
 **Pilot 02** — Le témoin G1 incorpore six tuiles du pack et trois variantes pour le raccord eau-sable au débarcadère sauvage. Port-Libre et l’île des Brumes ont été testés hors ligne sur ordinateur et mobile simulé. L’atlas de marche de 16 trames reste candidat pour une variante de marin en G3. Voir [la recette terrain](TEST_GRAPHICS_G1.md) et [le guide des assets](ASSET_INTEGRATION.md#8-art-pack-pilot-02--premières-ressources-normalisées).
+
+
+## Archives et traçabilité de conception
+
+[Archives détaillées des ateliers](workshops/README.md) et [historique des premières versions](workshops/EARLY_HISTORY.md). Les 51 ateliers v0.14–v0.18 sont archivés, avec statut de provenance explicite ; les onze ateliers v0.18 restants sont approfondis sous validation globale. Toute idée, décision et modification doit désormais être documentée, commitée et versionnée au fil de l'eau conformément à [AGENTS.md](../AGENTS.md). Aucun changement du code ou de la version jouable par cette opération.

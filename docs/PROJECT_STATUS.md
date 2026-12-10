@@ -121,3 +121,8 @@ La version jouable couvre l’acceptation d’une mission maritime à Port-Libre
 ## Pilote graphique G0/G1 en cours
 
 Huit PNG préparés, dont quatre visibles à Port-Libre et sur l’île des Brumes avec `?art=pilot01`. Recette Chromium réussie hors ligne sur ordinateur et mobile simulé. La recette du mobilier sur le pont figure dans le rapport G2. [Rapport, captures et commandes](TEST_GRAPHICS_G0.md).
+
+
+## Archives et traçabilité de conception
+
+[Archives détaillées des ateliers](workshops/README.md) et [historique des premières versions](workshops/EARLY_HISTORY.md). Les 51 ateliers v0.14–v0.18 sont archivés, avec statut de provenance explicite ; les onze ateliers v0.18 restants sont approfondis sous validation globale. Toute idée, décision et modification doit désormais être documentée, commitée et versionnée au fil de l'eau conformément à [AGENTS.md](../AGENTS.md). Aucun changement du code ou de la version jouable par cette opération.
