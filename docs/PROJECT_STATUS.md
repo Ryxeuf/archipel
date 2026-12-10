@@ -130,3 +130,7 @@ Huit PNG préparés, dont quatre visibles à Port-Libre et sur l’île des Brum
 ## Conception v0.19 (10 décembre 2026, non livrée)
 
 Douze ateliers sous validation globale, [référentiel](design/SHIP_CUSTOMIZATION.md), [spécification](specs/V0.19.md), [42 tickets](specs/V0.19_BACKLOG.md), [82 scénarios](specs/V0.19_TEST_PLAN.md). Version jouable documentée v0.13.1/sauvegarde v10 inchangées. Aucun code ni test de jeu. Prochaine conception : [v0.20](specs/V0.20_DESIGN_PLAN.md). Réalisation : v0.14 et LAB, selon qualification DEV. Archives : 63 ateliers v0.14–19 ; détails nouveaux délégués, paramètres non mesurés.
+
+## Conception v0.20 (10 décembre 2026, non livrée)
+
+Douze ateliers sous validation globale, [référentiel](design/WORLD_QUALIFICATION.md), [spécification](specs/V0.20.md), [49 tickets](specs/V0.20_BACKLOG.md), [118 scénarios](specs/V0.20_TEST_PLAN.md). Conception v0.14–20 documentée, 75 ateliers archivés. Version jouable documentée v0.13.1/sauvegarde v10 inchangées ; aucune implémentation ou recette acquise par ce commit. Prochaine réalisation : v0.14 et LAB sous réserve de qualification DEV ; prochaine conception : [architecture serveur](specs/SERVER_DESIGN_PLAN.md), sans stack imposée. Gate serveur NO-GO tant que preuves G0–G6 absentes. Paramètres, seuils et mesures non acquis.

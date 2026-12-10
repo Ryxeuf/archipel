@@ -16,8 +16,8 @@
 | v0.16 — P1 | Monde maritime, piraterie, combat libre et abordage — conception validée, [spécification](specs/V0.16.md), non implémentée |
 | v0.17 — P1 | Réputation, factions et institutions — conception validée, [spécification](specs/V0.17.md), non implémentée |
 | v0.18 — P1 | Missions émergentes et circulation de l’information — conception consolidée, [spécification](specs/V0.18.md), non implémentée |
-| v0.19 — P2 | Construction et personnalisation des navires — à spécifier |
-| v0.20 — P0 transversal | Consolidation, simulation et équilibrage global — à spécifier |
+| v0.19 — P2 | Construction et personnalisation des navires — conception documentée, [spécification](specs/V0.19.md), non implémentée |
+| v0.20 — P0 transversal | Consolidation, simulation et équilibrage global — conception documentée, [spécification](specs/V0.20.md), non implémentée |
 | Dès v0.14 — P0 transversal | Structuration du moteur, observabilité, laboratoire et administration (LAB-00 à LAB-09) |
 | En parallèle | Art Pack Pilot 01 : pipeline et intégration progressive des sprites ([spécifications](ASSET_INTEGRATION.md)) |
 | Phase suivante | Architecture serveur persistante |
@@ -197,9 +197,11 @@ Recette : conservation, aucune superposition invalide, accès et affectations r�
 
 ## v0.20 — Consolidation, simulation et équilibrage global (P0 transversal)
 
-[Programme proposé des ateliers v0.20](specs/V0.20_DESIGN_PLAN.md), non validé. Intégrer les systèmes précédents et finaliser le laboratoire commencé en v0.14. Tester plusieurs graines et horizons, économie sans intervention, comportements concurrents, événements de rupture et reprise après absence simulée. Mesurer temps de simulation, mémoire et taille de sauvegarde. Identifier les invariants, commandes, événements et données à transférer côté serveur ; arbitrer le modèle temporel et les conflits entre acteurs avant le réseau.
+Douze ateliers conçus sous validation globale. [Référentiel](design/WORLD_QUALIFICATION.md), [spécification](specs/V0.20.md), [49 tickets](specs/V0.20_BACKLOG.md), [118 scénarios](specs/V0.20_TEST_PLAN.md). Non implémentée, non reçue ; dépend des versions v0.14–19 effectivement livrées. Préserver qualification DEV et chantier graphique.
 
-**Critère de passage vers le serveur :** règles fondamentales documentées et validées ; boucles jouables de marchand, explorateur et pirate ; absence de blocage économique systémique dans les scénarios de référence ; simulations reproductibles, sauvegardes migrables et tests de régression réussis. L’équilibrage final reste itératif.
+Lots A cohérence, B temporalité, C économie, D autonomie/continuité, E navigation/risques, F institutions/information, G missions/logistique, H navires, I LOD/performance, J laboratoire, K UX/migrations, L passage serveur. J01 transversal dès A. LAB-00–08 finalisés, LAB-09 phase serveur. Matrice 18 profils ×3 graines ×4 horizons (1/30/90/365 j) =216 exécutions, 26244 jours logiques ; 9 exploratoires à 1825 j, total 225/42669 hors variantes. Les campagnes antérieures restent requises.
+
+**Gate serveur :** G0 couverture réelle, G1 invariants zéro violation, G2 déterminisme et reprise, G3 jouabilité et continuité, G4 performances/accessibilité/offline, G5 laboratoire et qualification DEV, G6 portabilité et concurrence simulée. Tous PASS avec preuves ; aucun report silencieux, aucun seuil technique fictif. Cadence et bornes anti-blocage à éprouver avant réception. [Programme serveur](specs/SERVER_DESIGN_PLAN.md) préparé, aucun backend ni stack définitive. Aucun test exécuté.
 
 ## Chantiers complémentaires validés en cible (non numérotés)
 
@@ -226,7 +228,7 @@ v0.18 doit intégrer le financement réel des missions, le transport pour tiers 
 
 ## Phase serveur persistante puis v1.0
 
-Après validation du prototype : autorité serveur, persistance, authentification, concurrence des commandes, reprise après déconnexion, synchronisation des vues et protection contre la triche. Alpha multijoueur seulement après vérification des interactions entre plusieurs joueurs et PNJ. Ne pas anticiper ici le choix définitif de base de données, transport réseau ou framework.
+[Programme de conception serveur](specs/SERVER_DESIGN_PLAN.md) proposé ; réalisation conditionnée aux gates v0.20. Après validation du prototype : autorité serveur, persistance, authentification, concurrence des commandes, reprise après déconnexion, synchronisation des vues et protection contre la triche. Alpha multijoueur seulement après vérification des interactions entre plusieurs joueurs et PNJ. Ne pas anticiper ici le choix définitif de base de données, transport réseau ou framework.
 
 ## Chantier graphique transversal — Art Pack Pilot 01
 

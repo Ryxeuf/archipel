@@ -185,3 +185,15 @@ Aucune modification de code, version ou sauvegarde par la consolidation.
 - Avaries localisées et entretien avec moyens ; plans versionnés, chantiers et travaux temporels, transformation sans reset ni perte arbitraire.
 - Spécialisations libres et préréglages modifiables, identité visuelle sans effet métier, fallback et animations préservés.
 - Autonomie et mandats communs, laboratoire dès premier lot, campagnes et migrations ; aucun chiffre d'équilibrage définitif. Courants, marées, profondeur avancée, voies d'eau, pompes, incendies et mortalité reportés.
+
+## Règles transversales cibles v0.20 — qualification (non livrée)
+
+[Référentiel](design/WORLD_QUALIFICATION.md), [spécification](specs/V0.20.md). Douze ateliers sous validation globale, détails délégués.
+
+- Un état canonique par fait, commandes/événements/résultats distincts, transactions atomiques et idempotence ; migration explicite des contradictions historiques.
+- Horloge commune, cadence indépendante des règles, absence simulée explicite en solo ; aucune pause individuelle future.
+- Conservation stricte des biens, monnaie, population, droits et obligations, connaissances limitées et provenance ; pas de correction cachée ni de quotas artificiels.
+- Continuité et protections Port-Libre, incapacité temporaire sans mortalité définitive, voie de reprise non exclusivement financière ; limites anti-blocage à éprouver.
+- Navigation, institutions, missions, logistique et navires réutilisent leurs règles reçues ; optimisation par niveaux de détail sans duplication et sans gel hors écran.
+- LAB-00–08, séparation joueur/observateur/fork/admin, audit et replay ; LAB-09 futur serveur. Accessibilité, sauvegarde conservatrice et offline.
+- Passage serveur uniquement après G0–G6 PASS ; autorité serveur, concurrence simulée et projections filtrées préparées, aucun choix de stack définitive ni backend livré.

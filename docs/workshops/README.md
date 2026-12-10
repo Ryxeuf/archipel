@@ -90,3 +90,20 @@ Douze nouveaux ateliers conçus sous validation globale ; total historique 63 at
 - [10-transformation-et-patrimoine.md](v0.19/10-transformation-et-patrimoine.md)
 - [11-specialisation-et-visuels.md](v0.19/11-specialisation-et-visuels.md)
 - [12-autonomie-et-laboratoire.md](v0.19/12-autonomie-et-laboratoire.md)
+
+## v0.20 — 10 décembre 2026
+
+Douze ateliers nouveaux sous [validation globale](v0.20/validations/GLOBAL.md). Total : 75 ateliers v0.14–20 ; aucune recette exécutée. Les maquettes sont pédagogiques.
+
+- [01-contrats-et-coherence.md](v0.20/01-contrats-et-coherence.md)
+- [02-temps-et-absence.md](v0.20/02-temps-et-absence.md)
+- [03-economie-et-patrimoine.md](v0.20/03-economie-et-patrimoine.md)
+- [04-autonomie-et-continuite.md](v0.20/04-autonomie-et-continuite.md)
+- [05-navigation-et-risques.md](v0.20/05-navigation-et-risques.md)
+- [06-institutions-et-information.md](v0.20/06-institutions-et-information.md)
+- [07-missions-et-logistique.md](v0.20/07-missions-et-logistique.md)
+- [08-navires-et-compromis.md](v0.20/08-navires-et-compromis.md)
+- [09-lod-et-performance.md](v0.20/09-lod-et-performance.md)
+- [10-laboratoire-et-campagnes.md](v0.20/10-laboratoire-et-campagnes.md)
+- [11-ux-sauvegardes-accessibilite.md](v0.20/11-ux-sauvegardes-accessibilite.md)
+- [12-preparation-serveur.md](v0.20/12-preparation-serveur.md)
