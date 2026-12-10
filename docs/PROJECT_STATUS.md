@@ -138,3 +138,7 @@ Douze ateliers sous validation globale, [référentiel](design/WORLD_QUALIFICATI
 ## Recentrage MVP multijoueur (10 décembre 2026)
 
 Direction utilisateur : livrer un jeu simple et agréable en multijoueur avant enrichissements. [Périmètre proposé et jalons](specs/MULTIPLAYER_MVP.md). Les 75 ateliers et les 309 tickets existants sont conservés ; la qualification intégrale v0.20 n'est plus un prérequis automatique de la première alpha. Détails et gate réduit proposés à arbitrer. Aucun code ni test exécuté ; version documentée v0.13.1 inchangée.
+
+## Ateliers de recentrage MVP (10 décembre 2026)
+
+[Cinq ateliers proposés](workshops/mvp-multiplayer/README.md), en complément des 75 ateliers historiques. Validation des arbitrages encore attendue ; aucune implémentation, recette ni stack serveur choisie. Version documentée v0.13.1 inchangée.

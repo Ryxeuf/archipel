@@ -56,3 +56,7 @@ A5 Qualité/exploitation : non-régression, mobile/bureau, admin autorisé/audit
 | MVP-13 | Alpha progressive | 12 | Invitation et retours |
 
 Alternatives rejetées comme stratégie recommandée : tout simuler avant réseau, simple démo réseau sans boucle, refonte complète anticipée. Choix encore à arbitrer : taille archipel, cadence et absence, PvP consentant éventuel, cible testeurs, chat, profondeur économique et progression. Aucun code ni test exécuté, aucun tag. Version documentée v0.13.1 inchangée. Tous arbitrages historiques conservés, simplifications et réactivations tracées.
+
+## Ateliers de recentrage détaillés (proposés)
+
+[Les cinq ateliers](../workshops/mvp-multiplayer/README.md) approfondissent le cadrage : parcours 30 min, périmètre P0/P1/P2/P3, rythme et absences, interaction/échange/PvE, réalisation M0–M4. Propositions nouvelles : tester cadence 30min/j et vitesse 15u/s séparément du rendu (modifie rapport distance/temps, recalibrage nécessaire), zone initiale bornée, routes partagées indépendantes des découvertes individuelles, trésors communs uniques et contrats personnels explicitement financés, échange direct atomique, pas de commerce offline répétitif, PvE avec engagement exclusif initial. Ces arbitrages ne sont pas validés ; ne pas les transformer en tickets Ready sans validation et audit. Les 13 tickets de cadrage et gates A0–A5 restent la base. Aucun test exécuté.

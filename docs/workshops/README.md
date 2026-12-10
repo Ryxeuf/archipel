@@ -107,3 +107,7 @@ Douze ateliers nouveaux sous [validation globale](v0.20/validations/GLOBAL.md). 
 - [10-laboratoire-et-campagnes.md](v0.20/10-laboratoire-et-campagnes.md)
 - [11-ux-sauvegardes-accessibilite.md](v0.20/11-ux-sauvegardes-accessibilite.md)
 - [12-preparation-serveur.md](v0.20/12-preparation-serveur.md)
+
+## Recentrage MVP multijoueur — 10 décembre 2026
+
+[Cinq ateliers proposés](mvp-multiplayer/README.md), en complément des 75 ateliers v0.14–20, sans les remplacer. Validation détaillée à venir.
