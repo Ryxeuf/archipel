@@ -14,7 +14,7 @@
 | v0.14 — P0 | Économie et chaînes de production — conception validée, [spécification v0.14](specs/V0.14.md), non implémentée |
 | v0.15 — P0 | Autonomie des PNJ et gestion humaine de l’équipage — conception validée, [spécification v0.15](specs/V0.15.md), non implémentée |
 | v0.16 — P1 | Monde maritime, piraterie, combat libre et abordage — conception validée, [spécification](specs/V0.16.md), non implémentée |
-| v0.17 — P1 | Réputation et factions — à spécifier |
+| v0.17 — P1 | Réputation, factions et institutions — conception validée, [spécification](specs/V0.17.md), non implémentée |
 | v0.18 — P1 | Missions émergentes et circulation de l’information — à spécifier |
 | v0.19 — P2 | Construction et personnalisation des navires — à spécifier |
 | v0.20 — P0 transversal | Consolidation, simulation et équilibrage global — à spécifier |
@@ -169,15 +169,19 @@ Arbitrages : temps réel tactique à pas fixes sur horloge commune ; vent et mé
 
 Recette : invariants, reprise après défaite, simulations sans joueur 1/30/90 jours sur au moins trois graines, comparaison des modes d'exécution, migration, mobile/hors ligne. Aucun LLM ni serveur requis. LAB-07 est livré avec les mécanismes correspondants, sous-ensemble headless/campagnes de LAB-08 anticipé en v0.16, finalisation en v0.20.
 
-## v0.17 — Réputation et factions (P1)
+## v0.17 — Réputation, factions et institutions (P1)
 
-Dépend de v0.16. Étendre les relations et la réputation locale de v0.15 ; introduire quelques factions régionales et des relations distinctes par acteur ; tracer actes observés, témoins, signalements et propagation de l’information. Réputation locale, réactions commerciales et portuaires, primes et possibilités de réhabilitation. Pas de géopolitique complète ni de conquête.
+Dépend de v0.14–16 reçues. Douze ateliers validés : [référentiel](design/INSTITUTIONAL_WORLD.md), [spécification](specs/V0.17.md), [60 tickets et dépendances](specs/V0.17_BACKLOG.md), [87 scénarios de recette](specs/V0.17_TEST_PLAN.md). Non implémentée.
 
-**Validation :** une attaque connue modifie les relations concernées sans omniscience globale ; une action non observée ne génère pas automatiquement une sanction universelle ; accès alternatif aux services essentiels, règles identiques pour les PNJ.
+Lots : A identité/réputation, B organisations/gouvernance, C diplomatie, D territoires/lois, E information/enquêtes, F sécurité, G justice, H course/commissions, I commerce institutionnel, J évolution politique, K intégration/recette. K01/02 transversaux dès A/E ; respecter le graphe plutôt que l'ordre alphabétique. Qualification de l'agent local DEV préservée.
+
+Socle borné : institutions régionales et acteurs indépendants, droits et mandats, traités, juridictions, lois versionnées, témoins et preuves, patrouilles et contrôle, garde et justice simple, primes provisionnées, prises, douanes/embargos et marchés communs, influence et transitions politiques simples. Même moteur, aucun LLM requis. Gouvernance complexe, conquête/colonisation avancée, flottes, courrier détaillé, finance et mortalité reportés.
+
+Recette : invariants, absence d'omniscience, continuité Port-Libre et détention (délai et mécanisme à arbitrer avant G06), migration, mobile/hors ligne, campagnes 1/30/90/365 j >=3 graines ; 1825 j exploratoires. LAB-07 institutionnel livré par domaine, LAB-08 campagnes étendues, finalisation v0.20. Aucun résultat de test encore acquis.
 
 ## v0.18 — Missions émergentes et circulation de l’information (P1)
 
-Dépend de v0.14 à v0.17. Générer des demandes à partir de pénuries, risques, expéditions et besoins réels : livraison, escorte, exploration, recherche et sauvetage. Définir émetteur, budget, conditions, échéance éventuelle, réservation et résolution par un acteur. Étendre le carnet de marchés aux rumeurs, cartes et signalements datés, transmissibles et potentiellement obsolètes. Les contrats scénarisés restent compatibles.
+Dépend de v0.14 à v0.17. [Plan proposé des ateliers de conception v0.18](specs/V0.18_DESIGN_PLAN.md), non validé. Réutiliser les commissions, preuves et transmissions de v0.17. Générer des demandes à partir de pénuries, risques, expéditions et besoins réels : livraison, escorte, exploration, recherche et sauvetage. Définir émetteur, budget, conditions, échéance éventuelle, réservation et résolution par un acteur. Étendre le carnet de marchés aux rumeurs, cartes et signalements datés, transmissibles et potentiellement obsolètes. Les contrats scénarisés restent compatibles.
 
 **Validation :** une pénurie crée une demande financée, un PNJ ou joueur peut la satisfaire une seule fois ; annulation ou expiration cohérente si le besoin disparaît ; informations partielles et datées, aucune découverte implicite, pas de duplication de récompense.
 

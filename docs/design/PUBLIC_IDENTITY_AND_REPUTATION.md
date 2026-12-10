@@ -1,0 +1,10 @@
+# Identité publique et réputation — atelier 1
+Validé : modèle hybride opinions individuelles et agrégats locaux/professionnels ; noms, surnoms, titres et reconnaissance incertaine ; joueur limité à ses renseignements, laboratoire complet ; réputation orientant les décisions, jamais multiplicateur universel ; obsolescence différenciée et réhabilitation.
+- A1. Identité stable distincte des noms déclarés, connus, fonctions, titres et identifications supposées ; aliases multiples, historique, reconnaissance progressive, familiarité, erreurs et incertitude datée. Déguisement avancé reporté.
+- A2. Notoriété distincte du jugement, locale, sociale, professionnelle et institutionnelle ; discrétion viable. Aucun accès global ni garantie d'identification.
+- A3. Opinions multidimensionnelles directionnelles, domaine, observateur, valeurs, intérêts, expérience, confiance et provenance ; inconnu distinct de neutre ou défavorable. Compétence réelle distincte de compétence réputée.
+- A4. Réputation des personnes, navires, équipages, établissements, organisations et localités distincte ; historique du navire conservé lors des transferts ; attribution selon actes, ordres, participation, non par appartenance ; aucune transmission automatique par succession.
+- A5. Événement -> observation -> transmission -> interprétation -> appréciation. Sources communes dédupliquées, répétition non synonyme de corroboration, anti-farming sans pénaliser activité légitime. Décroissance différenciée, souvenirs importants conservés, réparation et expériences nouvelles ; sanction officielle distincte.
+- A6. Titres professionnels, honorifiques, institutionnels, populaires ou autoproclamés ; aucune compétence ni autorité créée par un titre. Agrégats conservent diversité, graphe clairsemé ; projection joueur filtrée, inspection complète et expériences auditées.
+
+Statut : conception validée, non livrée. Synthèse normative thématique ; voir [référentiel v0.17](INSTITUTIONAL_WORLD.md) et [spécification](../specs/V0.17.md). Mêmes règles joueur/PNJ hors protections explicites, persistance, déterminisme, inspection et expériences isolées auditées.

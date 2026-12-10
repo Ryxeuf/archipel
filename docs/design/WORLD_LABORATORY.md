@@ -26,3 +26,26 @@ Inspecteurs affichent état, origine causale, dépendances, réservations, éch�
 
 ## Recette
 Observer sans mutation ; cloner, injecter événement et vérifier original ; arrêter au prochain événement avec limite ; comparer même graine/config/entrées à plusieurs cadences et sans rendu ; rejouer depuis snapshot ; identifier une violation artificiellement injectée dans une fixture isolée ; vérifier qu'une commande joueur ne peut invoquer une opération admin via interface normale. Aucune campagne n'est déclarée réussie avant exécution. Les outils du chat étaient des maquettes fictives.
+
+
+## Extension v0.17 — monde institutionnel (non livrée)
+
+Conserver LAB-00 à 09 et les fonctions v0.16 ; extension par domaine selon [spécification](../specs/V0.17.md) et [backlog](../specs/V0.17_BACKLOG.md). K01/K02 démarrent dès A/E, inspection et tests dans chaque ticket. Aucune commande disponible pour une règle non implémentée.
+
+| Lot | Inspecteurs / mesures | Scénarios expérimentaux |
+| --- | --- | --- |
+| A | identité réelle/supposée, reconnaissance, opinions et réputation | erreur d'identification, correction différée |
+| B | membres, droits, mandats, votes, actifs/dettes | révocation, fondation, fusion/scission |
+| C | relations, messages, clauses, obligations, conflits | traité, alliance conditionnelle, paix |
+| D | carte réelle/connue, juridictions, règles historiques, qualifications | conflit de compétences, changement administratif |
+| E | événements, perceptions, provenance, assertions, preuves, dossiers | source commune, contradiction, erreur et rétractation |
+| F | patrouilles, couverture, disponibilités, avis, contrôle et délais | réduction budget, indisponibilité, incident |
+| G | garde, capacités, besoins, procédure, sanctions, recours, anti-blocage | saturation, erreur judiciaire, remboursement, reprise |
+| H | mandats, primes, réservations, attribution, paiements, prises | révocation en mer, concurrence, partage et défaut |
+| I | flux, provenance, réserves, douanes, obligations et restrictions | embargo, taxe, pénurie, double réservation |
+| J | capacités, dépendances, légitimité, revendications, chroniques | succession, réforme, déclin, dissolution |
+| K | replay, campagnes, performance, migration, invariants | mêmes entrées à plusieurs cadences et sans rendu |
+
+Interface commune : recherche, filtres, suivi d'entité, état brut et projection connue, graphe causal, droits et réservations, historique, échéances, décisions candidates, contraintes et raisons. Vue lecture seule sans mutation. Expérience sur fork avec configuration/seed/version/snapshot, événement injecté via commande typée, résultat et export JSON/CSV ; action admin sur original explicitement confirmée et auditée (acteur, date, motif, avant/après, source/puits). Ne pas confondre injection expérimentale et événement naturel ; ne pas neutraliser invariants. Pas d'accès aux informations cachées en mode joueur ni via API de projection/erreurs.
+
+LAB-08 : 12 profils proposés x 3 graines x 4 durées (1/30/90/365 j), campagnes 1825 j exploratoires, comparaisons continue/segmentée/sauvegarde/reprise/headless. Export versions, paramètres, hashes, événements, violations, métriques CPU/mémoire/latences/taille ; distinguer mesures d'équilibrage et invariants bloquants. Seuils de performance et continuité anti-blocage à définir avant réception sur mesures. Voir [plan de recette](../specs/V0.17_TEST_PLAN.md). Aucun test exécuté par cette consolidation.

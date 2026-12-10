@@ -14,6 +14,10 @@ Les neuf ateliers sont validés : 307 principes, plus arbitrage incapacité temp
 
 Onze ateliers validés : 634 principes, soit 1 075 depuis v0.14. [Référentiel](design/MARITIME_WORLD.md), [spécification](specs/V0.16.md), [53 tickets documentaires](specs/V0.16_BACKLOG.md), [plan de recette](specs/V0.16_TEST_PLAN.md), [laboratoire](design/WORLD_LABORATORY.md). Dépend de v0.14 puis v0.15 reçues. Aucun code, nouvelle version, format de sauvegarde ni test de jeu modifié par cette consolidation. Les maquettes et paramètres sont des propositions non mesurées. Prochaine réalisation : socle v0.14 avec LAB-00/01, puis v0.15 avant intégration v0.16.
 
+## Conception institutionnelle v0.17 (10 décembre 2026, non livrée)
+
+Douze ateliers validés. [Référentiel](design/INSTITUTIONAL_WORLD.md), [spécification](specs/V0.17.md), [60 tickets documentaires](specs/V0.17_BACKLOG.md), [87 scénarios de recette](specs/V0.17_TEST_PLAN.md), [laboratoire](design/WORLD_LABORATORY.md). Dépend des versions v0.14–16 reçues. Version jouable documentée v0.13.1, sauvegarde v10 inchangées ; aucune modification de code ni test de jeu dans cette consolidation. Les synthèses sont thématiques et non une transcription exhaustive des cases cochées ; seuils techniques et anti-blocage à préciser avant recette. Prochaine conception : [v0.18](specs/V0.18_DESIGN_PLAN.md). Prochaine réalisation : socle v0.14 et LAB, sous réserve de qualification DEV conformément à la roadmap.
+
 ## Référence v0.13
 
 Le prototype solo hors ligne rassemble la navigation, le commerce, les missions, l’équipage, les aventures, le combat et la construction. Le journal des missions suit les activités en cours. Les sauvegardes v0.12 sont reprises en v10 et le démarrage essaie une sauvegarde antérieure lorsqu’une clé récente est illisible.

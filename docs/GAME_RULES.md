@@ -134,3 +134,23 @@ Le périmètre immédiat ne couvre pas toutes les règles cibles. La v0.15 dépe
 - Butin réel, possession distincte de propriété, lots traçables, prise de navire sans reset, équipage de prise, possession multiple simple. Rémunération contractuelle hybride, résultat net distribuable par défaut ; paiements réels uniques.
 - Blessures et soins réels, incapacité temporaire pour tous, aucune mort ni séquelle permanente en v0.16 ; personnage principal maintenu, reprise financée sans navire gratuit. Long terme : mortalité commune avec succession et continuité, incarnation hybride préparée, vieillissement biologique distinct configurable, séquelles rares et réadaptation.
 - IA déterministe commune, aucun LLM requis, difficulté et régulation émergentes sans quota ni scaling joueur. Laboratoire transversal, état complet séparé du joueur, interventions auditées et forks isolés. Recette 1/30/90 jours sur >=3 graines ; valeurs chiffrées à mesurer.
+
+
+## Règles cibles validées — monde institutionnel v0.17 (non livrées)
+
+Douze ateliers validés : [référentiel](design/INSTITUTIONAL_WORLD.md), [spécification](specs/V0.17.md), [60 tickets](specs/V0.17_BACKLOG.md), [plan de recette](specs/V0.17_TEST_PLAN.md). Les règles historiques livrées restent inchangées.
+
+- Identité persistante distincte des noms, titres et identifications supposées ; réputation locale/professionnelle multidimensionnelle, connaissance limitée et réhabilitation.
+- Factions initiales et émergentes, organisation commune, indépendance et appartenances multiples compatibles, gouvernance simple, mandats bornés, patrimoines distincts et transformations explicites.
+- Diplomatie asymétrique, traités versionnés, messages différés, alliances conditionnelles, conflits à objectifs et paix sans reset ; aucune hostilité automatique.
+- Géographie stable, périmètres et juridictions superposables, souveraineté/administration/contrôle/propriété distincts, fiscalité réelle, Port-Libre politiquement évolutif avec noyau de reprise protégé.
+- Lois structurées locales et historiques, qualification contextuelle, responsabilité selon actes et mandats, aucune culpabilité collective automatique ; conflits de juridiction possibles.
+- Observations partielles, témoins, provenance, preuves par affirmation, contradictions, dossiers sur renseignements reçus, enquêtes réelles, corrections différées ; aucune omniscience.
+- Services publics/privés/mutualisés, patrouilles et inspections réelles, avis contextualisés, sécurité émergente et erreurs institutionnelles examinables.
+- Justice motivée, garde réelle, sanctions/obligations et paiements distincts, recours et réhabilitation ; activités et protections anti-blocage, personnage principal et horloge commune, aucune mortalité définitive. Seuils et mécanisme précis de reprise à valider avant recette.
+- Course et commissions sans classe, mandats limités, primes publiques intégralement réservées par défaut, attribution vérifiée et paiement unique/cumul borné, prises reconnues contextuellement, redevance sur recettes encaissées par défaut.
+- Économie unique, douanes et provenance simple, restrictions juridiques, réserves physiques, échanges parallèles et recel contextualisés ; aucun stock/prix artificiellement ajusté.
+- Influence relationnelle, légitimité contextualisée, réformes et transitions réelles, croissance/déclin sans niveaux ni quotas, histoire conservée.
+- Laboratoire transversal et moteur déterministe, expériences isolées, audit et campagnes 1/30/90/365 j sur >=3 graines, 1825 j exploratoires ; aucune mesure de performance encore réalisée.
+
+Périmètre borné par la spécification ; systèmes complexes reportés. Aucun serveur ni LLM requis. Les seuils et fixtures sont des propositions, non des résultats de recette.
