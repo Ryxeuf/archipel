@@ -258,3 +258,24 @@ Le chantier graphique, engagé pendant v0.9.1/v0.9.2, continue indépendamment d
 ## Archives et traçabilité de conception
 
 [Archives détaillées des ateliers](workshops/README.md) et [historique des premières versions](workshops/EARLY_HISTORY.md). Les 51 ateliers v0.14–v0.18 sont archivés, avec statut de provenance explicite ; les onze ateliers v0.18 restants sont approfondis sous validation globale. Toute idée, décision et modification doit désormais être documentée, commitée et versionnée au fil de l'eau conformément à [AGENTS.md](../AGENTS.md). Aucun changement du code ou de la version jouable par cette opération.
+
+
+## Géographie océanique, extensions et faune marine — 12 décembre 2026
+
+Demande utilisateur : réduire la fréquence des découvertes d'îles, construire un monde cohérent et intégrer les monstres marins dans les mers profondes et éloignées des terres. Backlog demandé ; arbitrages techniques proposés, non validés individuellement.
+
+Constat v0.13.1 : generate(cx,cy) impose 1 à 3 îles par chunk hors secteur initial, avant appendOutpost. Préserver carte, navigation et archipel initial.
+
+| Ticket | Priorité proposée | Contenu et réception |
+| --- | --- | --- |
+| GEO-01 à 05 | P0 avant alpha | Régions, archipels groupés, secteurs océaniques vides, conservation du départ, laboratoire. Vérifier déterminisme, indépendance de l'ordre de génération, continuité et non-régression. |
+| GEO-06 à 09 | P1/P2 | Tailles et biomes, plusieurs lieux par île, implantations cohérentes, courants. Densité expérimentale de 15 % des secteurs contenant des terres, non normative. |
+| GEO-10 | P0 | Bathymétrie et distance aux terres déterministes ; côtes, haute mer et abysses. |
+| EXT-01 | P0 conception | Comparer extension automatique, administrative et hybride (recommandée). Géographie générale déterministe, périmètre initial ouvert fini, détails matérialisables à la demande ; distinguer région prédéfinie, générée, ouverte et découverte individuellement. |
+| EXT-02 | P1 | Prévisualisation, validation, ouverture administrative, audit ; préserver régions ouvertes, identifiants, propriétés, routes et sauvegardes. |
+| FAUNE-01 | P1 | Habitats et génération de faune et monstres selon profondeur, distance aux côtes, climat et ressources ; rencontres rares, non garanties. |
+| FAUNE-02 | P1 | Quelques espèces, observation, évitement et rencontres ; réutiliser navigation et combat. Vérifier sécurité du départ et traversées sans rencontre possibles. |
+| FAUNE-03 | P2 | Individus persistants, territoires, migrations, besoins, santé, populations et créatures légendaires éventuellement uniques ; bestiaire à valider. |
+| LAB-GEO | P0/P1 | Carte sans brouillard, graines, densités, distances, profondeur, habitats, prévisualisation des extensions ; inspection et simulation de rencontres, interventions administratives tracées. |
+
+Extensions indépendantes des versions logicielles. Préparer migration des sauvegardes et politique de frontières avant réalisation. Ne pas bloquer l'alpha sur le bestiaire avancé. Aucun code ni test modifié ; version jouable inchangée. Paramètres et priorités à arbitrer en atelier.
