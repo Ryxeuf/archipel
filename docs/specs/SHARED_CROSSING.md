@@ -5,3 +5,7 @@ Une identité invitée est créée sur demande et retrouvée par cookie. Le serv
 La commande de livraison exige une escale à Boisvert, le contrat accepté et les 5 vivres en cale. Une transaction SQLite débite la cale, ajoute 50 PO, clôt le contrat et crédite l’entrepôt. Une ancienne révision est refusée et la lecture suivante restitue l’état acquis. Ce premier essai utilise des primes scénarisées et un entrepôt commun consultable à distance.
 
 Recette reproductible depuis la racine : `python3 -B tests/test_shared_crossing.py`. Elle couvre livraison anticipée refusée, double demande d’identité séquentielle, ordres concurrents y compris répétition, intégrité des stocks et reprise avec le même cookie après redémarrage. [Protocole pour deux joueurs](../../multiplayer/README.md).
+
+## Cap manuel du 13 décembre 2026
+
+Le serveur accepte une destination dans le secteur 210 × 125. À cinq unités ou moins d’un quai, il fixe l’arrivée au port. Il calcule la position courante à l’heure de réception de chaque correction, puis la durée du nouveau segment à 12 unités par seconde. Une escale exige une arrivée au quai. Les arrêts et les destinations en eau libre laissent le navire en mer. L’instantané commun utilise la même interpolation pour le capitaine et les navires visibles. La base conserve les deux extrémités du segment et l’heure d’arrivée. La migration des anciens trajets réutilise leur port de départ et leur échéance initiale.

@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.13.4-m1 — Cap manuel en multijoueur
+
+- Destination au toucher, correction en mouvement, arrêt en mer et accostage aux deux ports.
+- Reprise des trajets en cours, y compris ceux créés dans la première version M1.
+
 ## v0.13.3-m1 — Première traversée partagée
 
 - Essai LAN entre deux capitaines invités, présence à portée, contrat et stock commun persistant à Boisvert.

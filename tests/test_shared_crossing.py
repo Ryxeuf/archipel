@@ -40,6 +40,57 @@ def call(client, url, route, payload=None):
 
 
 class SharedCrossing(unittest.TestCase):
+    def test_manual_course(self):
+        client = build_opener(HTTPCookieProcessor(CookieJar()))
+        peer = build_opener(HTTPCookieProcessor(CookieJar()))
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / 'sea.db'
+            with serve(db) as url, patch.object(server.time, 'time', return_value=1000) as clock:
+                call(client, url, 'join', {})
+                call(peer, url, 'join', {})
+                def course(revision, x, y):
+                    return call(client, url, 'order', dict(action='course', revision=revision, x=x, y=y))
+                for x in (-1, 211, True, None, float('nan')):
+                    self.assertEqual(course(0, x, 85)[0], 400)
+                self.assertEqual(course(0, 200, 85)[0], 200)
+                clock.return_value += 6
+                self.assertEqual(call(peer, url, 'state')[1]['peers'], [])
+                code, corrected = course(1, 124, 25)
+                self.assertEqual(code, 200)
+                self.assertAlmostEqual(corrected['x'], 124)
+                self.assertAlmostEqual(corrected['y'], 85)
+                self.assertEqual(course(1, 52, 85)[0], 409)
+            with serve(db) as url, patch.object(server.time, 'time', return_value=1008):
+                world = call(client, url, 'state')[1]
+                self.assertAlmostEqual(world['x'], 124)
+                self.assertAlmostEqual(world['y'], 61)
+                self.assertEqual(world['goal'], {'x': 124, 'y': 25})
+                code, stopped = call(client, url, 'order', dict(action='stop', revision=2))
+                self.assertEqual(code, 200)
+                self.assertIsNone(stopped['goal'])
+            with serve(db) as url, patch.object(server.time, 'time', return_value=1030) as clock:
+                anchored = call(client, url, 'state')[1]
+                self.assertAlmostEqual(anchored['x'], 124)
+                self.assertAlmostEqual(anchored['y'], 61)
+                self.assertEqual(call(client, url, 'order', dict(action='deliver', revision=3))[0], 409)
+                self.assertEqual(course(3, 54, 84)[0], 200)
+                clock.return_value += 10
+                self.assertEqual(call(client, url, 'state')[1]['captain']['port'], 'p0')
+                self.assertEqual(len(call(peer, url, 'state')[1]['peers']), 1)
+
+    def test_m1_migration(self):
+        with tempfile.TemporaryDirectory() as tmp, closing(server.connect(Path(tmp)/'old.db')) as db:
+            db.executescript("""CREATE TABLE captains(id INTEGER PRIMARY KEY, credential TEXT UNIQUE,
+                port TEXT, target TEXT, arrival REAL, cargo INTEGER, gold INTEGER, contract TEXT, revision INTEGER);
+                INSERT INTO captains VALUES(1,'old','p1','p0',100,13,170,'paid',4);""")
+            server.initialize(db)
+            server.initialize(db)
+            row = db.execute('SELECT * FROM captains').fetchone()
+            x, y = server.position(row, 100-server.DURATION/2)
+            self.assertAlmostEqual(x, 102.5)
+            self.assertAlmostEqual(y, 67)
+            self.assertEqual((row['gold'], row['credential'], row['revision']), (170, 'old', 4))
+
     def test_delivery_and_restart(self):
         clients = [build_opener(HTTPCookieProcessor(CookieJar())) for _ in range(2)]
         with tempfile.TemporaryDirectory() as tmp:

@@ -2,7 +2,7 @@
 
 ## Premier essai M1 livré le 13 décembre 2026
 
-[La traversée de Boisvert](../multiplayer/README.md) couvre deux identités invitées, une route, la visibilité de proximité, le stock commun et la reprise sur redémarrage. Le mouvement est limité à une liaison entre deux ports. Le pilotage manuel partagé et les achats concurrents restent à réaliser.
+[La traversée de Boisvert](../multiplayer/README.md) couvre deux identités invitées, une route, la visibilité de proximité, le stock commun et la reprise sur redémarrage. Depuis la v0.13.4-m1, chaque capitaine peut choisir et corriger son cap dans le secteur des deux ports. Les achats concurrents restent à réaliser.
 
 ## Orientation prioritaire — MVP multijoueur (10 décembre 2026)
 

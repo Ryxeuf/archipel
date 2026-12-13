@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Archipel v0.13.3-m1 · La traversée de Boisvert</title>
+<title>Archipel v0.13.4-m1 · La traversée de Boisvert</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#112c37;color:#f4ead5;font:16px/1.45 system-ui,sans-serif}
 main{width:min(100%,760px);margin:auto;padding:16px}header,.row,.fig{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -15,29 +15,38 @@ button:disabled{opacity:.55}button.secondary{color:#ebdac0;background:transparen
 <body><main><header><strong>Archipel</strong><a href="/solo">Ouvrir le jeu solo</a></header><h1>La traversée de Boisvert</h1>
 <figure><svg id="chart" viewBox="0 0 210 125" role="img" aria-label="Carte maritime entre Port-Libre au sud-ouest et Boisvert au nord-est">
 <defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#52808b" opacity=".32" stroke-width=".5"/></pattern></defs>
-<rect width="210" height="125" fill="url(#grid)"/><path d="M52 85 L153 49" stroke="#bdd5c8" stroke-dasharray="2 3" fill="none"/>
-<g fill="#819777" stroke="#dbc393" stroke-width="1.5"><path d="m52 85-5 5-11-3-7 4-8-4 4-5 9-5 10 2z"/><path d="m153 49 2-8 9-5 8 2 7-5 6 6-7 7-11-1-8 7z"/></g>
-<text x="12" y="13">N ↑</text><text x="27" y="102">Port-Libre</text><text x="141" y="64">Boisvert</text>
+<rect width="210" height="125" fill="url(#grid)"/><line id="courseLine" hidden stroke="#ffd47f" stroke-dasharray="2 2"/><circle id="goal" hidden r="2" fill="none" stroke="#ffd47f"/>
+<g fill="#819777" stroke="#dbc393" stroke-width="1.5"><path data-port="p0" d="m52 85-5 5-11-3-7 4-8-4 4-5 9-5 10 2z"/><path data-port="p1" d="m153 49 2-8 9-5 8 2 7-5 6 6-7 7-11-1-8 7z"/></g>
+<text x="12" y="13">N ↑</text><text data-port="p0" x="27" y="102">Port-Libre</text><text data-port="p1" x="141" y="64">Boisvert</text>
 <g id="peers" fill="#abe7ee" stroke="#163b45"/><path hidden id="ship" d="M0 -4L3.2 3 0 2 -3.2 3Z" fill="#ffd47f" stroke="#183640" stroke-width=".8"/></svg>
-<figcaption><div class="fig"><b id="location">Port-Libre → Boisvert</b><span id="traffic" class="small"></span></div></figcaption></figure>
+<figcaption><div class="fig"><b id="location">Port-Libre → Boisvert</b><span id="traffic" class="small"></span></div><small id="chartHelp" hidden>Touche la mer pour fixer ou corriger ton cap. Touche un port pour y accoster.</small></figcaption></figure>
 <section><div class="row"><h2>Entrepôt de Boisvert</h2><strong id="stock">—</strong></div><p class="small">Chaque livraison ajoute 5 vivres au stock commun.</p></section>
 <section><h2 id="title">Prendre le commandement</h2><p id="details">Accepte la livraison à Port-Libre, navigue jusqu’à Boisvert et remets 5 vivres pour 50 PO.</p>
-<p class="metrics" id="hold"></p><div class="actions"><button id="join">Rejoindre la traversée</button><button id="task" hidden></button><button class="secondary" id="sail" hidden></button></div></section>
+<p class="metrics" id="hold"></p><div class="actions"><button id="join">Rejoindre la traversée</button><button id="task" hidden></button><button class="secondary" id="stop" hidden>Stopper en mer</button><button class="secondary" id="sail" hidden></button></div></section>
 <p id="message" role="status"></p></main>
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
-let world=null, pending=null, guest=false;
+let world=null, pending=null, guest=false, courseSequence=0;
 function render(s){
   world=s;guest=false;
-  const p=s.captain, at=s.ports[p.port], dest=p.target&&s.ports[p.target];
+  const p=s.captain, at=s.ports[p.port], dest=s.ports[p.target];
+  el('chartHelp').hidden=false;
   el('join').hidden=true;
   el('stock').textContent=s.food+' vivres';
   el('title').textContent='Capitaine '+p.id;
-  el('location').textContent=dest?'Cap sur '+dest.name+' · '+Math.ceil(s.seconds)+' s':'À quai · '+at.name;
+  el('location').textContent=s.goal?(dest?'Cap sur '+dest.name:'Cap manuel')+' · '+Math.ceil(s.seconds)+' s':at?'À quai · '+at.name:'À l’arrêt en mer';
+  const line=el('courseLine'), goal=el('goal');
+  line.toggleAttribute('hidden',!s.goal);goal.toggleAttribute('hidden',!s.goal);
+  if(s.goal){
+    line.setAttribute('x1',s.x);line.setAttribute('y1',s.y);
+    line.setAttribute('x2',s.goal.x);line.setAttribute('y2',s.goal.y);
+    goal.setAttribute('cx',s.goal.x);goal.setAttribute('cy',s.goal.y);
+  }
+  el('stop').hidden=!s.goal;
   el('traffic').textContent=s.peers.length?s.peers.length+' autre(s) navire(s) en vue':'Seul navire en vue';
   el('ship').removeAttribute('hidden');
-  el('ship').setAttribute('transform','translate('+s.x+' '+s.y+') rotate('+(p.target==='p0'?-110:70)+')');
+  el('ship').setAttribute('transform','translate('+s.x+' '+s.y+') rotate('+(s.goal?Math.atan2(s.goal.x-s.x,s.y-s.goal.y)*180/Math.PI:0)+')');
   el('peers').replaceChildren(...s.peers.map(peer=>{
     const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
     dot.setAttribute('cx',peer.x);dot.setAttribute('cy',peer.y);dot.setAttribute('r',4);return dot;
@@ -46,10 +55,10 @@ function render(s){
   const accepted=p.contract==='accepted', paid=p.contract==='paid';
   el('details').textContent=paid?'Livraison réglée. Boisvert a reçu tes 5 vivres.':
     accepted?'Livraison acceptée · 5 vivres à remettre à Boisvert pour 50 PO.':'Port-Libre propose une livraison de 5 vivres à Boisvert pour 50 PO.';
-  const action=!dest&&(p.port==='p0'&&!accepted&&!paid?'accept':p.port==='p1'&&accepted?'deliver':'');
+  const action=!s.goal&&(p.port==='p0'&&!accepted&&!paid?'accept':p.port==='p1'&&accepted?'deliver':'');
   el('task').hidden=!action;el('task').dataset.action=action;
   el('task').textContent=action==='accept'?'Accepter la livraison':'Livrer les 5 vivres';
-  el('sail').hidden=!!dest;el('sail').textContent=p.port==='p0'?'Appareiller pour Boisvert':'Retour à Port-Libre';
+  el('sail').hidden=!!s.goal;el('sail').textContent=p.port==='p0'?'Appareiller pour Boisvert':'Retour à Port-Libre';
 }
 async function request(path,body){
   const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
@@ -57,23 +66,31 @@ async function request(path,body){
   if(!res.ok){const e=new Error(data.error||'Serveur indisponible');e.status=res.status;throw e}
   return data;
 }
-async function sync(action){
+async function sync(action,coordinates={}){
+  const sequence=action==='course'?++courseSequence:null;
   const previous=pending;
   if(previous){
-    if(!action || previous.action)return;
+    if(!action || (previous.action && action!=='course'))return;
     await previous.done;
-    if(pending)return;
+    if(pending || (sequence!==null && sequence!==courseSequence))return;
   }
   let finish;
   pending={action,done:new Promise(resolve=>{finish=resolve})};
   try{
-    const next=action==='join'?await request('join',{}):action?await request('order',{action,revision:world.captain.revision}):await request('state');
+    const next=action==='join'?await request('join',{}):action?await request('order',{action,revision:world.captain.revision,...coordinates}):await request('state');
     render(next);el('message').textContent='';
   }catch(e){
-    if(e.status===401){guest=true;world=null;el('join').hidden=false;el('task').hidden=el('sail').hidden=true}
+    if(e.status===401){guest=true;world=null;el('join').hidden=false;el('chartHelp').hidden=el('stop').hidden=el('task').hidden=el('sail').hidden=true}
     else el('message').textContent=e.status?e.message:'Connexion interrompue. Reprise automatique…';
   }finally{pending=null;finish()}
 }
+el('chart').addEventListener('click',event=>{
+  if(!world)return;
+  const chart=el('chart'), port=world.ports[event.target.dataset.port];
+  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
+  sync('course',port?{x:port.x,y:port.y}:{x:point.x,y:point.y});
+});
+el('stop').onclick=()=>sync('stop');
 el('join').onclick=()=>sync('join');el('task').onclick=()=>sync(el('task').dataset.action);el('sail').onclick=()=>sync('sail');
 sync();setInterval(()=>{if(!guest&&!document.hidden)sync()},850);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 </script></body></html>

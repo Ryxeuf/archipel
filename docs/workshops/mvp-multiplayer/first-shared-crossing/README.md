@@ -5,3 +5,7 @@ Après la traversée solo v0.13.2, l'expérience suivante consiste à faire livr
 Le serveur Python standard et SQLite permettent un essai sur le réseau local sans installer de dépendances. Une variante exclusivement HTML avec stockage dans le navigateur ne répondrait pas à l’essai sur deux appareils. L'architecture de production et le choix de stack à long terme restent ouverts. La prochaine extension proposée est le pilotage partagé par cap manuel.
 
 Les PNJ, les marchés autonomes et le grand large restent jouables dans le fichier solo complet. Leurs simulations locales ne participent pas aux transactions du serveur.
+
+## Reprise du 13 décembre · navigation libre
+
+Après accord de Rémy pour enchaîner, le chantier proposé est celui du cap tactile en réseau. Le périmètre de l’essai reste le secteur des deux ports. Le serveur fixe les positions et valide les accostages tandis que le joueur choisit sa destination en touchant la carte. Les raccourcis portuaires permettent de rejouer le premier contrat. Le modèle géographique étendu du solo reste un chantier ultérieur.
