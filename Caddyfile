@@ -1,0 +1,10 @@
+{
+    admin off
+    frankenphp
+}
+
+:8080 {
+    root * /app/backend/public
+    encode zstd gzip
+    php_server
+}

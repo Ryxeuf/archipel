@@ -64,9 +64,25 @@ Exécuter `python3 tools/verify.py` pour rejouer la suite. Elle utilise Node.js,
 
 Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le prototype. Les résultats et les commandes de vérification figurent dans le [rapport de tests v0.13](docs/TEST_REPORT_V0.13.md).
 
+## Jouer en HTTPS
+
+[Ouvrir Archipel](https://archipel.ryxeuf.fr). Les sauvegardes restent dans le navigateur. Pour reprendre une partie hors ligne sur ce domaine, utiliser le menu **Transférer une sauvegarde**.
+
+## Déploiement Docker avec Traefyx
+
+Le serveur doit disposer de Docker Compose et du réseau externe `traefik-network` utilisé par Traefyx. Sur un nouveau clone, créer le secret une seule fois à la racine du dépôt puis démarrer le service.
+
+```sh
+(umask 077; set -C; docker run --rm dunglas/frankenphp:1-php8.5 php -r 'echo "APP_SECRET=",bin2hex(random_bytes(32)),PHP_EOL;' > .env)
+docker compose up -d --build --wait
+docker compose exec app php bin/console about
+```
+
+Conserver le fichier local `.env` hors de Git. Voir la [recette HTTPS](docs/specs/DEPLOIEMENT_HTTPS.md).
+
 ## Mise à jour du serveur par cron
 
-Sur un serveur Linux équipé de Git et de `flock`, utiliser le compte propriétaire du clone. Le serveur web sert le fichier `index.html` déjà construit dans Git. Aucun cache applicatif côté serveur ne nécessite de purge. Si un proxy ou CDN met le HTML en cache, configurer la revalidation de `index.html` à chaque visite.
+Utiliser un compte ayant accès au clone, à Git, à `flock` et à Docker. Après la mise à jour de `main`, le script reconstruit le service si le commit diffère de la dernière révision déployée avec succès. Une erreur de déploiement entraîne une nouvelle tentative au prochain passage.
 
 Pour installer la tâche, récupérer le script une première fois sur `main` avec `git pull --ff-only origin main`, puis lancer `./deploy.sh`. Dans `crontab -e`, adapter le chemin du clone. Exemple toutes les cinq minutes :
 

@@ -1,0 +1,31 @@
+name: archipel
+services:
+  app:
+    build: .
+    container_name: archipel-app
+    restart: unless-stopped
+    environment:
+      XDG_DATA_HOME: /tmp/data
+      XDG_CONFIG_HOME: /tmp/config
+      APP_SECRET: ${APP_SECRET:?Définir APP_SECRET dans .env}
+      DEFAULT_URI: https://archipel.ryxeuf.fr
+    healthcheck:
+      test: ["CMD", "curl", "-fsSI", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    networks:
+      - traefik-network
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: traefik-network
+      traefik.http.routers.archipel.rule: Host(`archipel.ryxeuf.fr`)
+      traefik.http.routers.archipel.entrypoints: websecure
+      traefik.http.routers.archipel.tls.certresolver: letsencrypt
+      traefik.http.routers.archipel.middlewares: secure-headers@file
+      traefik.http.services.archipel.loadbalancer.server.port: "8080"
+
+networks:
+  traefik-network:
+    external: true

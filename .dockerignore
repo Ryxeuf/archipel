@@ -1,0 +1,11 @@
+**
+!index.html
+!Caddyfile
+!backend/.env
+!backend/composer.*
+!backend/symfony.lock
+!backend/bin/**
+!backend/config/**
+backend/config/secrets/**
+!backend/public/**
+!backend/src/**

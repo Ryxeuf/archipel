@@ -34,3 +34,10 @@ fi
 if [ "$avant" != "$apres" ]; then
     printf '%s Archipel mis à jour : %.12s -> %.12s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$avant" "$apres"
 fi
+
+# En cas d'échec, la prochaine exécution doit réessayer même sans nouveau commit.
+revision=$(git rev-parse --git-path archipel-deployed)
+if [ ! -f "$revision" ] || [ "$(cat "$revision")" != "$apres" ]; then
+    docker compose up -d --build --wait --wait-timeout 90
+    printf '%s\n' "$apres" > "$revision"
+fi

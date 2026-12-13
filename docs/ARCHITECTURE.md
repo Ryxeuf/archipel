@@ -2,6 +2,8 @@
 
 `index.html` reste l’unité de distribution. Il contient les sprites incorporés, le moteur historique et les nouvelles sections injectées à partir de `src/`. `tools/embed.py` met ces sections à jour sans dépendance de construction externe.
 
+En ligne, Traefyx termine TLS et transmet les requêtes à FrankenPHP sur le port interne 8080. Le contrôleur Symfony de `backend/` sert le même fichier autonome sur `/` et `/index.html`. L’image embarque le jeu hors de la racine publique. Les sauvegardes restent locales. Le [déploiement HTTPS](specs/DEPLOIEMENT_HTTPS.md) est indépendant du prototype multijoueur Python.
+
 | Composant | Responsabilité |
 | --- | --- |
 | `src/ship-hour.js` | Rations, solde, travail et vitesse. Les mêmes fonctions opèrent sur la partie et sur une copie de prévision. |
