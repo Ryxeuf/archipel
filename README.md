@@ -2,6 +2,10 @@
 
 Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.13.2**.
 
+## Essayer la première traversée multijoueur
+
+Lancer `python3 multiplayer/server.py` puis ouvrir `http://127.0.0.1:8080`. Deux navigateurs peuvent livrer des vivres au même entrepôt. [Essai entre PC et téléphone](multiplayer/README.md).
+
 ## Jouer hors ligne
 
 Ouvrir [index.html](index.html) dans un navigateur récent. Ce fichier contient le jeu et ses sprites. Le navigateur stocke la partie localement et le menu **Transférer une sauvegarde** permet de l’exporter en JSON.

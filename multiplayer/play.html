@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archipel v0.13.3-m1 · La traversée de Boisvert</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#112c37;color:#f4ead5;font:16px/1.45 system-ui,sans-serif}
+main{width:min(100%,760px);margin:auto;padding:16px}header,.row,.fig{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2{font-family:Georgia,serif;color:#ffdea0}h1{font-size:clamp(28px,6vw,42px);line-height:1.04;margin:12px 0 16px}h2{font-size:22px;margin:0}
+header a{color:#c1ddde;font-size:14px}figure,section{margin:12px 0;background:#183642;border:1px solid #41626b;border-radius:12px;overflow:hidden}
+figcaption,section{padding:12px 15px}fig{align-items:baseline;flex-wrap:wrap}p{margin:6px 0 12px}.small{color:#bbd1d3;font-size:14px}
+svg{display:block;width:100%;background:#204b5a}svg text{font:bold 7px Georgia,serif;fill:#fff4d8;paint-order:stroke;stroke:#173e4a;stroke-width:2}
+button{color:#182d34;background:#f2c77f;border:0;border-radius:7px;min-height:44px;padding:8px 14px;font:600 16px system-ui;cursor:pointer}
+button:disabled{opacity:.55}button.secondary{color:#ebdac0;background:transparent;border:1px solid #94a5a4}.actions{display:flex;gap:8px;flex-wrap:wrap}
+[hidden]{display:none!important}.metrics{display:flex;gap:20px;flex-wrap:wrap}.metrics span{white-space:nowrap}#message{color:#ffe1a3}
+</style></head>
+<body><main><header><strong>Archipel</strong><a href="/solo">Ouvrir le jeu solo</a></header><h1>La traversée de Boisvert</h1>
+<figure><svg id="chart" viewBox="0 0 210 125" role="img" aria-label="Carte maritime entre Port-Libre au sud-ouest et Boisvert au nord-est">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#52808b" opacity=".32" stroke-width=".5"/></pattern></defs>
+<rect width="210" height="125" fill="url(#grid)"/><path d="M52 85 L153 49" stroke="#bdd5c8" stroke-dasharray="2 3" fill="none"/>
+<g fill="#819777" stroke="#dbc393" stroke-width="1.5"><path d="m52 85-5 5-11-3-7 4-8-4 4-5 9-5 10 2z"/><path d="m153 49 2-8 9-5 8 2 7-5 6 6-7 7-11-1-8 7z"/></g>
+<text x="12" y="13">N ↑</text><text x="27" y="102">Port-Libre</text><text x="141" y="64">Boisvert</text>
+<g id="peers" fill="#abe7ee" stroke="#163b45"/><path hidden id="ship" d="M0 -4L3.2 3 0 2 -3.2 3Z" fill="#ffd47f" stroke="#183640" stroke-width=".8"/></svg>
+<figcaption><div class="fig"><b id="location">Port-Libre → Boisvert</b><span id="traffic" class="small"></span></div></figcaption></figure>
+<section><div class="row"><h2>Entrepôt de Boisvert</h2><strong id="stock">—</strong></div><p class="small">Chaque livraison ajoute 5 vivres au stock commun.</p></section>
+<section><h2 id="title">Prendre le commandement</h2><p id="details">Accepte la livraison à Port-Libre, navigue jusqu’à Boisvert et remets 5 vivres pour 50 PO.</p>
+<p class="metrics" id="hold"></p><div class="actions"><button id="join">Rejoindre la traversée</button><button id="task" hidden></button><button class="secondary" id="sail" hidden></button></div></section>
+<p id="message" role="status"></p></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let world=null, pending=null, guest=false;
+function render(s){
+  world=s;guest=false;
+  const p=s.captain, at=s.ports[p.port], dest=p.target&&s.ports[p.target];
+  el('join').hidden=true;
+  el('stock').textContent=s.food+' vivres';
+  el('title').textContent='Capitaine '+p.id;
+  el('location').textContent=dest?'Cap sur '+dest.name+' · '+Math.ceil(s.seconds)+' s':'À quai · '+at.name;
+  el('traffic').textContent=s.peers.length?s.peers.length+' autre(s) navire(s) en vue':'Seul navire en vue';
+  el('ship').removeAttribute('hidden');
+  el('ship').setAttribute('transform','translate('+s.x+' '+s.y+') rotate('+(p.target==='p0'?-110:70)+')');
+  el('peers').replaceChildren(...s.peers.map(peer=>{
+    const dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',peer.x);dot.setAttribute('cy',peer.y);dot.setAttribute('r',4);return dot;
+  }));
+  el('hold').textContent=p.cargo+' vivres en cale · '+p.gold+' PO';
+  const accepted=p.contract==='accepted', paid=p.contract==='paid';
+  el('details').textContent=paid?'Livraison réglée. Boisvert a reçu tes 5 vivres.':
+    accepted?'Livraison acceptée · 5 vivres à remettre à Boisvert pour 50 PO.':'Port-Libre propose une livraison de 5 vivres à Boisvert pour 50 PO.';
+  const action=!dest&&(p.port==='p0'&&!accepted&&!paid?'accept':p.port==='p1'&&accepted?'deliver':'');
+  el('task').hidden=!action;el('task').dataset.action=action;
+  el('task').textContent=action==='accept'?'Accepter la livraison':'Livrer les 5 vivres';
+  el('sail').hidden=!!dest;el('sail').textContent=p.port==='p0'?'Appareiller pour Boisvert':'Retour à Port-Libre';
+}
+async function request(path,body){
+  const res=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{});
+  const data=await res.json();
+  if(!res.ok){const e=new Error(data.error||'Serveur indisponible');e.status=res.status;throw e}
+  return data;
+}
+async function sync(action){
+  const previous=pending;
+  if(previous){
+    if(!action || previous.action)return;
+    await previous.done;
+    if(pending)return;
+  }
+  let finish;
+  pending={action,done:new Promise(resolve=>{finish=resolve})};
+  try{
+    const next=action==='join'?await request('join',{}):action?await request('order',{action,revision:world.captain.revision}):await request('state');
+    render(next);el('message').textContent='';
+  }catch(e){
+    if(e.status===401){guest=true;world=null;el('join').hidden=false;el('task').hidden=el('sail').hidden=true}
+    else el('message').textContent=e.status?e.message:'Connexion interrompue. Reprise automatique…';
+  }finally{pending=null;finish()}
+}
+el('join').onclick=()=>sync('join');el('task').onclick=()=>sync(el('task').dataset.action);el('sail').onclick=()=>sync('sail');
+sync();setInterval(()=>{if(!guest&&!document.hidden)sync()},850);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+</script></body></html>

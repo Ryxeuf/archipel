@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.13.3-m1 — Première traversée partagée
+
+- Essai LAN entre deux capitaines invités, présence à portée, contrat et stock commun persistant à Boisvert.
+- Serveur de test Python/SQLite avec reprise après redémarrage. Le jeu solo complet reste distribué en v0.13.2.
+
 ## v0.13.2 — Première traversée
 
 - Contrat court proposé sur la carte de Port-Libre, suivi de la cargaison et livraison à quai.
