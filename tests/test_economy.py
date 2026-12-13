@@ -321,6 +321,9 @@ def market_receipt_and_screenshots(browser, shipment, remote, before, screenshot
     assert browser.js("return W.economy.observations.p0") == home
     report('Retour à quai et ouverture du marché actualisant la cotation sans modifier les observations des autres ports')
 
+    # Collect a real producer quote before comparing iron prices on the new chart.
+    sail_to(browser, 'p2')
+    capture_market_observation(browser, 'p2')
     sail_to(browser, shipment['to'])
     open_service(browser, 'market', 'marketDialog')
     check_market_panel(browser)

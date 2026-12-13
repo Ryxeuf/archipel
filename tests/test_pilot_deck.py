@@ -76,8 +76,10 @@ def check_draw_calls(frame, fittings):
 
 
 def wait_for_deck_assets(browser, pilot):
-    browser.check("""return CONFIG.version==='0.13.1'&&KEY==='archipel-mvp-v10'
-      && document.title.endsWith('— 0.13.1')&&!!Object.keys(PILOT_DECK).length;""")
+    version = browser.js('return CONFIG.version')
+    assert tuple(map(int, version.split('.'))) >= (0, 13, 1)
+    browser.check("""return KEY==='archipel-mvp-v10'
+      && document.title.endsWith('— '+CONFIG.version)&&!!Object.keys(PILOT_DECK).length;""")
     assert set(browser.js('return Object.keys(PILOT_DECK)')) == SPRITES
     browser.check("""return Object.values(PILOT_DECK).every(asset=>asset.width===64&&asset.height===64
       && asset.anchor.join()==='32,53'&&asset.src.startsWith('data:image/png;base64,'));""")

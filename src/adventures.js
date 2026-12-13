@@ -104,7 +104,10 @@ function selectTreasureIsland(wreck) {
     .map(place => ({place, distance: dist(wreck, place)}))
     .sort((a, b) => a.distance - b.distance || a.place.id.localeCompare(b.place.id, 'fr'));
   const target = nearby.find(item => item.distance >= 85 && item.distance <= SIZE) || nearby[0];
-  return target?.place;
+  // In open ocean the nearest treasure island may lie beyond the wreck's sector.
+  if (target) return target.place;
+  return adventureIslandsAround(wreck, 4 * SIZE).filter(place => !place.port)
+    .sort((a,b) => dist(wreck,a) - dist(wreck,b) || a.id.localeCompare(b.id))[0];
 }
 
 function selectTreasureTile(place) {

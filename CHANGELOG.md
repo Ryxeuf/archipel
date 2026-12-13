@@ -1,5 +1,11 @@
 # Historique des versions
 
+## v0.13.2 — Première traversée
+
+- Contrat court proposé sur la carte de Port-Libre, suivi de la cargaison et livraison à quai.
+- Relèvement de Port-Libre pendant le trajet. Le repère contractuel reste distinct d’une découverte personnelle.
+- Archipels groupés et secteurs de haute mer pour les nouveaux mondes. Les anciennes graines sauvegardées continuent à utiliser leur générateur initial.
+
 ## v0.13.1 — Mobilier du pont dans les modes Pilot
 
 - Les modes `?art=pilot01` et `?art=pilot02` illustrent la Table des cartes, la réserve de vivres, l’établi installé et les couchettes installées.

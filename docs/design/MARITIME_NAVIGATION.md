@@ -25,3 +25,7 @@ Arbitrage de périmètre : vent et météo uniquement en v0.16 ; courants, maré
 ## 6. Contrats et réalisation
 
 Contrats : état maritime (position, orientation, cap, vitesse, mode, manœuvre, ancrage) ; région météo(seed, période, champ, historique), observation datée ; route et politique. Les unités de vitesse historiques doivent être converties en temps logique, test de voyage de référence avant changement de cadence.
+
+## Application au prototype v0.13.2
+
+La carte centrée permet de corriger un cap manuel et de lire le relèvement du port de départ. Le contrat local communique la position du port de livraison. Seule la visite ajoute le relevé personnel. [Première traversée](../specs/FIRST_PASSAGE.md)

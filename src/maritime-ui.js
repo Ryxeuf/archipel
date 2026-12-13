@@ -41,6 +41,8 @@ function portChoices() {
 
 function chartPoints() {
   const points=new Map(all().filter(place=>W.seen[place.id]).map(place=>[place.id,place]));
+  const delivery=W.contracts.active && island(W.contracts.active.destination);
+  if(delivery)points.set(delivery.id,{...delivery,mission:true});
   for(const port of missionMapDestinations())points.set(port.id,{...(island(port.id)||port),mission:true});
   for(const place of adventureMapMarkers())points.set(place.id,{...points.get(place.id),...place});
   const patrol=combatDestination();

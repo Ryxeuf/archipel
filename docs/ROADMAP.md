@@ -16,6 +16,7 @@ Le besoin utilisateur est de livrer un jeu simple, agréable et multijoueur avan
 | v0.11 | Piraterie et combat naval — livrée |
 | v0.12 | Construction navale et artisanat — livrée |
 | v0.13 | Consolidation du MVP gameplay — livrée |
+| v0.13.2 | [Première traversée tactile et archipels](specs/FIRST_PASSAGE.md) — prototype solo hors ligne |
 | v0.13.1 | Premier mobilier graphique du pont — livrée |
 | v0.14 — P0 | Économie et chaînes de production — conception validée, [spécification v0.14](specs/V0.14.md), non implémentée |
 | v0.15 — P0 | Autonomie des PNJ et gestion humaine de l’équipage — conception validée, [spécification v0.15](specs/V0.15.md), non implémentée |

@@ -112,13 +112,14 @@ function regionalIncoming(portId) {
 function regionalNeighbors(port) {
   const candidates = [...pactPorts()];
   const cx = Math.floor(port.x / SIZE), cy = Math.floor(port.y / SIZE);
-  const radius = Math.ceil(ECONOMY.maxLaneDistance / SIZE);
+  const maxDistance = W.geography === 2 ? 8 * SIZE : ECONOMY.maxLaneDistance;
+  const radius = Math.ceil(maxDistance / SIZE);
   for (let x = cx - radius; x <= cx + radius; x++) {
     for (let y = cy - radius; y <= cy + radius; y++) appendOutpost(x, y, candidates);
   }
   const neighbors = candidates.map(candidate => ({candidate, distance: dist(port, candidate)}))
     .filter(({candidate, distance}) => candidate.prod !== port.prod &&
-      distance >= ECONOMY.minLaneDistance && distance <= ECONOMY.maxLaneDistance)
+      distance >= ECONOMY.minLaneDistance && distance <= maxDistance)
     .sort((a, b) => a.distance - b.distance || a.candidate.id.localeCompare(b.candidate.id, 'fr'));
   return GOODS.filter(good => good !== port.prod)
     .map(good => neighbors.find(({candidate}) => candidate.prod === good)?.candidate)
