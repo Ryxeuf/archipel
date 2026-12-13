@@ -1,0 +1,27 @@
+{
+    admin off
+    frankenphp
+}
+
+:8080 {
+    root * /app/backend/public
+    encode zstd gzip
+    @home path / /port-libre.png
+    handle @home {
+        root * /srv/accueil
+        file_server
+    }
+    redir /play/ /play 308
+    handle /play {
+        rewrite * /
+        reverse_proxy m2:8080
+    }
+    handle_path /play/* {
+        reverse_proxy m2:8080
+    }
+    @retired path /m2 /m2/*
+    respond @retired 404
+    handle {
+        php_server
+    }
+}

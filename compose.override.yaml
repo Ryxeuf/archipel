@@ -1,6 +1,7 @@
 services:
   app:
     volumes:
+      - ./archipel-m2/accueil:/srv/accueil:ro
       - ./archipel-m2/Caddyfile:/etc/frankenphp/Caddyfile:ro
     networks:
       - m2-private

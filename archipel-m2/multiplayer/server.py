@@ -15,6 +15,13 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 PORTS = {"p0": {"name": "Port-Libre", "x": 52, "y": 85},
          "p1": {"name": "Boisvert", "x": 153, "y": 49}}
+PORTS["p2"] = {"name":"Rochefer","x":180,"y":170}
+ISLANDS = {
+    "i0":{"name":"Île des Brumes","x":110,"y":126},
+    "i1":{"name":"Récif des Lanternes","x":58,"y":187},
+    "i2":{"name":"Anse du Silence","x":209,"y":90}
+}
+PLACES = {**PORTS, **ISLANDS}
 SPEED = 12
 DURATION = math.dist((52, 85), (153, 49)) / SPEED
 FREIGHT, REWARD = 5, 50
@@ -72,6 +79,11 @@ def initialize(db):
     db.execute("""CREATE TABLE IF NOT EXISTS trades (
         id INTEGER PRIMARY KEY AUTOINCREMENT, seller INTEGER, lot INTEGER,
         port TEXT, price INTEGER, buyer INTEGER, UNIQUE(seller,lot))""")
+    db.execute("CREATE TABLE IF NOT EXISTS discoveries(captain INTEGER, place TEXT, PRIMARY KEY(captain,place))")
+    db.execute("CREATE TABLE IF NOT EXISTS wrecks(place TEXT PRIMARY KEY, ready REAL)")
+    db.execute("CREATE TABLE IF NOT EXISTS salvage(captain INTEGER PRIMARY KEY, origin TEXT)")
+    for place in ISLANDS:
+        db.execute("INSERT OR IGNORE INTO wrecks VALUES(?,0)", (place,))
     db.commit()
 
 
@@ -80,7 +92,7 @@ def position(row, now):
     if row["target"] is None:
         return x, y
     dx, dy = row["goal_x"] - x, row["goal_y"] - y
-    duration = math.hypot(dx, dy) / SPEED
+    duration = math.hypot(dx, dy) / (SPEED + 3 * row["rig"])
     fraction = min(1, max(0, 1 - (row["arrival"] - now) / duration)) if duration else 1
     return x + fraction * dx, y + fraction * dy
 
@@ -92,11 +104,11 @@ class Rejection(Exception):
 
 def plot_course(db, player, now, coordinates):
     if any(type(value) not in (int, float) or not 0 <= value <= limit
-           for value, limit in zip(coordinates, (210, 125))):
+           for value, limit in zip(coordinates, (240, 220))):
         raise Rejection(400, "Choisis une destination dans les limites de la carte.")
     gx, gy = coordinates
     target = "sea"
-    for key, port in PORTS.items():
+    for key, port in PLACES.items():
         if math.hypot(gx - port["x"], gy - port["y"]) <= 5:
             gx, gy, target = port["x"], port["y"], key
             break
@@ -217,6 +229,28 @@ def merchant_view(db, x, y, port, now):
     return {"ship":{"x":mx,"y":my} if visible else None, "notice":notice}
 
 
+def explore(db, player, now):
+    # Intersect the sailed segment with each sight circle, including offline travel.
+    x, y = player["x"], player["y"]
+    end_x, end_y = position(player, now)
+    dx, dy = end_x-x, end_y-y
+    for key, point in PLACES.items():
+        px, py = point["x"]-x, point["y"]-y
+        fraction = max(0, min(1, (px*dx+py*dy)/(dx*dx+dy*dy or 1)))
+        if key in ("p0","p1") or math.hypot(px-fraction*dx, py-fraction*dy) <= 38:
+            db.execute("INSERT OR IGNORE INTO discoveries VALUES(?,?)",(player["id"],key))
+
+
+def expedition(db, player, now):
+    port = player["port"]
+    known = {row[0] for row in db.execute("SELECT place FROM discoveries WHERE captain=?", (player["id"],))}
+    crate = db.execute("SELECT origin FROM salvage WHERE captain=?", (player["id"],)).fetchone()
+    ready = db.execute("SELECT ready FROM wrecks WHERE place=?", (port,)).fetchone()
+    return {"ports":{key:dict(place,port=key in PORTS) for key,place in PLACES.items() if key in known},
+            "crate":PLACES[crate[0]]["name"] if crate else None,
+            "wait":max(0,math.ceil(ready[0]-now)) if ready else None}
+
+
 def command(db, player, payload, now):
     action, revision = payload.get("action"), payload.get("revision")
     if type(revision) is not int or revision != player["revision"]:
@@ -226,7 +260,19 @@ def command(db, player, payload, now):
         raise Rejection(409, "La traversée est en cours.")
     if action in ("course","sail","sell_food","deliver","withdraw_food"):
         db.execute("DELETE FROM trades WHERE seller=? AND buyer IS NULL", (player["id"],))
-    if action == "withdraw_food":
+    if action == "recover" and port in ISLANDS:
+        if db.execute("SELECT 1 FROM salvage WHERE captain=?", (player["id"],)).fetchone():
+            raise Rejection(409, "Une caisse est déjà arrimée sur le pont.")
+        if not db.execute("UPDATE wrecks SET ready=? WHERE place=? AND ready<=?",(now+120,port,now)).rowcount:
+            raise Rejection(409, "Un autre capitaine a déjà récupéré cette caisse.")
+        db.execute("INSERT INTO salvage VALUES(?,?)",(player["id"],port))
+    elif action == "salvage_sale" and port == "p2":
+        if not db.execute("DELETE FROM salvage WHERE captain=?", (player["id"],)).rowcount:
+            raise Rejection(409, "Aucune caisse à livrer.")
+        if not db.execute("UPDATE guild SET funds=funds-25 WHERE funds>=25").rowcount:
+            raise Rejection(409, "La guilde attend les recettes de Boisvert.")
+        db.execute("UPDATE captains SET gold=gold+25 WHERE id=?", (player["id"],))
+    elif action == "withdraw_food":
         pass
     elif action == "list_food" and port in PORTS:
         price = payload.get("price")
@@ -326,7 +372,7 @@ def command(db, player, payload, now):
 def state(db, player, now):
     x, y = position(player, now)
     peers = []
-    for row in db.execute("SELECT id,x,y,goal_x,goal_y,target,arrival FROM captains WHERE id<>?", (player["id"],)):
+    for row in db.execute("SELECT id,rig,x,y,goal_x,goal_y,target,arrival FROM captains WHERE id<>?", (player["id"],)):
         px, py = position(row, now)
         if math.hypot(x - px, y - py) <= 65:
             peers.append({"id": row["id"], "x": px, "y": py})
@@ -340,7 +386,7 @@ def state(db, player, now):
             "captain": {k: player[k] for k in ("id", "port", "target", "cargo", "gold", "contract", "revision","navigator","rig","freight","charted","offer")},
             "goal": {"x": player["goal_x"], "y": player["goal_y"]} if player["target"] else None,
             "x": x, "y": y, "seconds": max(0, (player["arrival"] or now) - now),
-            "ports": PORTS, "peers": peers, "food": stock}
+            **expedition(db, player, now), "peers": peers, "food": stock}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -352,7 +398,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         if token:
-            self.send_header("Set-Cookie", f"archipel_m1={token}; HttpOnly; SameSite=Strict; Secure; Path=/m2/; Max-Age=31536000")
+            self.send_header("Set-Cookie", f"archipel_m1={token}; HttpOnly; SameSite=Strict; Secure; Path=/play; Max-Age=31536000")
         self.end_headers()
         self.wfile.write(body)
 
@@ -369,6 +415,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             db.execute("BEGIN IMMEDIATE")
             now = time.time()
+            for sailor in db.execute("SELECT * FROM captains WHERE arrival<=?",(now,)):
+                explore(db, sailor, now)
             db.execute("""UPDATE captains SET port=target,x=goal_x,y=goal_y,goal_x=NULL,goal_y=NULL,
                           target=NULL,arrival=NULL,revision=revision+1
                           WHERE arrival<=?""", (now,))
@@ -380,8 +428,10 @@ class Handler(BaseHTTPRequestHandler):
                 digest = hashlib.sha256(issued.encode()).hexdigest()
                 db.execute("INSERT INTO captains(credential) VALUES(?)", (digest,))
             elif route == "/api/order":
+                explore(db, player, now)
                 command(db, player, payload, now)
             player = db.execute("SELECT * FROM captains WHERE credential=?", (digest,)).fetchone()
+            explore(db, player, now)
             result = state(db, player, now)
             db.commit()
         except Rejection as error:

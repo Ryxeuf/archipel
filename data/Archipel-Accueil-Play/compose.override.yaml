@@ -1,0 +1,29 @@
+services:
+  app:
+    volumes:
+      - ./archipel-m2/accueil:/srv/accueil:ro
+      - ./archipel-m2/Caddyfile:/etc/frankenphp/Caddyfile:ro
+    networks:
+      - m2-private
+  m2:
+    image: python:3.12-alpine
+    restart: unless-stopped
+    working_dir: /game
+    command: ["python", "-B", "multiplayer/server.py", "--host", "0.0.0.0", "--port", "8080", "--db", "/data/world.sqlite3"]
+    networks:
+      - m2-private
+    volumes:
+      - ./archipel-m2:/game:ro
+      - m2-world:/data
+    labels:
+      traefik.enable: "false"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1',8080),2).close()"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+networks:
+  m2-private:
+    internal: true
+volumes:
+  m2-world:
