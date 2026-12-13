@@ -56,6 +56,21 @@ def initialize(db):
         for key, port in PORTS.items():
             db.execute("UPDATE captains SET x=?, y=? WHERE port=?", (port["x"], port["y"], key))
             db.execute("UPDATE captains SET goal_x=?, goal_y=? WHERE target=?", (port["x"], port["y"], key))
+    for column in ("freight INTEGER DEFAULT 0", "navigator INTEGER DEFAULT 0",
+                   "rig INTEGER DEFAULT 0", "charted INTEGER DEFAULT 0", "offer INTEGER DEFAULT 0"):
+        if column.split()[0] not in {r["name"] for r in db.execute("PRAGMA table_info(captains)")}:
+            db.execute("ALTER TABLE captains ADD COLUMN " + column)
+    db.execute("CREATE TABLE IF NOT EXISTS guild (id INTEGER PRIMARY KEY, funds INTEGER)")
+    db.execute("INSERT OR IGNORE INTO guild VALUES(1,500)")
+    db.execute("CREATE TABLE IF NOT EXISTS chat (id INTEGER PRIMARY KEY, captain INTEGER, body TEXT)")
+    db.execute("""CREATE TABLE IF NOT EXISTS merchant (
+        id INTEGER PRIMARY KEY, port TEXT, target TEXT, arrival REAL, due REAL,
+        gold INTEGER, cargo INTEGER, revision INTEGER, notice0 TEXT, notice1 TEXT)""")
+    db.execute("INSERT OR IGNORE INTO merchant VALUES(1,'p1',NULL,NULL,?,120,0,0,'','')",
+               (time.time()+12,))
+    db.execute("""CREATE TABLE IF NOT EXISTS trades (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, seller INTEGER, lot INTEGER,
+        port TEXT, price INTEGER, buyer INTEGER, UNIQUE(seller,lot))""")
     db.commit()
 
 
@@ -89,7 +104,7 @@ def plot_course(db, player, now, coordinates):
     if distance < 0.01:
         raise Rejection(409, "Tu es déjà à cette position.")
     db.execute("""UPDATE captains SET x=?,y=?,port='sea',goal_x=?,goal_y=?,target=?,arrival=?
-                  WHERE id=?""", (x, y, gx, gy, target, now + distance / SPEED, player["id"]))
+                  WHERE id=?""", (x, y, gx, gy, target, now + distance / (SPEED + 3 * player["rig"]), player["id"]))
 
 
 def market_offer(player, stock):
@@ -103,7 +118,7 @@ def market_offer(player, stock):
         reason = "Stock épuisé. Une livraison peut réapprovisionner le marché."
     elif player["gold"] < total:
         reason = "Or insuffisant pour ce lot."
-    elif player["cargo"] + FREIGHT > HOLD_CAPACITY:
+    elif player["cargo"] + player["freight"] * FREIGHT + FREIGHT > HOLD_CAPACITY:
         reason = "La cale manque de place pour ce lot."
     else:
         reason = ""
@@ -130,7 +145,9 @@ def return_offer(db, player):
     price = FREIGHT * max(2, 9 - stock // 10)
     lot = db.execute("""SELECT revision,total FROM food_sales s WHERE captain=? AND NOT EXISTS
                         (SELECT 1 FROM port_returns r WHERE r.captain=s.captain
-                         AND r.purchase_revision=s.revision) ORDER BY revision LIMIT 1""",
+                         AND r.purchase_revision=s.revision) AND NOT EXISTS
+                        (SELECT 1 FROM trades t WHERE t.seller=s.captain AND t.lot=s.revision
+                         AND t.buyer IS NOT NULL) ORDER BY revision LIMIT 1""",
                      (player["id"],)).fetchone()
     last = db.execute("""SELECT r.proceeds-s.total FROM port_returns r JOIN food_sales s
                          ON s.captain=r.captain AND s.revision=r.purchase_revision
@@ -148,6 +165,57 @@ def return_offer(db, player):
             "reason": reason, "funds": 400-spent}
 
 
+def merchant_tick(db, now):
+    row = db.execute("SELECT * FROM merchant").fetchone()
+    if row["due"] > now:
+        return
+    port = row["target"] or row["port"]
+    if row["target"]:
+        db.execute("UPDATE merchant SET port=?, target=NULL, arrival=NULL, due=?",
+                   (port, now+4))
+        return
+    player = dict(row, id=-1, freight=0)
+    stock = db.execute("SELECT food FROM warehouse").fetchone()[0]
+    sale = return_offer(db, player)
+    gold, cargo = row["gold"], row["cargo"]
+    if port == "p1":
+        offer = market_offer(player, stock)
+        cost = offer["total"]
+        if offer["reason"] or sale["price"] <= cost or sale["funds"] < sale["price"]:
+            db.execute("UPDATE merchant SET due=?", (now+4,))
+            return
+        db.execute("UPDATE warehouse SET food=food-?", (FREIGHT,))
+        db.execute("UPDATE guild SET funds=funds+?", (cost,))
+        db.execute("INSERT INTO food_sales VALUES(-1,?,?,?,?)",
+                   (row["revision"], FREIGHT, cost, now))
+        db.execute("UPDATE merchant SET notice1=?", (
+            f"Achat de {FREIGHT} vivres pour {cost} PO · stock {stock} → {stock-FREIGHT}.",))
+        gold, cargo, dest = gold-cost, FREIGHT, "p0"
+    else:
+        if sale["reason"]:
+            db.execute("UPDATE merchant SET due=?", (now+4,))
+            return
+        price = sale["price"]
+        db.execute("INSERT INTO port_returns VALUES(-1,?,?)", (sale["lot"], price))
+        db.execute("UPDATE merchant SET notice0=?", (
+            f"Vente de {FREIGHT} vivres pour {price} PO · stock {sale['stock']} → {sale['stock']+FREIGHT}.",))
+        gold, cargo, dest = gold+price, 0, "p1"
+    db.execute("""UPDATE merchant SET gold=?, cargo=?, target=?, arrival=?, due=?,
+                  revision=revision+1""", (gold,cargo,dest,now+DURATION,now+DURATION))
+
+
+def merchant_view(db, x, y, port, now):
+    row = db.execute("SELECT * FROM merchant").fetchone()
+    start = PORTS[row["port"]]
+    end = PORTS[row["target"]] if row["target"] else start
+    fraction = min(1,max(0,1-(row["arrival"]-now)/DURATION)) if row["target"] else 0
+    mx = start["x"] + fraction*(end["x"]-start["x"])
+    my = start["y"] + fraction*(end["y"]-start["y"])
+    visible = math.hypot(x-mx,y-my)<=65
+    notice = {"p0":row["notice0"], "p1":row["notice1"]}.get(port)
+    return {"ship":{"x":mx,"y":my} if visible else None, "notice":notice}
+
+
 def command(db, player, payload, now):
     action, revision = payload.get("action"), payload.get("revision")
     if type(revision) is not int or revision != player["revision"]:
@@ -155,7 +223,41 @@ def command(db, player, payload, now):
     port, target, contract = player["port"], player["target"], player["contract"]
     if target and action not in ("course", "stop"):
         raise Rejection(409, "La traversée est en cours.")
-    if action == "accept" and port == "p0" and contract == "available":
+    if action in ("course","sail","sell_food","deliver","withdraw_food"):
+        db.execute("DELETE FROM trades WHERE seller=? AND buyer IS NULL", (player["id"],))
+    if action == "withdraw_food":
+        pass
+    elif action == "list_food" and port in PORTS:
+        price = payload.get("price")
+        lot = return_offer(db, player)["lot"]
+        if lot is None or player["cargo"] < FREIGHT:
+            raise Rejection(409, "Il faut un lot de cinq vivres acheté.")
+        if type(price) is not int or not 1 <= price <= 999:
+            raise Rejection(400, "Choisis un prix entier entre 1 et 999 PO.")
+        if db.execute("SELECT 1 FROM trades WHERE seller=? AND buyer IS NULL",(player["id"],)).fetchone():
+            raise Rejection(409, "Retire ton offre avant de la remplacer.")
+        db.execute("INSERT INTO trades(seller,lot,port,price) VALUES(?,?,?,?)",
+                   (player["id"],lot,port,price))
+    elif action == "take_food" and port in PORTS:
+        trade_id = payload.get("trade")
+        if type(trade_id) is not int or not 0 < trade_id < 2**63:
+            raise Rejection(400, "Offre invalide.")
+        trade = db.execute("""SELECT t.* FROM trades t JOIN captains c ON c.id=t.seller
+            WHERE t.id=? AND t.buyer IS NULL AND t.port=? AND c.port=t.port
+            AND c.cargo>=? AND t.seller<>?""",(trade_id,port,FREIGHT,player["id"])).fetchone()
+        if not trade:
+            raise Rejection(409, "Cette offre est terminée.")
+        price = trade["price"]
+        if player["gold"] < price or player["cargo"]+FREIGHT*(1+player["freight"]) > HOLD_CAPACITY:
+            raise Rejection(409, "Or ou place en cale insuffisants.")
+        db.execute("UPDATE captains SET cargo=cargo-?,gold=gold+?,revision=revision+1 WHERE id=?",
+                   (FREIGHT,price,trade["seller"]))
+        db.execute("UPDATE captains SET cargo=cargo+?,gold=gold-? WHERE id=?",
+                   (FREIGHT,price,player["id"]))
+        db.execute("UPDATE trades SET buyer=? WHERE id=?", (player["id"],trade_id))
+        db.execute("INSERT INTO food_sales VALUES(?,?,?,?,?)",
+                   (player["id"],revision,FREIGHT,price,now))
+    elif action == "accept" and port == "p0" and contract == "available":
         db.execute("UPDATE captains SET contract='accepted' WHERE id=?", (player["id"],))
     elif action == "sell_food":
         offer = return_offer(db, player)
@@ -168,6 +270,40 @@ def command(db, player, payload, now):
                    (FREIGHT, offer["price"], player["id"]))
     elif action == "buy_food":
         buy_food(db, player, payload.get("total"), now)
+        db.execute("UPDATE guild SET funds=funds+?", (payload["total"],))
+    elif action == "charter" and port == "p0" and contract == "paid" and not player["freight"]:
+        if player["cargo"] + FREIGHT > HOLD_CAPACITY:
+            raise Rejection(409, "Il faut cinq places libres.")
+        if not db.execute("UPDATE guild SET funds=funds-20 WHERE funds>=20").rowcount:
+            raise Rejection(409, "La guilde attend les recettes du marché.")
+        db.execute("UPDATE captains SET freight=1 WHERE id=?", (player["id"],))
+    elif action == "unload" and port == "p1" and player["freight"]:
+        db.execute("UPDATE captains SET freight=0,gold=gold+20 WHERE id=?", (player["id"],))
+        db.execute("UPDATE warehouse SET food=food+5")
+    elif action in ("navigator", "rig") and port == "p0":
+        cost = 35 if action == "navigator" else 60
+        if player[action] or player["gold"] < cost:
+            raise Rejection(409, "Achat indisponible.")
+        db.execute(f"UPDATE captains SET {action}=1,gold=gold-? WHERE id=?", (cost, player["id"]))
+    elif action == "survey" and port == "sea" and player["navigator"] and not player["charted"]:
+        if math.hypot(player["x"]-100, player["y"]-24)>7:
+            raise Rejection(409, "Approche du banc du Nord et attends la fin du trajet.")
+        db.execute("UPDATE captains SET charted=1 WHERE id=?", (player["id"],))
+    elif action == "offer" and port in PORTS and player["charted"]:
+        db.execute("UPDATE captains SET offer=1-offer WHERE id=?", (player["id"],))
+    elif action == "chart_buy" and port in PORTS and not player["charted"] and player["gold"]>=10:
+        seller = payload.get("seller")
+        if type(seller) is not int or not db.execute(
+            "UPDATE captains SET gold=gold+10,revision=revision+1 WHERE id=? AND port=? AND offer=1",
+            (seller,port)).rowcount:
+            raise Rejection(409, "Offre indisponible à ce quai.")
+        db.execute("UPDATE captains SET gold=gold-10,charted=1 WHERE id=?", (player["id"],))
+    elif action == "chat":
+        body = payload.get("body")
+        if not isinstance(body,str) or not 1<=len(body.strip())<=200:
+            raise Rejection(400, "Message de 1 à 200 caractères requis.")
+        db.execute("INSERT INTO chat(captain,body) VALUES(?,?)",(player["id"],body.strip()))
+        db.execute("DELETE FROM chat WHERE id <= (SELECT MAX(id)-100 FROM chat)")
     elif action == "sail":
         dest = "p1" if port == "p0" else "p0"
         plot_course(db, player, now, (PORTS[dest]["x"], PORTS[dest]["y"]))
@@ -196,8 +332,11 @@ def state(db, player, now):
     stock = db.execute("SELECT food FROM warehouse WHERE id=1").fetchone()[0]
     receipt = db.execute("""SELECT quantity,total FROM food_sales
                             WHERE captain=? ORDER BY revision DESC LIMIT 1""", (player["id"],)).fetchone()
-    return {"resale": return_offer(db, player), "market": market_offer(player, stock), "lastPurchase": dict(receipt) if receipt else None,
-            "captain": {k: player[k] for k in ("id", "port", "target", "cargo", "gold", "contract", "revision")},
+    board = [dict(r) for r in db.execute("SELECT id FROM captains WHERE port=? AND offer=1 AND id<>?", (player["port"],player["id"]))]
+    messages = [dict(r) for r in db.execute("SELECT captain,body FROM (SELECT * FROM chat ORDER BY id DESC LIMIT 10) ORDER BY id")]
+    trades = [dict(t) for t in db.execute("SELECT id,seller,price FROM trades WHERE buyer IS NULL AND port=? ORDER BY id", (player["port"],))]
+    return {"trades":trades,"merchant":merchant_view(db,x,y,player["port"],now), "board":board, "messages":messages, "funds":db.execute("SELECT funds FROM guild").fetchone()[0], "resale": return_offer(db, player), "market": market_offer(player, stock), "lastPurchase": dict(receipt) if receipt else None,
+            "captain": {k: player[k] for k in ("id", "port", "target", "cargo", "gold", "contract", "revision","navigator","rig","freight","charted","offer")},
             "goal": {"x": player["goal_x"], "y": player["goal_y"]} if player["target"] else None,
             "x": x, "y": y, "seconds": max(0, (player["arrival"] or now) - now),
             "ports": PORTS, "peers": peers, "food": stock}
@@ -279,13 +418,29 @@ class Handler(BaseHTTPRequestHandler):
         self.api(self.path, payload)
 
 
+class WorldServer(ThreadingHTTPServer):
+    def service_actions(self):
+        now = time.time()
+        if now < self.next_check:
+            return
+        self.next_check = now + 1
+        db = connect(self.database)
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            merchant_tick(db, now)
+            db.commit()
+        finally:
+            db.close()
+
+
 def make_server(address, database):
     db = connect(database)
     try:
         initialize(db)
     finally:
         db.close()
-    server = ThreadingHTTPServer(address, Handler)
+    server = WorldServer(address, Handler)
+    server.next_check = 0
     server.database = database
     return server
 

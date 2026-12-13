@@ -20,3 +20,15 @@ Cette tranche de jeu est prévue pour un essai sur réseau local de confiance. L
 ## Revente v0.13.6-m1
 
 À Port-Libre, revendre les lots achetés à Boisvert dans l’ordre d’achat. La première offre est de 45 PO pour cinq vivres. Elle baisse de 5 PO tous les dix vivres reçus jusqu’à 10 PO. Le budget partagé initial est de 400 PO, sans recharge automatique. La marge réalisée utilise le coût historique du lot.
+
+## M2 local
+Après le contrat initial, la guilde de Port-Libre confie cinq vivres scellés pour Boisvert. La prime de 20 PO est réservée au départ. Les achats au marché alimentent la bourse initiale de 500 PO. À Port-Libre, recruter un navigateur permet de relever le banc du Nord. Le gréement amélioré accélère toutes les traversées. Au quai, un capitaine peut proposer une copie de son relevé aux autres pour 10 PO. Le vendeur conserve son original. La radio est commune au monde local.
+
+## La Mouette, marchand autonome
+Le navire orange débute à Boisvert avec 120 PO. Après 12 secondes, il examine le marché et part avec cinq vivres si la marge prévue est positive et la reprise finançable. À quai, le registre indique le dernier achat ou la dernière vente du marchand dans ce port. Si le commerce se bloque, livrer du fret peut faire baisser le prix à Boisvert. Le budget de reprise de Port-Libre reste limité. Le serveur fait avancer le marchand même sans navigateur connecté. Après arrêt, il termine le trajet engagé sans simuler de nouveaux voyages pendant la coupure.
+
+### Recette locale réalisée
+Deux sessions HTTP avec cookies distincts. Migration depuis v0.13.6 pendant une traversée sous contrat, livraison et rejet du second paiement. Dernier lot acheté par un joueur : le marchand attend. Avec 40 vivres disponibles : achat pour 30 PO, stock 35, état du marchand conservé au redémarrage en mer, vente unique pour 45 PO, stock de reprise 5. Contrôle du registre aux deux quais et de la visibilité. Les échéances ont été avancées sur une base temporaire pour les tests. La boucle serveur a également été vérifiée sans client connecté. Rendu sur appareil physique non testé.
+
+## Échanges au quai
+Deux capitaines doivent être dans le même port. Achète un lot à Boisvert, ouvre Échanges au quai et fixe son prix total (1 à 999 PO). Un autre capitaine peut acheter le lot s’il a les fonds et la place en cale. Le paiement et les cinq vivres changent de main ensemble. Le prix payé devient son coût de revient. Une offre par vendeur ; retrait libre ou automatique au départ, à la livraison du contrat initial ou à la revente au port.

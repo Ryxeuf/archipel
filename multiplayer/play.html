@@ -18,13 +18,15 @@ button:disabled{opacity:.55}button.secondary{color:#ebdac0;background:transparen
 <rect width="210" height="125" fill="url(#grid)"/><line id="courseLine" hidden stroke="#ffd47f" stroke-dasharray="2 2"/><circle id="goal" hidden r="2" fill="none" stroke="#ffd47f"/>
 <g fill="#819777" stroke="#dbc393" stroke-width="1.5"><path data-port="p0" d="m52 85-5 5-11-3-7 4-8-4 4-5 9-5 10 2z"/><path data-port="p1" d="m153 49 2-8 9-5 8 2 7-5 6 6-7 7-11-1-8 7z"/></g>
 <text x="12" y="13">N ↑</text><text data-port="p0" x="27" y="102">Port-Libre</text><text data-port="p1" x="141" y="64">Boisvert</text>
-<g id="peers" fill="#abe7ee" stroke="#163b45"/><path hidden id="ship" d="M0 -4L3.2 3 0 2 -3.2 3Z" fill="#ffd47f" stroke="#183640" stroke-width=".8"/></svg>
+<g id="trader" hidden fill="#ffb766" stroke="#382c28" stroke-width=".6"><title>La Mouette · marchand</title><path d="M-4 0L4 0 2 3 -2 3Z M0 -5L3 -1 0 -1Z"/></g><g id="peers" fill="#abe7ee" stroke="#163b45"/><path hidden id="ship" d="M0 -4L3.2 3 0 2 -3.2 3Z" fill="#ffd47f" stroke="#183640" stroke-width=".8"/></svg>
 <figcaption><div class="fig"><b id="location">Port-Libre → Boisvert</b><span id="traffic" class="small"></span></div><small id="chartHelp" hidden>Touche la mer pour fixer ou corriger ton cap. Touche un port pour y accoster.</small></figcaption></figure>
 <section><div class="row"><h2>Marché de Boisvert</h2><strong id="stock">—</strong></div><div id="market" hidden><p id="quote"></p><button id="buy">Acheter le lot</button>
 <p class="small" id="marketHelp"></p><p class="small" id="receipt" role="status"></p></div></section>
 <section id="resale" hidden><h2>Revente à Port-Libre</h2><p id="returnQuote"></p><p id="margin"></p><button id="sell">Revendre 5 vivres</button><p class="small" id="returnHelp"></p><p id="realized"></p></section>
 <section><h2 id="title">Prendre le commandement</h2><p id="details">Accepte la livraison à Port-Libre, navigue jusqu’à Boisvert et remets 5 vivres pour 50 PO.</p>
 <p class="metrics" id="hold"></p><div class="actions"><button id="join">Rejoindre la traversée</button><button id="task" hidden></button><button class="secondary" id="stop" hidden>Stopper en mer</button><button class="secondary" id="sail" hidden></button></div></section>
+<section hidden id="guild"><h2>Guilde maritime</h2><p id="portNews"></p><p id="ledger"></p><div id="orders"></div>
+<section id="exchange"><h2>Échanges au quai</h2><form id="listing"><label>Prix du lot de 5 vivres (PO) <input id="asking" type="number" min="1" max="999" value="30" required></label> <button>Mettre en vente</button></form><p id="tradeHint"></p><div id="listings"></div></section><h2>Radio des capitaines</h2><div id="radio"></div><form id="talk"><input id="words" aria-label="Message" maxlength="200" required><button>Envoyer</button></form></section>
 <p id="message" role="status"></p></main>
 <script>
 'use strict';
@@ -50,6 +52,37 @@ function render(s){
   el('receipt').textContent=s.lastPurchase?'Dernier achat · '+s.lastPurchase.quantity+' vivres pour '+s.lastPurchase.total+' PO':'';
   el('title').textContent='Capitaine '+p.id;
   el('location').textContent=s.goal?(dest?'Cap sur '+dest.name:'Cap manuel')+' · '+Math.ceil(s.seconds)+' s':at?'À quai · '+at.name:'À l’arrêt en mer';
+  el('guild').hidden=false;
+  el('ledger').textContent='Bourse de la guilde : '+s.funds+' PO · Fret scellé : '+(p.freight*5)+' · Navigateur : '+(p.navigator?'à bord':'à recruter')+' · Gréement : '+(p.rig?'amélioré':'standard')+' · Banc du Nord : '+(p.charted?'cartographié':'inexploré');
+  const orders=el('orders'); orders.replaceChildren();
+  function button(label,action,fields={}){
+    const b=document.createElement('button'); b.textContent=label;b.onclick=()=>sync(action,fields);orders.append(b);
+  }
+  el('exchange').hidden=!at;
+  const mine=s.trades.find(t=>t.seller===p.id);
+  el('listing').hidden=!!mine||s.resale.lot===null||p.cargo<5;
+  el('tradeHint').textContent=mine?'Ton offre : 5 vivres pour '+mine.price+' PO.':s.resale.lot===null?'Achète un lot à Boisvert pour pouvoir le proposer ici.':'Ton offre sera retirée si tu appareilles, livres ou revends au port.';
+  el('listings').replaceChildren(...s.trades.map(t=>{
+    const b=document.createElement('button');
+    b.textContent=t.seller===p.id?'Retirer mon offre':'Acheter 5 vivres au capitaine '+t.seller+' · '+t.price+' PO';
+    b.onclick=()=>sync(t.seller===p.id?'withdraw_food':'take_food',{trade:t.id});
+    return b;
+  }));
+  if(p.port==='p0'){
+    if(p.contract==='paid'&&!p.freight)button('Convoyer 5 vivres à Boisvert · prime 20 PO','charter');
+    if(!p.navigator)button('Recruter un navigateur · 35 PO','navigator');
+    if(!p.rig)button('Améliorer le gréement · vitesse +25 % · 60 PO','rig');
+  }
+  if(p.port==='p1'&&p.freight)button('Livrer le fret · 20 PO','unload');
+  if(p.navigator&&!p.charted){
+    button('Naviguer vers le banc du Nord','course',{x:100,y:24});
+    if(!s.goal&&Math.hypot(s.x-100,s.y-24)<=7)button('Cartographier le banc','survey');
+  }
+  if(at&&p.charted)button(p.offer?'Retirer mon offre':'Proposer une copie de ma carte · 10 PO','offer');
+  if(at&&!p.charted)for(const seller of s.board)button('Acheter la carte du capitaine '+seller.id+' · 10 PO','chart_buy',{seller:seller.id});
+  el('radio').replaceChildren(...s.messages.map(m=>{
+    const line=document.createElement('p');line.textContent='Capitaine '+m.captain+' · '+m.body;return line;
+  }));
   const line=el('courseLine'), goal=el('goal');
   line.toggleAttribute('hidden',!s.goal);goal.toggleAttribute('hidden',!s.goal);
   if(s.goal){
@@ -59,6 +92,13 @@ function render(s){
   }
   el('stop').hidden=!s.goal;
   el('traffic').textContent=s.peers.length?s.peers.length+' autre(s) navire(s) en vue':'Seul navire en vue';
+  const merchant=s.merchant.ship;
+  el('trader').toggleAttribute('hidden',!merchant);
+  if(merchant){
+    el('trader').setAttribute('transform','translate('+merchant.x+' '+merchant.y+')');
+    el('traffic').textContent=(s.peers.length?s.peers.length+' capitaine(s) · ':'')+'La Mouette en vue';
+  }
+  el('portNews').textContent=at?'Registre de La Mouette · '+(s.merchant.notice||'aucune transaction à ce quai.'):'';
   el('ship').removeAttribute('hidden');
   el('ship').setAttribute('transform','translate('+s.x+' '+s.y+') rotate('+(s.goal?Math.atan2(s.goal.x-s.x,s.y-s.goal.y)*180/Math.PI:0)+')');
   el('peers').replaceChildren(...s.peers.map(peer=>{
@@ -92,10 +132,10 @@ async function sync(action,fields={}){
   pending={action,done:new Promise(resolve=>{finish=resolve})};
   try{
     const next=action==='join'?await request('join',{}):action?await request('order',{action,revision:world.captain.revision,...fields}):await request('state');
-    render(next);if(action||el('message').dataset.network==='1')el('message').textContent='';
+    render(next);if(action==='chat')el('words').value='';if(action||el('message').dataset.network==='1')el('message').textContent='';
   }catch(e){
     el('message').dataset.network=e.status?'0':'1';
-    if(e.status===401){el('resale').hidden=el('market').hidden=true;guest=true;world=null;el('join').hidden=false;el('chartHelp').hidden=el('stop').hidden=el('task').hidden=el('sail').hidden=true}
+    if(e.status===401){el('guild').hidden=el('resale').hidden=el('market').hidden=true;guest=true;world=null;el('join').hidden=false;el('chartHelp').hidden=el('stop').hidden=el('task').hidden=el('sail').hidden=true}
     else el('message').textContent=e.status?e.message:'Connexion interrompue. Reprise automatique…';
   }finally{pending=null;finish()}
 }
@@ -105,6 +145,8 @@ el('chart').addEventListener('click',event=>{
   const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
   sync('course',port?{x:port.x,y:port.y}:{x:point.x,y:point.y});
 });
+el('listing').onsubmit=e=>{e.preventDefault();sync('list_food',{price:Number(el('asking').value)});};
+el('talk').onsubmit=e=>{e.preventDefault();if(!world||pending)return;sync('chat',{body:el('words').value});};
 el('sell').onclick=()=>sync('sell_food',{total:world.resale.price,revision:world.captain.revision});
 el('buy').onclick=()=>sync('buy_food',{total:world.market.total,revision:world.captain.revision});
 el('stop').onclick=()=>sync('stop');
