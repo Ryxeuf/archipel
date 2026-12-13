@@ -1,5 +1,10 @@
 # Historique des versions
 
+## v0.13.5-m1 — Marché partagé de Boisvert
+
+- Achats de lots de cinq vivres à quai. Le prix suit le stock. Les livraisons réapprovisionnent le même entrepôt.
+- Prix accepté, stock, fonds et capacité vérifiés par le serveur. Dernier reçu personnel disponible après reconnexion.
+
 ## v0.13.4-m1 — Cap manuel en multijoueur
 
 - Destination au toucher, correction en mouvement, arrêt en mer et accostage aux deux ports.

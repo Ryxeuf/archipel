@@ -24,3 +24,7 @@ Un inventaire identifie propriétaire, lieu physique et éventuellement gardien 
 Un responsable reçoit une politique (réserves, budget, prix, entretien, recrutement, autorisations), sans pouvoir outrepasser son mandat. Les compétences requises concernent l'exécutant, non le propriétaire. Investissements et retraits sont des transferts explicites, pas des revenus. L'acquisition ultérieure doit définir périmètre des actifs, engagements repris, droits sur terrain et bâtiment, prix, et consentement/autorité. Aucun plafond arbitraire mais contraintes réelles de gestion, capital, personnel et logistique.
 
 En v0.14 : carnet local, achat/vente directs et différés, garde/localisation simples, stockage public de base, établissements PNJ et gestion par politiques fixes. Location privée avancée, acquisition par joueur, transport pour tiers avec responsabilité contractuelle, responsables intelligents et organisations sont reportés.
+
+## Application au marché partagé de Boisvert
+
+Dans le prototype v0.13.5-m1, la livraison transfère les vivres au stock de Boisvert. Tout capitaine à quai peut acheter un lot disponible. Le prix et la capacité de cale sont contrôlés au transfert. La vente enregistre la recette du port et un reçu personnel. [Spécification de la traversée](../specs/SHARED_CROSSING.md)

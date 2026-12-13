@@ -9,3 +9,7 @@ Les PNJ, les marchés autonomes et le grand large restent jouables dans le fichi
 ## Reprise du 13 décembre · navigation libre
 
 Après accord de Rémy pour enchaîner, le chantier proposé est celui du cap tactile en réseau. Le périmètre de l’essai reste le secteur des deux ports. Le serveur fixe les positions et valide les accostages tandis que le joueur choisit sa destination en touchant la carte. Les raccourcis portuaires permettent de rejouer le premier contrat. Le modèle géographique étendu du solo reste un chantier ultérieur.
+
+## Marché de Boisvert · 13 décembre
+
+La demande de poursuite conduit au ticket MVP-07. Le premier achat utilise le même stock que le contrat, en lots de cinq pour réutiliser la convention du solo. Le tarif affiché engage le montant maximum que le joueur a accepté ; toute variation, même à la baisse, entraîne une nouvelle cotation. La revente au retour et les autres marchandises sont reportées pour isoler l’essai sur les achats concurrents.

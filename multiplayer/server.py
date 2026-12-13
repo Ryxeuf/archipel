@@ -17,6 +17,7 @@ PORTS = {"p0": {"name": "Port-Libre", "x": 52, "y": 85},
 SPEED = 12
 DURATION = math.dist((52, 85), (153, 49)) / SPEED
 FREIGHT, REWARD = 5, 50
+HOLD_CAPACITY = 65
 
 
 def connect(path):
@@ -36,6 +37,10 @@ def initialize(db):
         );
         CREATE TABLE IF NOT EXISTS warehouse (id INTEGER PRIMARY KEY CHECK(id=1), food INTEGER NOT NULL);
         INSERT OR IGNORE INTO warehouse VALUES(1,30);
+        CREATE TABLE IF NOT EXISTS food_sales (
+            captain INTEGER NOT NULL, revision INTEGER NOT NULL, quantity INTEGER NOT NULL,
+            total INTEGER NOT NULL, sold_at REAL NOT NULL, PRIMARY KEY(captain, revision)
+        );
     """)
 
     # Keep existing credentials, cargo, revision and absolute arrival times from M1.
@@ -83,6 +88,38 @@ def plot_course(db, player, now, coordinates):
                   WHERE id=?""", (x, y, gx, gy, target, now + distance / SPEED, player["id"]))
 
 
+def market_offer(player, stock):
+    # Same food base price, scarcity curve, markup and lot size as the solo market.
+    base = 5
+    price = min(base * 3, max(base * .45, base * math.sqrt(40 / max(1, stock))))
+    total = FREIGHT * math.ceil(price * 1.12)
+    if player["target"] or player["port"] != "p1":
+        reason = "Accoste à Boisvert pour acheter."
+    elif stock < FREIGHT:
+        reason = "Stock épuisé. Une livraison peut réapprovisionner le marché."
+    elif player["gold"] < total:
+        reason = "Or insuffisant pour ce lot."
+    elif player["cargo"] + FREIGHT > HOLD_CAPACITY:
+        reason = "La cale manque de place pour ce lot."
+    else:
+        reason = ""
+    return {"quantity": FREIGHT, "total": total, "reason": reason}
+
+
+def buy_food(db, player, quoted_total, now):
+    stock = db.execute("SELECT food FROM warehouse WHERE id=1").fetchone()[0]
+    offer = market_offer(player, stock)
+    if offer["reason"]:
+        raise Rejection(409, offer["reason"])
+    if type(quoted_total) is not int or quoted_total != offer["total"]:
+        raise Rejection(409, "Le prix a changé. Vérifie le nouveau tarif avant d’acheter.")
+    db.execute("UPDATE warehouse SET food=food-? WHERE id=1", (FREIGHT,))
+    db.execute("UPDATE captains SET cargo=cargo+?, gold=gold-? WHERE id=?",
+               (FREIGHT, quoted_total, player["id"]))
+    db.execute("INSERT INTO food_sales(captain,revision,quantity,total,sold_at) VALUES(?,?,?,?,?)",
+               (player["id"], player["revision"], FREIGHT, quoted_total, now))
+
+
 def command(db, player, payload, now):
     action, revision = payload.get("action"), payload.get("revision")
     if type(revision) is not int or revision != player["revision"]:
@@ -92,6 +129,8 @@ def command(db, player, payload, now):
         raise Rejection(409, "La traversée est en cours.")
     if action == "accept" and port == "p0" and contract == "available":
         db.execute("UPDATE captains SET contract='accepted' WHERE id=?", (player["id"],))
+    elif action == "buy_food":
+        buy_food(db, player, payload.get("total"), now)
     elif action == "sail":
         dest = "p1" if port == "p0" else "p0"
         plot_course(db, player, now, (PORTS[dest]["x"], PORTS[dest]["y"]))
@@ -117,10 +156,14 @@ def state(db, player, now):
         px, py = position(row, now)
         if math.hypot(x - px, y - py) <= 65:
             peers.append({"id": row["id"], "x": px, "y": py})
-    return {"captain": {k: player[k] for k in ("id", "port", "target", "cargo", "gold", "contract", "revision")},
+    stock = db.execute("SELECT food FROM warehouse WHERE id=1").fetchone()[0]
+    receipt = db.execute("""SELECT quantity,total FROM food_sales
+                            WHERE captain=? ORDER BY revision DESC LIMIT 1""", (player["id"],)).fetchone()
+    return {"market": market_offer(player, stock), "lastPurchase": dict(receipt) if receipt else None,
+            "captain": {k: player[k] for k in ("id", "port", "target", "cargo", "gold", "contract", "revision")},
             "goal": {"x": player["goal_x"], "y": player["goal_y"]} if player["target"] else None,
             "x": x, "y": y, "seconds": max(0, (player["arrival"] or now) - now),
-            "ports": PORTS, "peers": peers, "food": db.execute("SELECT food FROM warehouse").fetchone()[0]}
+            "ports": PORTS, "peers": peers, "food": stock}
 
 
 class Handler(BaseHTTPRequestHandler):

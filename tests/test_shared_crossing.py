@@ -40,6 +40,59 @@ def call(client, url, route, payload=None):
 
 
 class SharedCrossing(unittest.TestCase):
+    def test_last_food_lot(self):
+        clients = [build_opener(HTTPCookieProcessor(CookieJar())) for _ in range(2)]
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / 'market.db'
+            with serve(db) as url:
+                for client in clients:
+                    world = call(client, url, 'join', {})[1]
+                    payload = dict(action='buy_food', revision=0, total=world['market']['total'])
+                    self.assertEqual(call(client, url, 'order', payload)[0], 409)
+                    call(client, url, 'order', dict(action='sail', revision=0))
+                # Set up one available lot after both ships have completed their voyage.
+                with closing(server.connect(db)) as conn:
+                    conn.execute('UPDATE warehouse SET food=5')
+                    conn.execute('UPDATE captains SET arrival=1')
+                quote = call(clients[0], url, 'state')[1]
+                buy = dict(action='buy_food', revision=quote['captain']['revision'], total=quote['market']['total'])
+                self.assertEqual(call(clients[0], url, 'order', dict(buy, total=1))[0], 409)
+                with ThreadPoolExecutor(2) as pool:
+                    results = list(pool.map(lambda c: call(c, url, 'order', buy)[0], clients))
+                self.assertEqual(sorted(results), [200, 409])
+                winner = results.index(200)
+                self.assertEqual(call(clients[winner], url, 'order', buy)[0], 409)
+            with serve(db) as url:
+                for index, client in enumerate(clients):
+                    world = call(client, url, 'state')[1]
+                    paid = buy['total'] if index == winner else 0
+                    self.assertEqual(world['captain']['gold'], 120-paid)
+                    self.assertEqual(world['captain']['cargo'], 23 if paid else 18)
+                    self.assertEqual(world['lastPurchase'], {'quantity': 5, 'total': paid} if paid else None)
+                    self.assertEqual(world['food'], 0)
+                with closing(server.connect(db)) as conn:
+                    self.assertEqual(conn.execute('SELECT COUNT(*) FROM food_sales').fetchone()[0], 1)
+
+    def test_market_limits_and_requote(self):
+        client = build_opener(HTTPCookieProcessor(CookieJar()))
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp) / 'market.db'
+            with serve(db) as url, closing(server.connect(db)) as conn:
+                call(client, url, 'join', {})
+                conn.execute("UPDATE captains SET port='p1', cargo=61")
+                buy = dict(action='buy_food', total=35, revision=0)
+                self.assertEqual(call(client, url, 'order', buy)[0], 409)
+                conn.execute('UPDATE captains SET cargo=60,gold=34')
+                self.assertEqual(call(client, url, 'order', buy)[0], 409)
+                conn.execute('UPDATE captains SET gold=35')
+                conn.execute('UPDATE warehouse SET food=40')
+                self.assertEqual(call(client, url, 'order', buy)[0], 409)
+                world = call(client, url, 'state')[1]
+                self.assertEqual((world['food'], world['captain']['gold'], world['captain']['cargo']), (40,35,60))
+                status, after = call(client, url, 'order', dict(buy, total=world['market']['total']))
+                self.assertEqual(status, 200)
+                self.assertEqual((after['food'],after['captain']['gold'],after['captain']['cargo']), (35,5,65))
+
     def test_manual_course(self):
         client = build_opener(HTTPCookieProcessor(CookieJar()))
         peer = build_opener(HTTPCookieProcessor(CookieJar()))
