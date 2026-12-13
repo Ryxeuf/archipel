@@ -53,3 +53,15 @@ Pour reconstruire les sprites Pilot 01, installer les dépendances de `tools/req
 Exécuter `python3 tools/verify.py` pour rejouer la suite. Elle utilise Node.js, Chromium, ChromeDriver et les dépendances de préparation des sprites.
 
 Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.md), la [feuille de route](docs/ROADMAP.md) et l’[état du projet](docs/PROJECT_STATUS.md) détaillent le prototype. Les résultats et les commandes de vérification figurent dans le [rapport de tests v0.13](docs/TEST_REPORT_V0.13.md).
+
+## Mise à jour du serveur par cron
+
+Sur un serveur Linux équipé de Git et de `flock`, utiliser le compte propriétaire du clone. Le serveur web sert le fichier `index.html` déjà construit dans Git. Aucun cache applicatif côté serveur ne nécessite de purge. Si un proxy ou CDN met le HTML en cache, configurer la revalidation de `index.html` à chaque visite.
+
+Pour installer la tâche, récupérer le script une première fois sur `main` avec `git pull --ff-only origin main`, puis lancer `./deploy.sh`. Dans `crontab -e`, adapter le chemin du clone. Exemple toutes les cinq minutes :
+
+```cron
+*/5 * * * * /srv/archipel/deploy.sh >> "$HOME/archipel-deploy.log" 2>&1
+```
+
+Le script reste silencieux si le serveur est à jour ou si une exécution est déjà en cours. Les mises à jour et les erreurs apparaissent dans le journal. Le 13 décembre 2026, la recette sur deux dépôts locaux a vérifié la mise à jour en avance rapide, la relance sans changement, le verrou concurrent et le refus d'une branche différente ou de fichiers suivis modifiés.
