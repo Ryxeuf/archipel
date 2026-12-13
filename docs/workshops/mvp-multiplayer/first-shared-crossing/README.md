@@ -13,3 +13,7 @@ Après accord de Rémy pour enchaîner, le chantier proposé est celui du cap ta
 ## Marché de Boisvert · 13 décembre
 
 La demande de poursuite conduit au ticket MVP-07. Le premier achat utilise le même stock que le contrat, en lots de cinq pour réutiliser la convention du solo. Le tarif affiché engage le montant maximum que le joueur a accepté ; toute variation, même à la baisse, entraîne une nouvelle cotation. La revente au retour et les autres marchandises sont reportées pour isoler l’essai sur les achats concurrents.
+
+## Revente v0.13.6-m1
+
+À Port-Libre, revendre les lots achetés à Boisvert dans l’ordre d’achat. La première offre est de 45 PO pour cinq vivres. Elle baisse de 5 PO tous les dix vivres reçus jusqu’à 10 PO. Le budget partagé initial est de 400 PO, sans recharge automatique. La marge réalisée utilise le coût historique du lot.

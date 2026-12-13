@@ -15,3 +15,7 @@ Le serveur accepte une destination dans le secteur 210 × 125. À cinq unités o
 Le serveur cote cinq vivres selon la formule d’achat du jeu solo (base 5, stock de référence 40, coefficient de rareté, majoration de 12 %, arrondi supérieur à l’unité). L’achat est réservé au quai de Boisvert et respecte la capacité de 65. L’ordre inclut la révision du capitaine et le prix total vu au clic. Le serveur recalcule ce prix sous verrou et valide stock, port, cale et fonds. Une modification du tarif appelle une nouvelle décision du joueur. Stock, or, cargaison, reçu et révision sont inscrits dans la même transaction. Une répétition d’un ordre déjà exécuté est refusée par la révision et le reçu reste consultable.
 
 Le registre des ventes est créé au démarrage y compris sur une ancienne base. Les recettes restent dans le registre du port. Les primes de la mission existante continuent à être scénarisées. Aucun réapprovisionnement passif : les cinq unités livrées sont disponibles à l’achat dès la validation de la livraison.
+
+## Revente v0.13.6-m1
+
+À Port-Libre, revendre les lots achetés à Boisvert dans l’ordre d’achat. La première offre est de 45 PO pour cinq vivres. Elle baisse de 5 PO tous les dix vivres reçus jusqu’à 10 PO. Le budget partagé initial est de 400 PO, sans recharge automatique. La marge réalisée utilise le coût historique du lot.

@@ -40,6 +40,29 @@ def call(client, url, route, payload=None):
 
 
 class SharedCrossing(unittest.TestCase):
+    def test_return_voyage(self):
+        client = build_opener(HTTPCookieProcessor(CookieJar()))
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp)/'trade.db'
+            with serve(db) as url, patch.object(server.time, 'time', return_value=server.time.time()) as clock:
+                world = call(client,url,'join',{})[1]
+                def order(action, **fields):
+                    return call(client,url,'order',dict(action=action,revision=world['captain']['revision'],**fields))
+                self.assertEqual(order('sell_food', total=45)[0],409)
+                for action in ('sail','buy_food','sail'):
+                    code, world = order(action,total=world['market']['total'])
+                    self.assertEqual(code,200)
+                    clock.return_value += 12
+                    world=call(client,url,'state')[1]
+                self.assertEqual(world['resale']['cost'],35)
+                self.assertEqual(order('sell_food',total=44)[0],409)
+                self.assertEqual(order('sell_food',total=45)[0],200)
+                self.assertEqual(order('sell_food',total=45)[0],409)
+            with serve(db) as url:
+                world=call(client,url,'state')[1]
+                self.assertEqual((world['resale']['stock'],world['resale']['lastMargin'],world['resale']['funds']), (5,10,355))
+                self.assertEqual((world['captain']['cargo'],world['captain']['gold']), (18,130))
+
     def test_last_food_lot(self):
         clients = [build_opener(HTTPCookieProcessor(CookieJar())) for _ in range(2)]
         with tempfile.TemporaryDirectory() as tmp:

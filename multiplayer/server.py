@@ -29,6 +29,10 @@ def connect(path):
 def initialize(db):
     db.executescript("""
         PRAGMA journal_mode=WAL;
+        CREATE TABLE IF NOT EXISTS port_returns (
+            captain INTEGER NOT NULL, purchase_revision INTEGER NOT NULL,
+            proceeds INTEGER NOT NULL, PRIMARY KEY(captain,purchase_revision)
+        );
         CREATE TABLE IF NOT EXISTS captains (
             id INTEGER PRIMARY KEY, credential TEXT NOT NULL UNIQUE,
             port TEXT NOT NULL DEFAULT 'p0', target TEXT, arrival REAL,
@@ -120,6 +124,30 @@ def buy_food(db, player, quoted_total, now):
                (player["id"], player["revision"], FREIGHT, quoted_total, now))
 
 
+def return_offer(db, player):
+    lots, spent = db.execute("SELECT COUNT(*), COALESCE(SUM(proceeds),0) FROM port_returns").fetchone()
+    stock = lots * FREIGHT
+    price = FREIGHT * max(2, 9 - stock // 10)
+    lot = db.execute("""SELECT revision,total FROM food_sales s WHERE captain=? AND NOT EXISTS
+                        (SELECT 1 FROM port_returns r WHERE r.captain=s.captain
+                         AND r.purchase_revision=s.revision) ORDER BY revision LIMIT 1""",
+                     (player["id"],)).fetchone()
+    last = db.execute("""SELECT r.proceeds-s.total FROM port_returns r JOIN food_sales s
+                         ON s.captain=r.captain AND s.revision=r.purchase_revision
+                         WHERE r.captain=? ORDER BY s.revision DESC LIMIT 1""", (player["id"],)).fetchone()
+    if spent + price > 400:
+        reason = "Budget de Port-Libre épuisé."
+    elif player["target"] or player["port"] != "p0":
+        reason = "Accoste à Port-Libre pour revendre."
+    elif lot is None or player["cargo"] < FREIGHT:
+        reason = "Achète un lot à Boisvert pour le revendre."
+    else:
+        reason = ""
+    return {"price": price, "stock": stock, "cost": lot["total"] if lot else None,
+            "lot": lot["revision"] if lot else None, "lastMargin": last[0] if last else None,
+            "reason": reason, "funds": 400-spent}
+
+
 def command(db, player, payload, now):
     action, revision = payload.get("action"), payload.get("revision")
     if type(revision) is not int or revision != player["revision"]:
@@ -129,6 +157,15 @@ def command(db, player, payload, now):
         raise Rejection(409, "La traversée est en cours.")
     if action == "accept" and port == "p0" and contract == "available":
         db.execute("UPDATE captains SET contract='accepted' WHERE id=?", (player["id"],))
+    elif action == "sell_food":
+        offer = return_offer(db, player)
+        if offer["reason"]:
+            raise Rejection(409, offer["reason"])
+        if type(payload.get("total")) is not int or payload["total"] != offer["price"]:
+            raise Rejection(409, "Le prix de reprise a changé. Vérifie le tarif du port.")
+        db.execute("INSERT INTO port_returns VALUES(?,?,?)", (player["id"], offer["lot"], offer["price"]))
+        db.execute("UPDATE captains SET cargo=cargo-?,gold=gold+? WHERE id=?",
+                   (FREIGHT, offer["price"], player["id"]))
     elif action == "buy_food":
         buy_food(db, player, payload.get("total"), now)
     elif action == "sail":
@@ -159,7 +196,7 @@ def state(db, player, now):
     stock = db.execute("SELECT food FROM warehouse WHERE id=1").fetchone()[0]
     receipt = db.execute("""SELECT quantity,total FROM food_sales
                             WHERE captain=? ORDER BY revision DESC LIMIT 1""", (player["id"],)).fetchone()
-    return {"market": market_offer(player, stock), "lastPurchase": dict(receipt) if receipt else None,
+    return {"resale": return_offer(db, player), "market": market_offer(player, stock), "lastPurchase": dict(receipt) if receipt else None,
             "captain": {k: player[k] for k in ("id", "port", "target", "cargo", "gold", "contract", "revision")},
             "goal": {"x": player["goal_x"], "y": player["goal_y"]} if player["target"] else None,
             "x": x, "y": y, "seconds": max(0, (player["arrival"] or now) - now),

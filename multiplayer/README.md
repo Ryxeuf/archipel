@@ -16,3 +16,7 @@ Pour piloter au doigt, toucher un point de mer puis un autre pendant la travers�
 La première page ouvre la carte partagée, avec la route Port-Libre–Boisvert et les navires à portée. Le lien « Ouvrir le jeu solo » donne accès au prototype complet. Pour jouer hors ligne, ouvrir directement `index.html`. Le jeu solo et le monde partagé ont chacun leur sauvegarde.
 
 Cette tranche de jeu est prévue pour un essai sur réseau local de confiance. L'identité invitée repose sur le cookie de chaque navigateur. Deux onglets d’un même profil retrouvent le même capitaine. Une deuxième fenêtre privée permet de créer un second capitaine sur un seul appareil. Chaque nouveau capitaine dispose d'un contrat unique. Les autres capitaines voient le stock actualisé en moins d'une seconde en conditions locales usuelles. La cargaison et la prime sont vérifiées côté serveur.
+
+## Revente v0.13.6-m1
+
+À Port-Libre, revendre les lots achetés à Boisvert dans l’ordre d’achat. La première offre est de 45 PO pour cinq vivres. Elle baisse de 5 PO tous les dix vivres reçus jusqu’à 10 PO. Le budget partagé initial est de 400 PO, sans recharge automatique. La marge réalisée utilise le coût historique du lot.

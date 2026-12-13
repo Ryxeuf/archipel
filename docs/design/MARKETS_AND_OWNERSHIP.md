@@ -28,3 +28,7 @@ En v0.14 : carnet local, achat/vente directs et différés, garde/localisation s
 ## Application au marché partagé de Boisvert
 
 Dans le prototype v0.13.5-m1, la livraison transfère les vivres au stock de Boisvert. Tout capitaine à quai peut acheter un lot disponible. Le prix et la capacité de cale sont contrôlés au transfert. La vente enregistre la recette du port et un reçu personnel. [Spécification de la traversée](../specs/SHARED_CROSSING.md)
+
+## Revente v0.13.6-m1
+
+À Port-Libre, revendre les lots achetés à Boisvert dans l’ordre d’achat. La première offre est de 45 PO pour cinq vivres. Elle baisse de 5 PO tous les dix vivres reçus jusqu’à 10 PO. Le budget partagé initial est de 400 PO, sans recharge automatique. La marge réalisée utilise le coût historique du lot.

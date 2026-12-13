@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Archipel v0.13.5-m1 · La traversée de Boisvert</title>
+<title>Archipel v0.13.6-m1 · La traversée de Boisvert</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#112c37;color:#f4ead5;font:16px/1.45 system-ui,sans-serif}
 main{width:min(100%,760px);margin:auto;padding:16px}header,.row,.fig{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -22,6 +22,7 @@ button:disabled{opacity:.55}button.secondary{color:#ebdac0;background:transparen
 <figcaption><div class="fig"><b id="location">Port-Libre → Boisvert</b><span id="traffic" class="small"></span></div><small id="chartHelp" hidden>Touche la mer pour fixer ou corriger ton cap. Touche un port pour y accoster.</small></figcaption></figure>
 <section><div class="row"><h2>Marché de Boisvert</h2><strong id="stock">—</strong></div><div id="market" hidden><p id="quote"></p><button id="buy">Acheter le lot</button>
 <p class="small" id="marketHelp"></p><p class="small" id="receipt" role="status"></p></div></section>
+<section id="resale" hidden><h2>Revente à Port-Libre</h2><p id="returnQuote"></p><p id="margin"></p><button id="sell">Revendre 5 vivres</button><p class="small" id="returnHelp"></p><p id="realized"></p></section>
 <section><h2 id="title">Prendre le commandement</h2><p id="details">Accepte la livraison à Port-Libre, navigue jusqu’à Boisvert et remets 5 vivres pour 50 PO.</p>
 <p class="metrics" id="hold"></p><div class="actions"><button id="join">Rejoindre la traversée</button><button id="task" hidden></button><button class="secondary" id="stop" hidden>Stopper en mer</button><button class="secondary" id="sail" hidden></button></div></section>
 <p id="message" role="status"></p></main>
@@ -35,6 +36,13 @@ function render(s){
   el('chartHelp').hidden=false;
   el('join').hidden=true;
   el('stock').textContent=s.food+' vivres';
+  const r=s.resale;
+  el('resale').hidden=false;
+  el('returnQuote').textContent='Reprise de 5 vivres · '+r.price+' PO · Stock du port : '+r.stock;
+  el('margin').textContent='Marge au tarif actuel : '+(r.price-(r.cost??s.market.total))+' PO ('+(r.cost===null?'achat envisagé à '+s.market.total:'lot acheté à '+r.cost)+' PO).';
+  el('sell').disabled=!!r.reason;
+  el('returnHelp').textContent=r.reason;
+  el('realized').textContent=r.lastMargin===null?'':'Dernière revente · marge réalisée : '+r.lastMargin+' PO';
   el('market').hidden=false;
   el('quote').textContent='Lot de '+s.market.quantity+' vivres · '+s.market.total+' PO';
   el('buy').disabled=!!s.market.reason;
@@ -87,7 +95,7 @@ async function sync(action,fields={}){
     render(next);if(action||el('message').dataset.network==='1')el('message').textContent='';
   }catch(e){
     el('message').dataset.network=e.status?'0':'1';
-    if(e.status===401){el('market').hidden=true;guest=true;world=null;el('join').hidden=false;el('chartHelp').hidden=el('stop').hidden=el('task').hidden=el('sail').hidden=true}
+    if(e.status===401){el('resale').hidden=el('market').hidden=true;guest=true;world=null;el('join').hidden=false;el('chartHelp').hidden=el('stop').hidden=el('task').hidden=el('sail').hidden=true}
     else el('message').textContent=e.status?e.message:'Connexion interrompue. Reprise automatique…';
   }finally{pending=null;finish()}
 }
@@ -97,6 +105,7 @@ el('chart').addEventListener('click',event=>{
   const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(chart.getScreenCTM().inverse());
   sync('course',port?{x:port.x,y:port.y}:{x:point.x,y:point.y});
 });
+el('sell').onclick=()=>sync('sell_food',{total:world.resale.price,revision:world.captain.revision});
 el('buy').onclick=()=>sync('buy_food',{total:world.market.total,revision:world.captain.revision});
 el('stop').onclick=()=>sync('stop');
 el('join').onclick=()=>sync('join');el('task').onclick=()=>sync(el('task').dataset.action);el('sail').onclick=()=>sync('sail');

@@ -1,5 +1,9 @@
 # Historique des versions
 
+## v0.13.6-m1 — Revente à Port-Libre
+
+- Comparaison des prix, revente à quai et marge réelle par lot.
+
 ## v0.13.5-m1 — Marché partagé de Boisvert
 
 - Achats de lots de cinq vivres à quai. Le prix suit le stock. Les livraisons réapprovisionnent le même entrepôt.
