@@ -1,0 +1,16 @@
+{
+    admin off
+    frankenphp
+}
+
+:8080 {
+    root * /app/backend/public
+    encode zstd gzip
+    redir /m2 /m2/ 308
+    handle_path /m2/* {
+        reverse_proxy m2:8080
+    }
+    handle {
+        php_server
+    }
+}
