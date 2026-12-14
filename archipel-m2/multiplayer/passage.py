@@ -93,6 +93,22 @@ def catch_up(db, captain, now, simulator, *, reconnect=False):
     return True
 
 
+def maintain(db,captain,now,simulator):
+    row=db.execute("""SELECT state FROM voyagers WHERE id=? AND state IS NOT NULL
+                      AND NOT EXISTS(SELECT 1 FROM passages WHERE captain=voyagers.id)""",(captain,)).fetchone()
+    if not row:
+        return
+    world=json.loads(row[0])
+    hour,phase=clock(db,now)
+    if world['time']>=hour:
+        return
+    if world.get('playerScene') in ocean.PORTS and not world['ship']['construction'].get('order'):
+        world['time']=hour
+    else:
+        world=simulator.advance(world,0,phase,idle=hour)['world']
+    db.execute("UPDATE voyagers SET state=? WHERE id=?",(json.dumps(world,separators=(',',':')),captain))
+
+
 def run_due(db, now, simulator):
     due = db.execute("SELECT captain FROM passages WHERE checkpoint<=?",(now-.5,)).fetchall()
     for row in due:
@@ -100,3 +116,12 @@ def run_due(db, now, simulator):
             catch_up(db,row[0],now,simulator)
         except (ValueError, KeyError, TypeError, OSError):
             logging.exception("Erreur de navigation du capitaine %s",row[0])
+
+    hour,_=clock(db,now)
+    resting=db.execute('''SELECT id FROM voyagers WHERE state IS NOT NULL
+        AND json_extract(state,'$.time')<? AND id NOT IN (SELECT captain FROM passages)''',(hour,)).fetchall()
+    for row in resting:
+        try:
+            maintain(db,row[0],now,simulator)
+        except (ValueError, KeyError, TypeError, OSError):
+            logging.exception("Entretien du capitaine %s",row[0])

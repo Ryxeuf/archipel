@@ -937,17 +937,7 @@ function syncCrew(){W.ship.crew=members().length}
 
 
 
-function setRole(id,role){
-  const actor=id===W.captain.id?W.captain:members().find(member=>member.id===id);
-  if(!actor||!Object.hasOwn(ROLES,role)||actor.role===role)return;
-  actor.role=role;
-  actor.work=0;
-  showCourseNotice();
-  msg(actor.name+' : '+ROLES[role]+'.');
-  reveal();
-  render();
-  save(false);
-}
+function setRole(id,role){return crewOrder("setRole",[id,role]);}
 function normalize(){let s=W.ship;normalizeFittings(s);
  const occupied=Object.values(fittingSlots).find(slot=>s.deckPosition&&sameDeckTile(slot,s.deckPosition));
  if(occupied)s.deckPosition={...occupied.access};
@@ -963,7 +953,7 @@ function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math
 
 
 
-function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}function trade(g,side){let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);render();save(false)}
+function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}function trade(g,side){return crewOrder("trade",[g,side]);}
 
 function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.target);if(dist(n,p)<0.001){n.at=p.id;n.target=null;if(n.goods){let v=price(p,n.goods,'sell')*n.qty;p.stock[n.goods]+=n.qty;n.gold+=v;W.stats.npcTrades++;recordMarketFlow(p.id,{kind:'merchant',direction:'in',good:n.goods,qty:n.qty,shipName:n.name,counterpart:n.fromId,value:v});msg(`${n.name} livre ${n.qty} ${NAMES[n.goods].toLowerCase()} à ${p.name}.`);n.goods=null;n.qty=0}n.wait=2}return}if(!merchantCanNavigate(n))return;let src=island(n.at),best=null;for(let dst of pactPorts())if(dst.id!==src.id)for(let g of GOODS){let q=Math.min(12,Math.max(0,src.stock[g]-12),Math.floor(n.gold/price(src,g,'buy')));let margin=q*(price(dst,g,'sell')-price(src,g,'buy'))-Math.ceil(dist(src,dst)/20);if(q>0&&margin>0&&(!best||margin>best.margin))best={dst,g,q,margin}}if(best){n.gold-=best.q*price(src,best.g,'buy');src.stock[best.g]-=best.q;n.goods=best.g;n.qty=best.q;n.fromId=src.id;n.target=best.dst.id;n.at=null}else{n.wait=4}}
 
@@ -971,20 +961,10 @@ function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.t
 
 
 
-function repair() {
-  const ship=W.ship,cost=repairCost();
-  if(W.combat.stage==='engaged')return;
-  if(ship.inv.wood<cost||ship.hp>=100||!workDecision('repair',W.captain,{aboard:!scene,immediate:true}).allowed)return;
-  ship.inv.wood-=cost;
-  ship.hp=Math.min(100,ship.hp+15+Math.floor(Math.max(W.captain.skills.repair,bestSkill('repair'))/10));
-  gain(W.captain,'repair',PRACTICE_XP.repair);
-  msg('Réparation de la coque : '+cost+' bois.');
-  render();
-  save(false);
-}
-function recruit(id){let s=W.ship,p=servicePort();if(!p||s.gold<CONFIG.hireCost||s.crew>=crewLimit())return;let pool=candidates(p),i=pool.people.findIndex(m=>m.id===id);if(i<0)return;let m=pool.people.splice(i,1)[0];s.gold-=CONFIG.hireCost;s.sailors.push(m);syncCrew();let serial=pool.serial++;const candidate=makeSailor(p.id+'-'+serial,p.id+'-'+serial);pool.people.push(candidate);ensurePortLibreNavigator(pool,p,candidate);msg(m.name+' rejoint l’équipage. Affectez-lui une tâche.');render();save(false)}
+function repair(){return crewOrder("repair",[]);}
+function recruit(id){return crewOrder("recruit",[id]);}
 function addTestSailor(){let s=W.ship;if(members().length>=crewLimit())return;let id='test-'+Date.now();let m=makeSailor(id,id);m.name='Marin test';m.specialty='fishing';m.skills={navigation:1,fishing:3,lookout:1,repair:2,harvest:1};s.sailors.push(m);syncCrew();msg('Un marin de test rejoint gratuitement l’équipage pour valider l’autonomie.');render();save(false)}
-function dismiss(id){let s=W.ship,m=members().find(m=>m.id===id);if(!servicePort()||!m||m.debt||!confirm('Libérer '+m.name+' de son engagement ?'))return;s.sailors=s.sailors.filter(a=>a.id!==id);syncCrew();forgetTrainingParticipant(m.id);msg(m.name+' quitte l’équipage au port.');render();save(false)}
+function dismiss(id){if(!confirm('Libérer ce marin de son engagement ?'))return false;return crewOrder("dismiss",[id]);}
 function land(){let i=docked();if(!i)return;W.ship.target=null;resetDeck();scene=i.id;chartOnShore=false;localPos={x:0,y:0};path=[];pendingService=null;notice='';localGrid(i);msg('Débarquement : '+i.name);render()}
 const BOARD_AT_LANDING=Symbol('board at landing');
 
@@ -1039,42 +1019,7 @@ function finishWalk() {
 
 function visitService(kind){let v=SERVICES[kind];if(!servicePort())return;if(!scene){openService(v.dialog);return}walkTo(v.entry.x,v.entry.y,kind)}
 
-function harvestFromCell(cell,good,actor) {
-  const context={aboard:false,immediate:actor===W.captain};
-  if(!cell.qty||!canStow(good)||!workDecision('harvest',actor,context).allowed)return 0;
-  const bonus=cell.qty>=2&&canStow(good,2)&&workDecision('harvestBonus',actor,context).allowed;
-  const amount=bonus?2:1;
-  cell.qty-=amount;
-  W.ship.inv[good]+=amount;
-  W.stats.harvest+=amount;
-  if(actor.contribution)actor.contribution.harvest+=amount;
-  gain(actor,'harvest',PRACTICE_XP.harvest*amount);
-  return amount;
-}
-
-function harvest() {
-  if(!scene||path.length)return;
-  const cell=localGrid(island(scene)).find(c=>c.x===localPos.x&&c.y===localPos.y);
-  if(!cell?.qty)return;
-  if(cell.kind==='clue') {
-    W.quest=1;
-    cell.qty=0;
-    msg('Témoignage retrouvé : '+W.story.clue);
-    render();
-    return;
-  }
-  const good=cell.kind==='tree'?'wood':'food';
-  const amount=harvestFromCell(cell,good,W.captain);
-  if(!amount)return;
-  let extra=0;
-  for(const sailor of active('harvest')) {
-    if(!cell.qty||!canStow(good))break;
-    extra+=harvestFromCell(cell,good,sailor);
-  }
-  msg('Récolte : '+amount+' '+NAMES[good].toLowerCase()+(extra?' (+'+extra+' avec l’équipage)':''));
-  render();
-  save(false);
-}
+function harvest(){return crewOrder("harvest",[]);}
 function report(){if(W.quest!==1||!servicePort())return;W.quest=2;W.ship.gold+=65;msg('Témoignage remis au port. Récompense : 65 PO. La chronique est complétée.');render()}
 function snapshot() {
   W.playerScene = scene;
@@ -3009,7 +2954,7 @@ function refreshYard(p) {
 function refreshChart(p){let c=$('chartContent'),offer=chartOffer(),s=W.ship,ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&island(id)&&!island(id).port);$('chartTitle').textContent='Cartographe — '+p.name;c.innerHTML=`<p>Votre trésorerie : ${s.gold} PO.</p><h3>Carte nautique</h3><p>${offer?'Une carte révèle une destination encore inconnue sur votre carte maritime. La visite reste à faire.':'Aucune nouvelle carte disponible.'}</p>`;if(offer)c.append(b('Acheter une carte (18 PO)',()=>buyChart(offer.id),s.gold<18));let div=document.createElement('div');div.className='upgrade';div.innerHTML=`<h3>Vendre ses relevés</h3><p>${ids.length} île(s) personnellement découverte(s), non vendue(s). Une seule vente par île.</p>`;div.append(b('Vendre les relevés ('+ids.length*12+' PO)',sellCharts,!ids.length));c.append(div);let known=Object.keys(W.cartography.purchased).filter(id=>island(id));if(known.length){let d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Destinations acquises</h3>';for(let id of known){let i=island(id),r=document.createElement('p');r.textContent=i.name+' — '+(W.cartography.surveyed[id]?'visitée':'à découvrir')+' · '+Math.round(dist(W.ship,i))+' unités';d.append(r);if(!scene){let result=courseDecision(i);let row=b('Naviguer vers '+i.name,()=>{if(setCourse(i))closeServices()},!result.allowed);d.append(row);if(!result.allowed){let note=document.createElement('small');note.textContent=result.message;d.append(note)}}}if(scene)d.append(document.createTextNode('Retournez à bord pour choisir le cap vers ces destinations.'));c.append(d)}}
 function offerContract(p){if(p.outpost)return null;let dest=pactPorts().filter(i=>i.id!==p.id).sort((a,b)=>a.stock[p.prod]-b.stock[p.prod]||a.id.localeCompare(b.id))[0];return dest?{origin:p.id,destination:dest.id,good:p.prod,qty:5,reward:5*BASE[p.prod]+25}:null}
 function acceptContract(){let p=servicePort();if(!p||W.contracts.active||W.contracts.completed[p.id])return;let c=offerContract(p);if(!c)return;W.contracts.active=c;msg('Contrat accepté : livrer '+c.qty+' '+NAMES[c.good].toLowerCase()+' à '+island(c.destination).name+'.');render();save(false)}
-function deliverContract(){let p=servicePort(),c=W.contracts.active,s=W.ship;if(!p||!c||p.id!==c.destination||s.inv[c.good]<c.qty)return;s.inv[c.good]-=c.qty;p.stock[c.good]+=c.qty;recordMarketFlow(p.id,{kind:'delivery',good:c.good,qty:c.qty,missionTitle:'Contrat de transport'});s.gold+=c.reward;W.contracts.completed[c.origin]=true;W.contracts.active=null;msg('Contrat livré : '+c.reward+' PO.');render();save(false)}
+function deliverContract(){return crewOrder("deliverContract",[]);}
 function contractPanel(p){let c=W.contracts.active||offerContract(p),d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Contrat de transport</h3>';if(!W.contracts.active&&W.contracts.completed[p.id]){d.append(document.createTextNode('Contrat de ce port déjà réalisé.'));return d}if(!c)return d;let t=document.createElement('p');t.textContent=`Livrer ${c.qty} ${NAMES[c.good].toLowerCase()} à ${island(c.destination).name} · ${c.reward} PO. La cargaison est à acquérir par vos soins.`;d.append(t);if(W.contracts.active){d.append(b('Livrer la cargaison',deliverContract,p.id!==c.destination||W.ship.inv[c.good]<c.qty));let a=b('Abandonner le contrat',()=>{W.contracts.active=null;msg('Contrat abandonné.');render()});d.append(a)}else d.append(b('Accepter le contrat',acceptContract));return d}
 function refreshServices(){let p=servicePort(),s=W.ship;if($('crewDialog').open)refreshCrew();if(!p){for(let id of ['marketDialog','recruitDialog','yardDialog','chartDialog'])if($(id).open)$(id).close();return}if($('yardDialog').open)refreshYard(p);if($('chartDialog').open)refreshChart(p);if($('marketDialog').open){$('marketTitle').textContent='Marché — '+p.name;$('marketBalance').textContent=`Or : ${s.gold} PO · Cale : ${load()}/${capacity()} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}`;renderMarketEconomy(p);let m=$('market');let focused=document.activeElement?.dataset.trade; m.innerHTML='<table><thead><tr><th>Produit</th><th>Stock port</th><th>Votre cale</th><th>Achat / vente (unité)</th><th>Transaction</th></tr></thead><tbody></tbody></table>';let tb=m.querySelector('tbody');for(let g of GOODS){let tr=document.createElement('tr');tr.innerHTML=`<td>${NAMES[g]}</td><td>${p.stock[g]}</td><td>${s.inv[g]}</td><td>${price(p,g,'buy')} / ${price(p,g,'sell')} PO</td><td class="trade-buttons"></td>`;let buy=b('Acheter 5',()=>trade(g,'buy'),p.stock[g]<5||s.gold<5*price(p,g,'buy')||!canStow(g,5)),sell=b('Vendre 5',()=>trade(g,'sell'),s.inv[g]<5);buy.dataset.trade=g+'buy';sell.dataset.trade=g+'sell';tr.lastElementChild.append(buy,sell);tb.append(tr)}if(focused){let el=m.querySelector(`[data-trade="${focused}"]`);if(el&&!el.disabled)el.focus()}}if($('recruitDialog').open){$('recruitTitle').textContent='Taverne — '+p.name;let c=$('recruitContent');c.innerHTML=`<p>Choisissez un marin selon ses compétences. Une fois recruté, il est disponible dans la gestion d’équipage.</p><p class="muted">${members().length}/${crewLimit()} marins · ${s.gold} PO · ${CONFIG.hireCost} PO de recrutement · ${CONFIG.wagePerDay} PO/jour · 1 vivre/jour par marin.</p>`;for(let m of candidates(p).people)c.append(crewCard(m,true));if(!p.outpost)c.append(contractPanel(p))}}
 
@@ -3112,26 +3057,9 @@ function normalizeTraining() {
   return W.training;
 }
 
-function startTraining(mentorId, apprenticeId, skill) {
-  if (W.training) return false;
-  const {allowed, mentor, apprentice} = trainingDecision(mentorId, apprenticeId, skill);
-  if (!allowed) return false;
+function startTraining(mentorId,apprenticeId,skill){return crewOrder("startTraining",[mentorId,apprenticeId,skill]);}
 
-  W.training = {mentorId, apprenticeId, skill, hours: 0, lastWorkedAt: W.time};
-  msg(mentor.name + ' commence une leçon de ' + SKILLS[skill] + ' avec ' + apprentice.name + '.');
-  save(false);
-  render();
-  return true;
-}
-
-function cancelTraining() {
-  if (!W.training) return false;
-  W.training = null;
-  msg('Formation annulée.');
-  save(false);
-  render();
-  return true;
-}
+function cancelTraining(){return crewOrder("cancelTraining",[]);}
 
 function forgetTrainingParticipant(id) {
   const training = W.training;
@@ -3395,30 +3323,7 @@ function markMissionVoyage(destinationId) {
   return changed;
 }
 
-function deliverMaritimeMission(id) {
-  const mission = maritimeMission(id);
-  if (!ACTIVE_MARITIME_STATUSES.has(mission?.status) || maritimeMissionExpired(mission) ||
-    mission.completedAt!==null || mission.progress.rewardPaid>0)return false;
-  const port = servicePort();
-  const cargo = missionDeliveryCargo(mission, port);
-  const gold = mission.reward?.gold;
-  if (!cargo || !Number.isFinite(gold) || gold < 0) return false;
-
-  for (const [good, quantity] of Object.entries(cargo)) {
-    W.ship.inv[good] -= quantity;
-    port.stock[good] += quantity;
-    recordMarketFlow(port.id,{kind:'delivery',good,qty:quantity,missionTitle:mission.title});
-  }
-  W.ship.gold += gold;
-  Object.assign(mission.progress, {departed:true, arrived:true, delivered:cargo, rewardPaid:gold});
-  mission.completedAt = W.time;
-  transitionMaritimeMission(mission, 'objectives_complete');
-  transitionMaritimeMission(mission, 'completed');
-  msg('Mission accomplie : « ' + mission.title + ' ». Cargaison livrée à ' + port.name + ' (' + gold + ' PO).');
-  save(false);
-  render();
-  return true;
-}
+function deliverMaritimeMission(id){return crewOrder("deliverMaritimeMission",[id]);}
 
 const ADVENTURE_TITLE = 'Le dernier fanal';
 const ADVENTURE_RULES = {wreckMinDistance: 560, wreckMaxDistance: 760, wreckRange: 10, reward: 90};
@@ -3638,27 +3543,7 @@ function encounterDecision(action) {
   return adventureDecision();
 }
 
-function resolveEncounter(action) {
-  if (!encounterDecision(action).allowed) return false;
-  const encounter = activeEncounter();
-  const event = W.adventureTraffic.events.find(item => item.id === encounter.id);
-  if (action === 'trade') {
-    const {direction, good, quantity, gold, label} = encounter.offer;
-    const cargoSign = direction === 'buy' ? 1 : -1;
-    W.ship.inv[good] += cargoSign * quantity;
-    W.ship.gold -= cargoSign * gold;
-    W.stats.trades++;
-    event.status = 'traded';
-    msg('Échange avec ' + encounter.name + ' · ' + label + '.');
-  } else {
-    event.status = 'passed';
-    msg('Vous poursuivez votre route après avoir croisé ' + encounter.name + '.');
-  }
-  event.resolvedAt = W.time;
-  save(false);
-  render();
-  return true;
-}
+function resolveEncounter(action){return crewOrder("resolveEncounter",[action]);}
 
 const COMBAT_TITLE = 'La Patrouille des Brisants';
 const COMBAT_RULES = {
@@ -5737,6 +5622,12 @@ function receiveDeal(deal){
     render();
   }
 }
+const crewQueue=[];
+function crewOrder(action,args){
+  crewQueue.push({action,args});
+  requestCommit();
+  return true;
+}
 let helm=null;
 let confirmedTarget=null;
 let animation=null;
@@ -5779,7 +5670,7 @@ function applyServerWorld(sent,result){
     if(!knownCells[key])indexChartCell(...key.split(',').map(Number));
   }
   if(result.notice)showCourseNotice(result.notice);
-  if(arrived||changedHour||result.settlement.gold||result.settlement.food)render();
+  if(result.crewUpdated||arrived||changedHour||result.settlement.gold||result.settlement.food)render();
   else if($('marketDialog').open)refreshServices();
   if(arrived)save(false);
 }
@@ -5826,7 +5717,7 @@ async function publishWorld(){
   try{
     if(!retryPacket){
       retryPacket=JSON.stringify({order:crypto.getRandomValues(new Uint32Array(4)).join("-"),revision:sharedSession.revision,
-        detached:away,helm,
+        detached:away,helm,crewOrders:crewQueue.splice(0,32),
         world:JSON.parse(snapshot()),message:radioText,exchange:exchangeOrder,space:canStow("food",5)});
       helm=null;
       radioText='';

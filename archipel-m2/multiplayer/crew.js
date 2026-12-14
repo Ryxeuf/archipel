@@ -1,0 +1,207 @@
+const ROLES={rest:'Repos',navigation:'Navigation',fishing:'Pêche',lookout:'Observation',repair:'Entretien',harvest:'Récolte'};
+const ENCOUNTER_RANGE=85;
+const path=[];
+const localPos=W.playerLocalPos||{x:0,y:0};
+function syncCrew(){W.ship.crew=members().length}
+
+function setRole(id,role){
+  const actor=id===W.captain.id?W.captain:members().find(member=>member.id===id);
+  if(!actor||!Object.hasOwn(ROLES,role)||actor.role===role)return;
+  actor.role=role;
+  actor.work=0;
+  
+  msg(actor.name+' : '+ROLES[role]+'.');
+  reveal();
+  
+  
+}
+
+function crewLimit(){return fittingCrewLimit()}
+
+function trade(g,side){let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);}
+
+function repair() {
+  const ship=W.ship,cost=repairCost();
+  if(W.combat.stage==='engaged')return;
+  if(ship.inv.wood<cost||ship.hp>=100||!workDecision('repair',W.captain,{aboard:!scene,immediate:true}).allowed)return;
+  ship.inv.wood-=cost;
+  ship.hp=Math.min(100,ship.hp+15+Math.floor(Math.max(W.captain.skills.repair,bestSkill('repair'))/10));
+  gain(W.captain,'repair',PRACTICE_XP.repair);
+  msg('Réparation de la coque : '+cost+' bois.');
+  
+  
+}
+
+function recruit(id){let s=W.ship,p=servicePort();if(!p||s.gold<CONFIG.hireCost||s.crew>=crewLimit())return;let pool=candidates(p),i=pool.people.findIndex(m=>m.id===id);if(i<0)return;let m=pool.people.splice(i,1)[0];s.gold-=CONFIG.hireCost;s.sailors.push(m);syncCrew();let serial=pool.serial++;const candidate=makeSailor(p.id+'-'+serial,p.id+'-'+serial);pool.people.push(candidate);ensurePortLibreNavigator(pool,p,candidate);msg(m.name+' rejoint l’équipage. Affectez-lui une tâche.');}
+
+function dismiss(id){let s=W.ship,m=members().find(m=>m.id===id);if(!servicePort()||!m||m.debt)return;s.sailors=s.sailors.filter(a=>a.id!==id);syncCrew();forgetTrainingParticipant(m.id);msg(m.name+' quitte l’équipage au port.');}
+
+function harvestFromCell(cell,good,actor) {
+  const context={aboard:false,immediate:actor===W.captain};
+  if(!cell.qty||!canStow(good)||!workDecision('harvest',actor,context).allowed)return 0;
+  const bonus=cell.qty>=2&&canStow(good,2)&&workDecision('harvestBonus',actor,context).allowed;
+  const amount=bonus?2:1;
+  cell.qty-=amount;
+  W.ship.inv[good]+=amount;
+  W.stats.harvest+=amount;
+  if(actor.contribution)actor.contribution.harvest+=amount;
+  gain(actor,'harvest',PRACTICE_XP.harvest*amount);
+  return amount;
+}
+
+function harvest() {
+  if(!scene||path.length)return;
+  const cell=(W.local[scene]||[]).find(c=>c.x===localPos.x&&c.y===localPos.y);
+  if(!cell?.qty)return;
+  if(cell.kind==='clue') {
+    W.quest=1;
+    cell.qty=0;
+    msg('Témoignage retrouvé : '+W.story.clue);
+    
+    return;
+  }
+  const good=cell.kind==='tree'?'wood':'food';
+  const amount=harvestFromCell(cell,good,W.captain);
+  if(!amount)return;
+  let extra=0;
+  for(const sailor of active('harvest')) {
+    if(!cell.qty||!canStow(good))break;
+    extra+=harvestFromCell(cell,good,sailor);
+  }
+  msg('Récolte : '+amount+' '+NAMES[good].toLowerCase()+(extra?' (+'+extra+' avec l’équipage)':''));
+  
+  
+}
+
+function fittingCrewLimit(slots=W.ship.fittings.slots) {
+  return 3+2*level('quarters')+Number(!!fittingLocation('bunks',slots));
+}
+
+function deliverContract(){let p=servicePort(),c=W.contracts.active,s=W.ship;if(!p||!c||p.id!==c.destination||s.inv[c.good]<c.qty)return;s.inv[c.good]-=c.qty;p.stock[c.good]+=c.qty;recordMarketFlow(p.id,{kind:'delivery',good:c.good,qty:c.qty,missionTitle:'Contrat de transport'});s.gold+=c.reward;W.contracts.completed[c.origin]=true;W.contracts.active=null;msg('Contrat livré : '+c.reward+' PO.');}
+
+function startTraining(mentorId, apprenticeId, skill) {
+  if (W.training) return false;
+  const {allowed, mentor, apprentice} = trainingDecision(mentorId, apprenticeId, skill);
+  if (!allowed) return false;
+
+  W.training = {mentorId, apprenticeId, skill, hours: 0, lastWorkedAt: W.time};
+  msg(mentor.name + ' commence une leçon de ' + SKILLS[skill] + ' avec ' + apprentice.name + '.');
+  
+  
+  return true;
+}
+
+function cancelTraining() {
+  if (!W.training) return false;
+  W.training = null;
+  msg('Formation annulée.');
+  
+  
+  return true;
+}
+
+function forgetTrainingParticipant(id) {
+  const training = W.training;
+  if (!training || (training.mentorId !== id && training.apprenticeId !== id)) return false;
+  W.training = null;
+  msg('Formation annulée à la suite du départ d’un participant.');
+  return true;
+}
+
+function maritimeMission(id) {
+  return maritimeMissions().find(mission => mission.id === id);
+}
+
+function deliverMaritimeMission(id) {
+  const mission = maritimeMission(id);
+  if (!ACTIVE_MARITIME_STATUSES.has(mission?.status) || maritimeMissionExpired(mission) ||
+    mission.completedAt!==null || mission.progress.rewardPaid>0)return false;
+  const port = servicePort();
+  const cargo = missionDeliveryCargo(mission, port);
+  const gold = mission.reward?.gold;
+  if (!cargo || !Number.isFinite(gold) || gold < 0) return false;
+
+  for (const [good, quantity] of Object.entries(cargo)) {
+    W.ship.inv[good] -= quantity;
+    port.stock[good] += quantity;
+    recordMarketFlow(port.id,{kind:'delivery',good,qty:quantity,missionTitle:mission.title});
+  }
+  W.ship.gold += gold;
+  Object.assign(mission.progress, {departed:true, arrived:true, delivered:cargo, rewardPaid:gold});
+  mission.completedAt = W.time;
+  transitionMaritimeMission(mission, 'objectives_complete');
+  transitionMaritimeMission(mission, 'completed');
+  msg('Mission accomplie : « ' + mission.title + ' ». Cargaison livrée à ' + port.name + ' (' + gold + ' PO).');
+  
+  
+  return true;
+}
+
+function adventureDecision(message = '') {
+  return {allowed: !message, message};
+}
+
+function activeEncounter() {
+  if (scene || W.combat?.stage==='engaged') return null;
+  const event = W.adventureTraffic.events.find(item => item.status === 'active');
+  if (!event || dist(W.ship, event) > ENCOUNTER_EXPIRY) return null;
+  const {name, description, offer} = ADVENTURE_ENCOUNTERS.find(item => item.id === event.id);
+  return {...event, name, description, offer: {...offer}};
+}
+
+function encounterDecision(action) {
+  const encounter = activeEncounter();
+  if (!encounter) return adventureDecision('Aucune rencontre à portée.');
+  if (action === 'pass') return adventureDecision();
+  if (action !== 'trade') return adventureDecision('Choisissez de commercer ou de poursuivre la route.');
+  if (dist(W.ship, encounter) > ENCOUNTER_RANGE) return adventureDecision('Approchez-vous à ' + ENCOUNTER_RANGE + ' unités pour échanger.');
+
+  const {direction, good, quantity, gold} = encounter.offer;
+  if (direction === 'buy') {
+    if (W.ship.gold < gold) return adventureDecision('Votre trésorerie est insuffisante.');
+    if (!canStow(good, quantity)) return adventureDecision('Votre cale ne peut pas accueillir le lot.');
+  } else if (W.ship.inv[good] < quantity) {
+    return adventureDecision('Vous n’avez pas assez de marchandises en cale.');
+  }
+  return adventureDecision();
+}
+
+function resolveEncounter(action) {
+  if (!encounterDecision(action).allowed) return false;
+  const encounter = activeEncounter();
+  const event = W.adventureTraffic.events.find(item => item.id === encounter.id);
+  if (action === 'trade') {
+    const {direction, good, quantity, gold, label} = encounter.offer;
+    const cargoSign = direction === 'buy' ? 1 : -1;
+    W.ship.inv[good] += cargoSign * quantity;
+    W.ship.gold -= cargoSign * gold;
+    W.stats.trades++;
+    event.status = 'traded';
+    msg('Échange avec ' + encounter.name + ' · ' + label + '.');
+  } else {
+    event.status = 'passed';
+    msg('Vous poursuivez votre route après avoir croisé ' + encounter.name + '.');
+  }
+  event.resolvedAt = W.time;
+  
+  
+  return true;
+}
+function perform({action,args}){
+  if(!Array.isArray(args))return false;
+  if(action==='trade'&&(!GOODS.includes(args[0])||!['buy','sell'].includes(args[1])))return false;
+  switch(action){
+    case "resolveEncounter": return resolveEncounter(...args);
+    case "deliverMaritimeMission": return deliverMaritimeMission(...args);
+    case "cancelTraining": return cancelTraining(...args);
+    case "startTraining": return startTraining(...args);
+    case "deliverContract": return deliverContract(...args);
+    case "harvest": return harvest(...args);
+    case "dismiss": return dismiss(...args);
+    case "recruit": return recruit(...args);
+    case "repair": return repair(...args);
+    case "trade": return trade(...args);
+    case "setRole": return setRole(...args);
+    default:return false;
+  }
+}

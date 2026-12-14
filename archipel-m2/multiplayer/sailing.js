@@ -136,7 +136,7 @@ function advanceNavigation(dt) {
 }
 
 function portShoreLeave() {
-  return !!scene && !!island(scene)?.port;
+  return !!servicePort();
 }
 
 function tick() {

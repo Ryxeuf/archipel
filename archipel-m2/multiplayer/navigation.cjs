@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const rules = fs.readFileSync(path.join(__dirname,'sailing.js'),'utf8');
+const crew = fs.readFileSync(path.join(__dirname,'crew.js'),'utf8');
 const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   'use strict';
   const scene=W.playerScene || null;
@@ -12,6 +13,12 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   function save(){}
   function indexChartCell(){}
   ${rules}
+  ${crew}
+  if(command?.kind==='space')return {space:canStow('food',5)};
+  if(command?.kind==='crew'){
+    for(const order of command.orders)perform(order);
+    return {world:W,phase};
+  }
   const hour = CONFIG.tickMs/1000;
   if(command){
     const ship=W.ship;

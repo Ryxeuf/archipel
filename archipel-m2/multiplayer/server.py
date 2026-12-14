@@ -115,6 +115,23 @@ def merge_changes(base, submitted, live):
     return live
 
 
+def restore_crew(world,previous):
+    ship=world['ship']
+    if previous:
+        for key in ('captain','training','hirePools'):
+            world[key]=copy.deepcopy(previous.get(key))
+        for key in ('sailors','crew','foodHours'):
+            ship[key]=copy.deepcopy(previous['ship'][key])
+        ship['inv']['food']=previous['ship']['inv']['food']
+    else:
+        world['captain']=dict(id='captain',name='Capitaine',kind='captain',
+            skills=dict(navigation=15,fishing=0,lookout=0,repair=0,harvest=0),
+            role='navigation',work=0,debt=0,available=True,experience={})
+        world.update(training=None,hirePools={})
+        ship.update(sailors=[],crew=0,foodHours=0,gold=120)
+        ship['inv']['food']=18
+
+
 def synchronize(db, player, data, now, simulator):
     incoming = data['world']
     if incoming['seed'] != 'premiers-vents' or incoming['geography'] != 2:
@@ -122,16 +139,14 @@ def synchronize(db, player, data, now, simulator):
     captain=player['id']
     hour,phase=passage.clock(db,now)
     travelling = passage.catch_up(db,captain,now,simulator,reconnect=True)
+    passage.maintain(db,captain,now,simulator)
     saved=db.execute("SELECT state FROM voyagers WHERE id=?",(captain,)).fetchone()[0]
     previous=json.loads(saved) if saved else None
-    idle=False
     if previous:
         base=json.loads(player['response'] or '{}').get('world',previous)
         world=copy.deepcopy(merge_changes(base,incoming,previous))
         position=previous['ship']
-        if not travelling and 0<now-player['seen']<7 and previous['time']<hour:
-            world['time']=max(previous['time'],hour-2)
-            idle=True
+
     else:
         world=incoming
         position={'x':52,'y':85,'target':None}
@@ -140,6 +155,11 @@ def synchronize(db, player, data, now, simulator):
         ship[key]=position.get(key)
     if ship['target']:
         world['playerScene']=None
+    if world.get('playerScene'):
+        place=next((place for group in world['chunks'].values() for place in group
+                    if place['id']==world['playerScene']),None)
+        if not place or math.hypot(place['x']-ship['x'],place['y']-ship['y'])>=5:
+            raise Conflict
     if not 0<=ship['hp']<=100 or any(type(v) is not int or not 0<=v<=2 for v in ship['upgrades'].values()):
         raise ValueError('Invalid ship')
     if previous and (travelling or not previous.get('playerScene') and not world.get('playerScene')):
@@ -147,8 +167,12 @@ def synchronize(db, player, data, now, simulator):
         ship['construction']['hull']=previous['ship']['construction']['hull']
     if not previous:
         ship['upgrades']={key:0 for key in ship['upgrades']}
-    if idle:
-        world=simulator.advance(world,0,phase,idle=hour)['world']
+    restore_crew(world,previous)
+    orders=data.get('crewOrders',[])
+    if not isinstance(orders,list) or len(orders)>32:
+        raise ValueError
+    if orders:
+        world=simulator.advance(world,0,phase,command=dict(kind='crew',orders=orders))['world']
     world['time']=hour
     command=data.get('helm')
     notice=None
@@ -175,6 +199,8 @@ def synchronize(db, player, data, now, simulator):
     fleet = db.execute("SELECT ships FROM ocean").fetchone()
     world['npcs'] = json.loads(fleet['ships'])
     passage.checkpoint(db,captain,world,data,now)
+    if (data.get('exchange') or {}).get('action')=='buy':
+        data['space']=simulator.advance(world,0,phase,command={'kind':'space'})['space']
     settlement = exchange(db,captain,world,data)
     ship = world['ship']
     presence = dict(id=captain,x=ship['x'],y=ship['y'],scene=world.get('playerScene'),pos=world.get('playerLocalPos'))
@@ -191,7 +217,7 @@ def synchronize(db, player, data, now, simulator):
     messages = [dict(r) for r in db.execute("SELECT captain,body FROM (SELECT * FROM radio ORDER BY id DESC LIMIT 20) ORDER BY id")]
     db.execute("""UPDATE voyagers SET revision=revision+1,state=?,presence=?,seen=?,last_order=? WHERE id=?""",
                (json.dumps(world,separators=(',',':')),json.dumps(presence),now,data['order'],captain))
-    result = dict(settlement=settlement,revision=player['revision']+1,world=world,
+    result = dict(crewUpdated=bool(orders),settlement=settlement,revision=player['revision']+1,world=world,
                   hour=hour,phase=phase,peers=peers,messages=messages,notice=notice)
 
 
@@ -238,6 +264,7 @@ class Handler(BaseHTTPRequestHandler):
             ocean.tick(db,now)
             if data is None:
                 passage.catch_up(db,player['id'],now,self.server.simulator,reconnect=True)
+                passage.maintain(db,player['id'],now,self.server.simulator)
                 player = db.execute("SELECT * FROM voyagers WHERE credential=?",(digest,)).fetchone()
                 hour,phase=passage.clock(db,now)
                 state=player['state']
@@ -299,7 +326,9 @@ class Handler(BaseHTTPRequestHandler):
                     state=json.loads(row["state"])
                     ship=state["ship"]
                     captains.append(dict(id=row["id"],online=now-row["seen"]<7,
-                        x=ship["x"],y=ship["y"],target=ship.get("target"),shore=state.get("playerScene")))
+                        x=ship["x"],y=ship["y"],target=ship.get("target"),shore=state.get("playerScene"),
+                        food=ship['inv']['food'],crew=ship['crew'],
+                        debt=sum(m['debt'] for m in ship['sailors'])))
                 names={'p0':'Port-Libre','p1':'Boisvert','p2':'Rochefer'}
                 ports={key:dict(name=names[key],x=x,y=y) for key,(x,y,_) in ocean.PORTS.items()}
                 stocks={port:dict(db.execute("SELECT substr(name,9),quantity FROM supplies WHERE name LIKE ?",(f'port:{port}:%',))) for port in ocean.PORTS}

@@ -22,7 +22,7 @@ Avec deux profils, rejoindre Port-Libre et débarquer. Dans Menu, ouvrir les éc
 
 L’heure de référence est celle de la table ocean. Quatre secondes réelles font une heure de jeu. Le serveur lit les ordres de cap et d’arrêt et calcule les déplacements avec les règles de sailing.js. La carte interpole les positions reçues. Les trajets confirmés se poursuivent sans navigateur, jusqu’à l’arrivée ou la prochaine escale. Les anciennes traversées enregistrées sont reprises par le moteur. Utiliser Arrêter pour interrompre une traversée.
 
-Les clients s’actualisent toutes les 600 ms en premier plan. La synchronisation transmet encore une sauvegarde complète pour les actions hors navigation, notamment les inventaires, le recrutement et les combats. Ces états restent en partie fournis par les clients. Utiliser ce prototype avec des joueurs invités. La simulation des activités personnelles hors ligne reste limitée aux voyages. Les marchands et les stocks des trois ports principaux évoluent en permanence.
+Les clients s’actualisent toutes les 600 ms en premier plan. La synchronisation transmet encore une sauvegarde complète pour les actions hors navigation, notamment les autres marchandises et les combats. Ces états restent en partie fournis par les clients. Utiliser ce prototype avec des joueurs invités. Les équipages sont également simulés hors ligne. Les marchands et les stocks des trois ports principaux évoluent en permanence.
 
 ## Capitainerie
 Ouvrir /admin avec le compte admin. Obtenir son secret propre, créé dans le volume au premier démarrage, avec :
@@ -33,3 +33,8 @@ La page consulte /admin/state toutes les deux secondes. Elle affiche les capitai
 
 ## Mise à jour du pack Navigation persistante
 Sauvegarder la base comme indiqué plus haut, extraire le ZIP à la racine du même projet et relancer les deux services comme indiqué en début de document. La recréation de app recharge le routage Caddy. Fermer les anciens onglets avant la mise à jour et rouvrir /play pour charger le nouveau protocole. Les identifiants par navigateur et les données de jeu utilisent le même volume SQLite. La mise à jour ne requiert aucune installation de Node.js sur l’hôte.
+
+## M2.2.3 · Équipage
+Depuis M2.2.2, extraire le pack à la racine et lancer docker compose up -d --build --force-recreate --wait m2 puis recharger les onglets du jeu. La base et le volume existants sont réutilisés.
+
+Les affectations, engagements, départs, apprentissages, récoltes et achats passent par des ordres au serveur. Les vivres, les salaires, les dettes et le travail progressent également à l’arrêt en mer. En escale portuaire les vivres et les soldes sont suspendus dès l’accostage. La formation exige des participants au repos, à bord du navire à quai. La capitainerie expose effectif, stock alimentaire et impayés. Les autres inventaires, l’or hors transactions gérées et les aventures restent partiellement fournis par le client.
