@@ -12,11 +12,9 @@
         file_server
     }
     redir /play/ /play 308
-    handle /play {
-        rewrite * /
-        reverse_proxy m2:8080
-    }
-    handle_path /play/* {
+    redir /index.html /play 302
+    handle /play/api/* {
+        uri strip_prefix /play
         reverse_proxy m2:8080
     }
     @retired path /m2 /m2/*

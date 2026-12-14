@@ -1,22 +1,21 @@
-# Archipel M2 sur Symfony et Docker
-Extraire à la racine près de compose.yaml. Si compose.override.yaml existe déjà, fusionner ses services, réseaux et volumes avant utilisation. Le fichier supplémentaire est chargé automatiquement par docker compose et deploy.sh avec la découverte standard.
- 
+# Archipel · client v0.13.2 et monde partagé
+
+Extraire à la racine du dépôt Symfony, au même niveau que compose.yaml. Le pack remplace le précédent compose.override.yaml et le dossier archipel-m2. Fusionner les éventuels ajustements locaux avant extraction. Le contrôleur sous backend/src/Controller est intégré à l’image lors du build.
+
     docker compose config --quiet
-    docker compose up -d --wait
+    docker compose up -d --build --force-recreate --wait app m2
+    docker compose exec -T app php bin/console router:match /play
     docker compose exec -T m2 cat /data/invitation
 
-Ouvrir https://archipel.ryxeuf.fr/play avec le nom capitaine et le mot de passe affiché. Chaque profil navigateur reçoit son propre capitaine. Réserver ce mot de passe aux testeurs. La partie démarre dans le volume m2-world. Pour reprendre une base Python existante, arrêter l'ancien serveur, sauvegarder la base via SQLite puis, avant la première mise en route et sur volume neuf, importer la copie avec la commande suivante.
+Ouvrir / puis Rejoindre le jeu. Identifiant capitaine et mot de passe affiché par la dernière commande. Le nom interne m2 conserve le volume existant. Les profils navigateur sont distingués par cookie. Un nouvel appareil ou un cookie supprimé démarre un capitaine. Garder un seul onglet de jeu actif par profil. Une révision concurrente recharge la dernière sauvegarde validée.
 
-    docker compose run --rm -T m2 sh -c 'set -C; cat > /data/world.sqlite3' < sauvegarde.sqlite3
+## Serveur
+Symfony sert /play via ArchipelPlayController et le service interne. Caddy sert l’accueil, redirige /index.html et transmet /play/api/sync au moteur Python. Le moteur crée ses tables dans /data/world.sqlite3 sur le volume m2-world. Il conserve les anciennes tables. Cette version démarre des parties v0.13.2 dans des tables dédiées. Elle ne convertit ni le format simplifié M2 ni les sauvegardes locales antérieures. Pour sauvegarder le monde avant mise à jour, depuis le projet déjà en marche :
 
-La session de capitaine dépend du cookie du domaine. Un changement de domaine crée une nouvelle identité. Le compte Symfony et le capitaine sont indépendants. La racine redirige vers le monde commun. Les changements futurs au Caddyfile du dépôt devront être reportés dans archipel-m2/Caddyfile tant que cette extension est active.
-Pour désactiver M2, lancer docker compose stop m2 puis renommer compose.override.yaml et lancer docker compose up -d app. Garder le volume pour reprendre la partie.
+    docker compose exec -T m2 python -c "import sqlite3; sqlite3.connect('/data/world.sqlite3').backup(sqlite3.connect('/tmp/archipel-backup.sqlite3'))"
+    docker compose cp m2:/tmp/archipel-backup.sqlite3 ./archipel-backup.sqlite3
 
-## Monde commun
-Pour mettre à jour le pack M2 Docker précédent, extraire à la racine du même projet et lancer :
+## Vérification
+Avec deux profils, rejoindre Port-Libre et débarquer. Dans Menu, ouvrir les échanges et déposer cinq vivres. Acheter depuis le second profil. Vérifier les soldes au prochain cycle. Explorer les Brumes depuis un seul appareil, revenir au port et recharger pour vérifier les découvertes. Les voiles bleues et les étiquettes de capitaine indiquent les autres joueurs à portée.
 
-    docker compose config --quiet
-    docker compose up -d --force-recreate --wait app m2
-
-La racine affiche un accueil public. Le bouton Rejoindre le jeu ouvre /play. Lors du changement de chemin, les anciens cookies limités à /m2/ ne sont pas transmis. Un nouveau capitaine est créé à la première connexion. L'invitation et le volume m2-world sont réutilisés. Chaque profil navigateur conserve son capitaine par cookie. Effacer les cookies crée un nouveau capitaine. Les sauvegardes solo locales ne sont pas importées.
-Les six lieux de départ sont jouables. Explorer au sud-est depuis Port-Libre, récupérer une caisse aux Brumes puis continuer au sud-est jusqu’à Rochefer. Chaque épave renouvelle sa caisse après deux minutes. La guilde paie 25 PO si elle dispose des fonds. L’exploration terrestre, la construction, les combats et la génération au-delà du secteur initial restent à porter.
+Les trois ports fondateurs et quatre marchands avancent sur le serveur toutes les quatre secondes. Les profils synchronisent leurs sauvegardes, les variations des stocks, les arbres et les vivres récoltés environ toutes les 1,2 seconde. La radio est dans Menu. Les découvertes et le brouillard restent individuels. Le serveur accepte les états issus du navigateur. Les progressions, déplacements, aventures, constructions, combats et routes régionales restent simulés côté client. Les derniers ordres en attente peuvent être perdus si la connexion est coupée. Version pour testeurs invités.
