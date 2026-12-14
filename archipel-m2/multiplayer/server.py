@@ -155,19 +155,41 @@ def synchronize(db, player, data, now, simulator):
         ship[key]=position.get(key)
     if ship['target']:
         world['playerScene']=None
-    if world.get('playerScene'):
-        place=next((place for group in world['chunks'].values() for place in group
-                    if place['id']==world['playerScene']),None)
-        if not place or math.hypot(place['x']-ship['x'],place['y']-ship['y'])>=5:
-            raise Conflict
+    ship['upgrades']=copy.deepcopy(previous['ship']['upgrades']) if previous else dict(sails=0,cargo=0,quarters=0,lookout=0)
+    world['quest']=previous['quest'] if previous else 0
+    # Client-side shipyard actions still consume materials. Only server orders create raw goods.
+    for good,part,initial in [('wood','planks',4),('iron','fasteners',0)]:
+        inv=ship['inv']
+        if previous:
+            old=previous['ship']['inv']
+            inv[good]=min(inv[good],old[good])
+        else:
+            inv[good],inv[part]=initial,0
+        if any(type(inv[k]) is not int or inv[k]<0 for k in (good,part)):
+            raise ValueError('Invalid inventory')
     if not 0<=ship['hp']<=100 or any(type(v) is not int or not 0<=v<=2 for v in ship['upgrades'].values()):
         raise ValueError('Invalid ship')
     if previous and (travelling or not previous.get('playerScene') and not world.get('playerScene')):
-        ship['upgrades']=previous['ship']['upgrades']
         ship['construction']['hull']=previous['ship']['construction']['hull']
-    if not previous:
-        ship['upgrades']={key:0 for key in ship['upgrades']}
     restore_crew(world,previous)
+    # A browser snapshot may describe an action, never the atlas or resource balances.
+    source=previous or {}
+    requests=[k for k in incoming['chunks'] if k not in source.get('chunks',{})][:100]
+    for key in ('chunks','local','seen','cells','portLayouts'):
+        world[key]=copy.deepcopy(source.get(key,{}))
+    world['cartography']=copy.deepcopy(source.get('cartography',dict(surveyed={},sold={},purchased={})))
+    for key in ('discoveries','harvest'):
+        world['stats'][key]=source.get('stats',{}).get(key,0)
+    if previous:
+        world['story']=previous['story']
+    atlas=simulator.advance(world,0,phase,command=dict(kind='atlas',fresh=not previous,requests=requests))
+    if atlas.get('invalid'):
+        raise Conflict
+    world=atlas['world']
+    common=dict(db.execute("SELECT name,quantity FROM supplies"))
+    for key,obj,field in quantities(world):
+        if field=='qty':
+            obj[field]=common.get(key,obj[field])
     orders=data.get('crewOrders',[])
     if not isinstance(orders,list) or len(orders)>32:
         raise ValueError
@@ -177,20 +199,19 @@ def synchronize(db, player, data, now, simulator):
     command=data.get('helm')
     notice=None
     if command:
-        if not isinstance(command,dict):
+        if not isinstance(command,dict) or command.get('kind') not in ('course','stop'):
             raise ValueError
         decision=simulator.advance(world,0,phase,command=command)
         world=decision['world']
         notice=decision.get('reason')
     baseline = {key:obj[field] for key,obj,field in quantities(previous)} if previous else {}
-    common = dict(db.execute("SELECT name,quantity FROM supplies"))
     for key,obj,field in quantities(world):
         value = obj[field]
         if type(value) is not int or value < 0:
             raise ValueError
         initial = baseline.get(key, 3 if obj.get('kind')=='tree' else 2 if field=='qty' else value)
         current = common.get(key,initial)
-        result = current + value - initial
+        result = value if field=='qty' else current + value - initial
         if result < 0:
             raise Conflict
         if result != common.get(key):

@@ -14,6 +14,38 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   function indexChartCell(){}
   ${rules}
   ${crew}
+  if(command?.kind==='atlas'){
+    generate(0,0);
+    if(command.fresh){
+      W.story=motifs[Math.floor(rng(W.seed+'|story')()*motifs.length)];
+      island(W.story.port).stock[W.story.good]=5;
+    }
+    reveal();
+    // Mission and treasure previews may request nearby sectors, never their contents.
+    for(const key of command.requests){
+      const [x,y]=key.split(',').map(Number);
+      if(Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&key===x+','+y&&
+         Math.abs(x-Math.floor(W.ship.x/SIZE))<=6&&Math.abs(y-Math.floor(W.ship.y/SIZE))<=6)
+        generate(x,y);
+    }
+    if(scene){
+      const place=docked();
+      if(!place||place.id!==scene)return {invalid:true};
+      const cells=localGrid(place);
+      const queue=[cells[0]], visited=new Set(queue);
+      for(const here of queue){
+        for(const cell of cells){
+          if(!visited.has(cell)&&cell.kind!=='rock'&&!SERVICES[cell.kind]&&
+             Math.abs(here.x-cell.x)+Math.abs(here.y-cell.y)===1){
+            queue.push(cell);
+            visited.add(cell);
+          }
+        }
+      }
+      if(!queue.some(c=>c.x===localPos.x&&c.y===localPos.y))return {invalid:true};
+    }
+    return {world:W,phase};
+  }
   if(command?.kind==='space')return {space:canStow('food',5)};
   if(command?.kind==='crew'){
     for(const order of command.orders)perform(order);

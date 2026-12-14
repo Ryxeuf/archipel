@@ -911,19 +911,13 @@ function sprite(name,x,y,scale=84/64,catalogue=pilotSprites) {
   lx.drawImage(asset.image,Math.round(x-asset.anchor[0]*scale),Math.round(y-asset.anchor[1]*scale),
     Math.round(asset.width*scale),Math.round(asset.height*scale));
 }
-const SERVICES={
-  market:{label:'Marché',dialog:'marketDialog',x:1,y:1,entry:{x:1,y:2}},
-  tavern:{label:'Taverne',dialog:'recruitDialog',x:4,y:1,entry:{x:4,y:2}},
-  yard:{label:'Chantier naval',dialog:'yardDialog',x:1,y:4,entry:{x:1,y:5}},
-  cartographer:{label:'Cartographe',dialog:'chartDialog',x:4,y:4,entry:{x:4,y:5}}
-};
-const UPGRADES={sails:{label:'Voiles',cost:65,wood:3,iron:0,desc:'Vitesse +20 % par niveau'},cargo:{label:'Cale',cost:45,wood:5,iron:0,desc:'Capacité +20 unités par niveau'},quarters:{label:'Quartiers d’équipage',cost:60,wood:4,iron:0,desc:'+2 places de marin par niveau'},lookout:{label:'Vigie',cost:40,wood:3,iron:0,desc:'Portée de découverte +15 unités par niveau'}};
 
 
 
 
 
-const motifs=[{name:'La tempête des Cendres',past:'Une tempête a détruit plusieurs pontons à Port-Libre.',cause:'Le bois de construction manque à Port-Libre.',good:'wood',port:'p0',clue:'Un journal de charpentier abandonné sur l’île des Brumes décrit la tempête et les réparations nécessaires.'},{name:'Le convoi disparu',past:'Un convoi de minerai n’est jamais arrivé à Boisvert.',cause:'Le fer se raréfie à Boisvert.',good:'iron',port:'p1',clue:'Un registre retrouvé sur l’île des Brumes révèle que le convoi a été détourné par une tempête.'},{name:'La mauvaise récolte',past:'Des pluies exceptionnelles ont détruit les récoltes de Rochefer.',cause:'Rochefer manque de vivres.',good:'food',port:'p2',clue:'Une lettre abandonnée sur l’île des Brumes confirme les pertes agricoles et appelle à l’aide.'}];
+
+
 let W,paused=false,storageOK=true;let scene=null,localPos={x:0,y:0},path=[],notice='',pendingService=null;
 ;
 const CREW_ART=["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB1ElEQVR4nO2aPUjDUBSFT4t18gfFxaXuunWxkDqIYBE7+LNowUEXBRcnkeIoRZxcBF10EKqLP0NFKoiDDdSlm+52cRFFHR3iIqWxtLy2794nvPtNCbzknndybvKSFhAEQRAEQRAEQRAEwTYCnMWOEzFPZdxCNs+mK8hV6L9ivQHkUVONfS2o28H6BFhvQBtHkchavKnjirs5zUqqYXncJJ3Bpu4DGfeJXJ/1LcC24JhwIt5Bak5p7HL6FNdukUWb9QlgN2B8I8Ndsi7sBtxsJ7lL1kVawLQA0xgz4PAoa6q0D2MGLC0mTJX2wfKsdZxhDwC68K00/hMhAIDrPpDrY3kXAICVnhDwOzEV9t/VzGoV62+CpBFr9WNIJVQfRqxPgBhgWoBpxADTAkzDtg4AgPO31/L25mqsvL21l68aO9Pbx6LJ+gSQrgNKVzu+dcB8+kz52JPUrG8/PLlOopW1BYLtHb79+7vbAACMjI5pWzA1ivUtQJqAytg2epWpIv8X6xNA7nI8OlTzyheev6YBIDrQeVFrTK7waPevw9394SnK85MaoEs8pQlkBugWTWUCaX/pFP3xUrrUda5KSFtAl2iqyQPMf5NrJBGUkxYEQRAEQQCAHztXV6yUhyQTAAAAAElFTkSuQmCC", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB00lEQVR4nO2asUvDUBDGv5QoDtXOOqirVEVcWoiCQUHcVPQf0FEoODjZwaFODoKgm39BRd1EUCpooV1ErMVVHXRWF0GhTg2JtSWt7+4J737TS3N59+XrXfKSFhAEQRAEQRAEQRAEwTQszmSL61uVMHHZzTU2XRGuRP8V4w0gL7WwZV8P6nYwvgKMN8DmSLLhfrR2XK5DsZJaWG43I0MDLV0Hbkr35PqMbwG2BceMM1pJTQ2Git05u8NJ/ppFm/EVwG7A6uEtd8qGsBuwPT/MnbIh0gK6BehGmwHF8oOu1AG0GZCI9+tKHYDlXus4iQoAdOEzVPwb2gAA+XyRXB/LswAA9EwshI6NAni+OKAT48P4iyBpif31ZYgfqhcjxleAGKBbgG7EAN0CdMO2DgCAr9y+N06vjHnjzO5VTaztLrNokgqgnHzJLgW2M1bMG6f2fPt8n1dJ/zg2q1aaB2sLRNqjge3L3LkFAOPupLIFU7MY3wJsb4V/+5YbVUB1HzVSAdQJppPxuv1deHyfA4BkX+dRvZjTQtnsX4dj3b2zlPOTGqBKPKUJZAaoFk1lAml/qRT9+vJ0rGouP6QtoEo01ckDzH+Ta6YiKE9aEARBEAQBAL4B3QVa5cLg6d0AAAAASUVORK5CYII=", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB0klEQVR4nO2aPywDYRjGnzaY/JkkLAwm6daBxiHEIMJALMLEoKQJc0UiEtGZpKEdmIhFGIgYhOCkDN0ak4GFxITRcLamp2lzV9/7fpLv/U3X5L17n3vuee++XgsIgiAIgiAIgiAIgmAaAc5ms+uTjpe69NI+m64gV6P/ivEGkEfNa+xLQT0OxifAeAOqOJosdrRXtN/Gw6NiJcWwPG5WJ7oqug+sHNyR6zN+BNgWHENW2NlNRD3VTsdTOLOzLNqMTwC7AX2xLe6WZWE34Co5z92yLDICugXoRpsB25t7ulq70GbA3MKUrtYuWJ61ltXpAEA9vj3Vf6IaAGDb9+T6WL4LAEBouM1Xfe70iUiJG+NvgqQR++vLkEKoXowYnwAxQLcA3YgBugXohm0dAADvJ9n89nKsO7+9lrwtqm0cCbNoMj4BpOuAt+uUax0wHt/xvO9hYsb1uak3SqKVdQSCNbWuzzeXFwEA6OkfULZg8ovxI0CagMLY+r3KVJH/jfEJIHd5MBIqeeUzz19jABBprTsqVXOeyZn963BDc8so5fFJDVAlntIEMgNUi6YygXS+VIr+eH05VnWsQkhHQJVoqpMHmP8m5ycRlCctCIIgCIIAAD8kS1djiYqIdgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAB00lEQVR4nO2avy9DURTHvxVMqMGASA0Gg5AQokkZxCAW2j/BYpEYJGIxWkRiIzZ/QquLGMTASyqERGMwdNAIjRj8GA21PX2p17T1zrlN7vcz3bbn3vN9357z3u17BQghhBBCCCGEEGIbIc1k6Z3FYjVxC+tHarqatBI1KtYbIF5q1Za9H9LtYH0FWG9As0aSgdHxuublbq8DVlKOyuVmYmSorvPA1d29uD7rW0BtwzEfGysmhvuqik1mn3Ds3Khos74C1A3YdfLaKSuibsBaLKKdsiJsAdMCTGPMgOe3d1OpPRgzoLer01RqDyrX2lhssggAHfiuKv4TLQAAx7kU16fyWwAANuLdNcVvpwpCSrxYfxIULbH/3gwpRerGiPUVQANMCzANDTAtwDRq+wAAOEw+uOPNlSl3vLV3URa7lBhU0cQKkFy8kPNuA15DYXe8up/9/aDkfb+5Uqi2QFNrm+f1+dlpCACmZ2Z1jvYP2AKSiy8fpN3ta63fculcSayvAHGX56L+T4Uyj18JAIj2tyf9Yk4ysk+HGr4Cwj2RuOT6ogYEJV7SBDEDghYtZYJofwUp+uMlnwpqrVJEWyAo0VIHDyj/Ta6WipA8aEIIIYQQAPgBN09atULcxv4AAAAASUVORK5CYII="];
@@ -1019,8 +1013,10 @@ function finishWalk() {
 
 function visitService(kind){let v=SERVICES[kind];if(!servicePort())return;if(!scene){openService(v.dialog);return}walkTo(v.entry.x,v.entry.y,kind)}
 
+function buyChart(id){return crewOrder('buyChart',[id]);}
+function sellCharts(){return crewOrder('sellCharts',[]);}
 function harvest(){return crewOrder("harvest",[]);}
-function report(){if(W.quest!==1||!servicePort())return;W.quest=2;W.ship.gold+=65;msg('Témoignage remis au port. Récompense : 65 PO. La chronique est complétée.');render()}
+function report(){return crewOrder('report',[]);}
 function snapshot() {
   W.playerScene = scene;
   W.playerDeck = deckVisible() || deckChartVisible();
@@ -1703,52 +1699,8 @@ map.addEventListener('click', e => {
 });
 const CELL_X = 42, CELL_Y = 21, TILE_SCALE = 84 / 64;
 const iso = (x,y) => ({x:(x-y)*CELL_X, y:(x+y)*CELL_Y});
-const PORT_LAYOUT = 1;
 const spriteMasks = new Map();
 let localLabels = [];
-
-function localGrid(i) {
-  if (!W.local[i.id]) {
-    const roll = rng(W.seed + '|local|' + i.id);
-    const cells = [];
-    for (let y=0;y<7;y++) {
-      for (let x=0;x<7;x++) {
-        const v=roll();
-        const kind=x===0&&y===0?'landing':i.port?'street':v<.18?'tree':v<.28?'rock':v<.38?'food':'grass';
-        cells.push({x,y,kind,qty:kind==='tree'?3:kind==='food'?2:0});
-      }
-    }
-    if (i.id === 'i0') {
-      for (const cell of cells) {
-        if (((cell.y===0&&cell.x<=5)||(cell.x===5&&cell.y<=4)) && cell.kind==='rock') cell.kind='grass';
-      }
-      Object.assign(cells.find(c=>c.x===5&&c.y===4),{kind:'clue',qty:1});
-    }
-    W.local[i.id]=cells;
-  }
-  const cells = W.local[i.id];
-  if (i.port) arrangePort(i, cells);
-  return cells;
-}
-
-function arrangePort(port, cells) {
-  W.portLayouts ??= {};
-  if (W.portLayouts[port.id] === PORT_LAYOUT) return;
-  const tile = (x,y) => cells.find(c=>c.x===x && c.y===y);
-  const formerTree = tile(1,4), formerRock = tile(5,4);
-  if (!formerTree || !formerRock || cells.length!==49) throw new Error('Grille de port invalide');
-  // Clear the original service cells before placing each building and its approach.
-  for (const cell of cells) if (SERVICES[cell.kind]) cell.kind='street';
-  if (formerTree.kind==='tree' && !formerTree.qty) formerTree.kind='street';
-  if (formerRock.kind==='rock' && !formerRock.qty) formerRock.kind='street';
-  Object.assign(tile(0,5),{kind:'tree',qty:0});
-  Object.assign(tile(6,3),{kind:'rock',qty:0});
-  for (const [kind, service] of Object.entries(SERVICES)) {
-    Object.assign(tile(service.x,service.y),{kind,qty:0});
-    Object.assign(tile(service.entry.x,service.entry.y),{kind:'street',qty:0});
-  }
-  W.portLayouts[port.id]=PORT_LAYOUT;
-}
 
 function usableLocalPosition(cells) {
   const tile = cells.find(t=>t.x===localPos.x && t.y===localPos.y);
@@ -2922,12 +2874,12 @@ function crewCard(m,hire=false){let d=document.createElement('div');d.className=
 function refreshCrew(){renderCrewCapabilities();renderTraining();let c=$('crewContent'),focus=document.activeElement?.dataset.sailor;if(focus&&c.contains(document.activeElement)){// Ne pas interrompre un choix dans le menu natif durant un tick.
  return}const openPractice=new Set([...c.querySelectorAll('.crew-practice[open]')].map(item=>item.dataset.practiceActor));const focusedPractice=document.activeElement?.closest('.crew-practice')?.dataset.practiceActor;c.replaceChildren();let ms=members(),paid=ms.filter(m=>!m.debt),fish=[...active('fishing'),...(W.captain.role==='fishing'&&W.captain.available!==false?[W.captain]:[])].reduce((n,m)=>n+24/fishHours(m),0),cost=ms.length*CONFIG.wagePerDay;let p=document.createElement('div');p.innerHTML=`<p><b>${ms.length}/${crewLimit()} marins</b> · Solde ${cost} PO/jour · ${ms.length+1} vivres/jour</p><p class="muted">Pêche en mer : ~${fish.toFixed(1)} vivres/jour · Navigation +${(navBonus()*100).toFixed(1)} % · Vigie +${lookoutBonus()} u · ${paid.length} marin(s) sans arriéré.</p>${uiMode==='lab'?'<p class="muted">Pour tester l’autonomie, affectez un marin à Pêche ou Navigation puis avancez le temps.</p>':''}`;c.append(p);if(!ms.length){let info=document.createElement('div');info.className='crew-card';info.innerHTML='<b>Aucun marin recruté</b><p class="muted">Recrutez des marins dans la taverne d’un port.</p>';let row=document.createElement('div');row.className='row';if(servicePort())row.append(b('Ouvrir la taverne',()=>openService('recruitDialog')));if(uiMode==='lab')row.append(b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()));info.append(row);c.append(info)}for(const m of ms){const card=crewCard(m),practice=card.querySelector('.crew-practice');practice.open=openPractice.has(m.id);c.append(card);if(focusedPractice===m.id)practice.querySelector('summary').focus({preventScroll:true})}}
 
-function canUpgrade(k){let s=W.ship,u=UPGRADES[k],n=level(k);return !!servicePort()&&n<2&&s.gold>=u.cost*(n+1)&&s.inv.wood>=u.wood*(n+1)&&s.inv.iron>=u.iron*(n+1)}
-function upgrade(k){if(!canUpgrade(k))return;let s=W.ship,u=UPGRADES[k],mult=level(k)+1;s.gold-=u.cost*mult;s.inv.wood-=u.wood*mult;s.inv.iron-=u.iron*mult;s.upgrades[k]=mult;reveal();msg(u.label+' amélioré (niveau '+mult+').');render()}
+
+function upgrade(k){return crewOrder('upgrade',[k]);}
 function yardRepair(){let s=W.ship,cost=Math.ceil(100-s.hp);if(!servicePort()||!cost||s.gold<cost)return;s.gold-=cost;s.hp=100;msg('Coque réparée au chantier naval : '+cost+' PO.');render()}
-function chartOffer(){let p=servicePort();if(!p)return null;let unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b)||a.id.localeCompare(b.id));if(!unknown.length){generate(1,0);unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b))}return unknown[0]||null}
-function buyChart(id){let s=W.ship,i=island(id);if(!servicePort()||s.gold<18||!i||W.seen[id])return;s.gold-=18;W.seen[id]=true;W.cartography.purchased[id]=true;msg('Carte achetée : '+i.name+' (position connue, non explorée).');render()}
-function sellCharts(){if(!servicePort())return;let ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&!island(id)?.port&&island(id));if(!ids.length)return;for(let id of ids)W.cartography.sold[id]=true;W.ship.gold+=ids.length*12;msg(ids.length+' relevé(s) vendu(s) : '+ids.length*12+' PO.');render()}
+
+
+
 function refreshYard(p) {
   const s=W.ship, content=$('yardContent'), dialog=$('yardDialog');
   const focus=content.contains(document.activeElement)?document.activeElement.dataset.fitFocus:null;
@@ -3689,10 +3641,7 @@ function takeCombatAction(action) {
 
 
 
-const CRAFT_RECIPES = {
-  planks: {label: SHIP_PARTS.planks, good: 'wood', quantity: 2},
-  fasteners: {label: SHIP_PARTS.fasteners, good: 'iron', quantity: 2}
-};
+
 
 
 
@@ -3721,9 +3670,7 @@ function normalizeConstruction() {
   ship.construction = {hull, owned, order};
 }
 
-function constructionResult(message = '') {
-  return {allowed: !message, message};
-}
+
 
 function saveConstructionAction(message) {
   msg(message);
@@ -3732,45 +3679,15 @@ function saveConstructionAction(message) {
   return true;
 }
 
-function workshopDecision(id) {
-  if (!Object.hasOwn(CRAFT_RECIPES, id)) return constructionResult('Cette recette est inconnue.');
-  if (W.combat?.stage === 'engaged') return constructionResult('L’atelier est suspendu pendant le combat.');
-  if (!atCraftWorkshop()) return constructionResult('Rejoignez le poste de l’atelier à bord.');
-  return constructionResult();
-}
 
-function craftDecision(id) {
-  const access = workshopDecision(id);
-  if (!access.allowed) return access;
-  const {good, quantity} = CRAFT_RECIPES[id];
-  if (W.ship.inv[good] < quantity) {
-    return constructionResult('Il faut ' + quantity + ' unités de ' + NAMES[good].toLowerCase() + ' en cale.');
-  }
-  return constructionResult();
-}
 
-function craftPart(id) {
-  if (!craftDecision(id).allowed) return false;
-  const {label, good, quantity} = CRAFT_RECIPES[id];
-  W.ship.inv[good] -= quantity;
-  W.ship.inv[id]++;
-  return saveConstructionAction(label + ' · 1 pièce fabriquée.');
-}
 
-function recyclePartDecision(id) {
-  const access = workshopDecision(id);
-  if (!access.allowed) return access;
-  if (W.ship.inv[id] < 1) return constructionResult('Aucune pièce à recycler.');
-  return constructionResult();
-}
 
-function recyclePart(id) {
-  if (!recyclePartDecision(id).allowed) return false;
-  const {good} = CRAFT_RECIPES[id];
-  W.ship.inv[id]--;
-  W.ship.inv[good]++;
-  return saveConstructionAction('Pièce recyclée · 1 unité de ' + NAMES[good].toLowerCase() + ' récupérée.');
-}
+function craftPart(id){return crewOrder('craftPart',[id]);}
+
+
+
+function recyclePart(id){return crewOrder('recyclePart',[id]);}
 
 function constructionDecision(id) {
   const model = Object.hasOwn(SHIP_HULLS, id) ? SHIP_HULLS[id] : null;

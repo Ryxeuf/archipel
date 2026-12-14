@@ -38,3 +38,20 @@ Sauvegarder la base comme indiqué plus haut, extraire le ZIP à la racine du m�
 Depuis M2.2.2, extraire le pack à la racine et lancer docker compose up -d --build --force-recreate --wait m2 puis recharger les onglets du jeu. La base et le volume existants sont réutilisés.
 
 Les affectations, engagements, départs, apprentissages, récoltes et achats passent par des ordres au serveur. Les vivres, les salaires, les dettes et le travail progressent également à l’arrêt en mer. En escale portuaire les vivres et les soldes sont suspendus dès l’accostage. La formation exige des participants au repos, à bord du navire à quai. La capitainerie expose effectif, stock alimentaire et impayés. Les autres inventaires, l’or hors transactions gérées et les aventures restent partiellement fournis par le client.
+
+## M2.2.4 · Exploration et cartographie
+
+Depuis M2.2.3, sauvegarder la base comme indiqué plus haut, fermer les onglets du jeu puis extraire à la racine du projet. Conserver le volume m2-world et le nom du projet Compose.
+
+    docker compose config --quiet
+    docker compose up -d --build --force-recreate --wait m2
+
+Recharger /play sur chaque appareil. Pour une première installation, utiliser les commandes en début de document avec app et m2.
+
+La géographie reste en version 2 avec la graine premiers-vents. Les secteurs sont reproductibles et les cartes personnelles restent dans les sauvegardes SQLite. Le serveur conserve les secteurs et découvertes déjà enregistrés. Les nouvelles cases visibles dépendent du trajet et de la vigie. Une carte achetée donne la position, seul le passage à portée produit un relevé vendable. Les ressources d’une case sont communes et épuisables. L’indice des Brumes reste individuel.
+
+Les aperçus du navigateur utilisent les mêmes règles et peuvent contenir des coordonnées masquées par le brouillard. Cette version ne garantit pas leur confidentialité. À terre, le serveur vérifie l’accessibilité depuis le débarcadère, sans chronométrer chaque pas. Certaines actions du chantier naval, de combat et d’aventure modifient encore les sauvegardes côté client.
+
+Test local depuis archipel-m2/multiplayer avec Python 3.11+ et Node 18+ dans une base temporaire :
+
+    python -B test_atlas.py

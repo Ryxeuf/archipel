@@ -920,3 +920,88 @@ function advanceRegionalTraffic(dt) {
   }
   return arrived;
 }
+
+const SERVICES={
+  market:{label:'Marché',dialog:'marketDialog',x:1,y:1,entry:{x:1,y:2}},
+  tavern:{label:'Taverne',dialog:'recruitDialog',x:4,y:1,entry:{x:4,y:2}},
+  yard:{label:'Chantier naval',dialog:'yardDialog',x:1,y:4,entry:{x:1,y:5}},
+  cartographer:{label:'Cartographe',dialog:'chartDialog',x:4,y:4,entry:{x:4,y:5}}
+};
+const PORT_LAYOUT = 1;
+function localGrid(i) {
+  if (!W.local[i.id]) {
+    const roll = rng(W.seed + '|local|' + i.id);
+    const cells = [];
+    for (let y=0;y<7;y++) {
+      for (let x=0;x<7;x++) {
+        const v=roll();
+        const kind=x===0&&y===0?'landing':i.port?'street':v<.18?'tree':v<.28?'rock':v<.38?'food':'grass';
+        cells.push({x,y,kind,qty:kind==='tree'?3:kind==='food'?2:0});
+      }
+    }
+    if (i.id === 'i0') {
+      for (const cell of cells) {
+        if (((cell.y===0&&cell.x<=5)||(cell.x===5&&cell.y<=4)) && cell.kind==='rock') cell.kind='grass';
+      }
+      Object.assign(cells.find(c=>c.x===5&&c.y===4),{kind:'clue',qty:1});
+    }
+    W.local[i.id]=cells;
+  }
+  const cells = W.local[i.id];
+  if (i.port) arrangePort(i, cells);
+  return cells;
+}
+
+function arrangePort(port, cells) {
+  W.portLayouts ??= {};
+  if (W.portLayouts[port.id] === PORT_LAYOUT) return;
+  const tile = (x,y) => cells.find(c=>c.x===x && c.y===y);
+  const formerTree = tile(1,4), formerRock = tile(5,4);
+  if (!formerTree || !formerRock || cells.length!==49) throw new Error('Grille de port invalide');
+  // Clear the original service cells before placing each building and its approach.
+  for (const cell of cells) if (SERVICES[cell.kind]) cell.kind='street';
+  if (formerTree.kind==='tree' && !formerTree.qty) formerTree.kind='street';
+  if (formerRock.kind==='rock' && !formerRock.qty) formerRock.kind='street';
+  Object.assign(tile(0,5),{kind:'tree',qty:0});
+  Object.assign(tile(6,3),{kind:'rock',qty:0});
+  for (const [kind, service] of Object.entries(SERVICES)) {
+    Object.assign(tile(service.x,service.y),{kind,qty:0});
+    Object.assign(tile(service.entry.x,service.entry.y),{kind:'street',qty:0});
+  }
+  W.portLayouts[port.id]=PORT_LAYOUT;
+}
+
+const motifs=[{name:'La tempête des Cendres',past:'Une tempête a détruit plusieurs pontons à Port-Libre.',cause:'Le bois de construction manque à Port-Libre.',good:'wood',port:'p0',clue:'Un journal de charpentier abandonné sur l’île des Brumes décrit la tempête et les réparations nécessaires.'},{name:'Le convoi disparu',past:'Un convoi de minerai n’est jamais arrivé à Boisvert.',cause:'Le fer se raréfie à Boisvert.',good:'iron',port:'p1',clue:'Un registre retrouvé sur l’île des Brumes révèle que le convoi a été détourné par une tempête.'},{name:'La mauvaise récolte',past:'Des pluies exceptionnelles ont détruit les récoltes de Rochefer.',cause:'Rochefer manque de vivres.',good:'food',port:'p2',clue:'Une lettre abandonnée sur l’île des Brumes confirme les pertes agricoles et appelle à l’aide.'}];
+function chartOffer(){let p=servicePort();if(!p)return null;let unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b)||a.id.localeCompare(b.id));if(!unknown.length){generate(1,0);unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b))}return unknown[0]||null}
+
+const UPGRADES={sails:{label:'Voiles',cost:65,wood:3,iron:0,desc:'Vitesse +20 % par niveau'},cargo:{label:'Cale',cost:45,wood:5,iron:0,desc:'Capacité +20 unités par niveau'},quarters:{label:'Quartiers d’équipage',cost:60,wood:4,iron:0,desc:'+2 places de marin par niveau'},lookout:{label:'Vigie',cost:40,wood:3,iron:0,desc:'Portée de découverte +15 unités par niveau'}};
+
+function canUpgrade(k){let s=W.ship,u=UPGRADES[k],n=level(k);return !!servicePort()&&n<2&&s.gold>=u.cost*(n+1)&&s.inv.wood>=u.wood*(n+1)&&s.inv.iron>=u.iron*(n+1)}
+const CRAFT_RECIPES = {
+  planks: {label: SHIP_PARTS.planks, good: 'wood', quantity: 2},
+  fasteners: {label: SHIP_PARTS.fasteners, good: 'iron', quantity: 2}
+};
+function constructionResult(message = '') {
+  return {allowed: !message, message};
+}
+function workshopDecision(id) {
+  if (!Object.hasOwn(CRAFT_RECIPES, id)) return constructionResult('Cette recette est inconnue.');
+  if (W.combat?.stage === 'engaged') return constructionResult('L’atelier est suspendu pendant le combat.');
+  if (!atCraftWorkshop()) return constructionResult('Rejoignez le poste de l’atelier à bord.');
+  return constructionResult();
+}
+function craftDecision(id) {
+  const access = workshopDecision(id);
+  if (!access.allowed) return access;
+  const {good, quantity} = CRAFT_RECIPES[id];
+  if (W.ship.inv[good] < quantity) {
+    return constructionResult('Il faut ' + quantity + ' unités de ' + NAMES[good].toLowerCase() + ' en cale.');
+  }
+  return constructionResult();
+}
+function recyclePartDecision(id) {
+  const access = workshopDecision(id);
+  if (!access.allowed) return access;
+  if (W.ship.inv[id] < 1) return constructionResult('Aucune pièce à recycler.');
+  return constructionResult();
+}

@@ -196,6 +196,12 @@ function perform({action,args}){
     case "cancelTraining": return cancelTraining(...args);
     case "startTraining": return startTraining(...args);
     case "deliverContract": return deliverContract(...args);
+    case "craftPart": return craftPart(args[0]);
+    case "recyclePart": return recyclePart(args[0]);
+    case "report": return report();
+    case "upgrade": if(typeof args[0]==='string'&&Object.hasOwn(UPGRADES,args[0]))return upgrade(args[0]);return false;
+    case "buyChart": if(typeof args[0]==='string'&&chartOffer()?.id===args[0])return buyChart(args[0]);return false;
+    case "sellCharts": return sellCharts();
     case "harvest": return harvest(...args);
     case "dismiss": return dismiss(...args);
     case "recruit": return recruit(...args);
@@ -204,4 +210,31 @@ function perform({action,args}){
     case "setRole": return setRole(...args);
     default:return false;
   }
+}
+
+function buyChart(id){let s=W.ship,i=island(id);if(!servicePort()||s.gold<18||!i||W.seen[id])return;s.gold-=18;W.seen[id]=true;W.cartography.purchased[id]=true;msg('Carte achetée : '+i.name+' (position connue, non explorée).');render()}
+function sellCharts(){if(!servicePort())return;let ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&!island(id)?.port&&island(id));if(!ids.length)return;for(let id of ids)W.cartography.sold[id]=true;W.ship.gold+=ids.length*12;msg(ids.length+' relevé(s) vendu(s) : '+ids.length*12+' PO.');render()}
+
+function upgrade(k){if(!canUpgrade(k))return;let s=W.ship,u=UPGRADES[k],mult=level(k)+1;s.gold-=u.cost*mult;s.inv.wood-=u.wood*mult;s.inv.iron-=u.iron*mult;s.upgrades[k]=mult;reveal();msg(u.label+' amélioré (niveau '+mult+').');render()}
+
+function report(){if(W.quest!==1||!servicePort())return;W.quest=2;W.ship.gold+=65;msg('Témoignage remis au port. Récompense : 65 PO. La chronique est complétée.');render()}
+
+function atCraftWorkshop(){
+  const p=W.ship.deckPosition;
+  return !scene && W.playerDeck && p?.x===7 && p?.y===2;
+}
+function saveConstructionAction(message){msg(message);return true;}
+function craftPart(id) {
+  if (!craftDecision(id).allowed) return false;
+  const {label, good, quantity} = CRAFT_RECIPES[id];
+  W.ship.inv[good] -= quantity;
+  W.ship.inv[id]++;
+  return saveConstructionAction(label + ' · 1 pièce fabriquée.');
+}
+function recyclePart(id) {
+  if (!recyclePartDecision(id).allowed) return false;
+  const {good} = CRAFT_RECIPES[id];
+  W.ship.inv[id]--;
+  W.ship.inv[good]++;
+  return saveConstructionAction('Pièce recyclée · 1 unité de ' + NAMES[good].toLowerCase() + ' récupérée.');
 }
