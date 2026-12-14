@@ -1548,6 +1548,7 @@ function updateMaritime() {
   if (!chartVisible()) return;
   let status = sailingStatus();
   if(W.ship.target)status+=' · '+(away?'Reprise en cours':confirmedTarget===W.ship.target?'Cap enregistré':'Envoi du cap…');
+  status+=' · M2.2.4b';
   if ($('mapStatus').textContent !== status) $('mapStatus').textContent = status;
   $('mapStop').hidden = !W.ship.target;
   $('mapResume').hidden = !(paused && W.ship.target);
@@ -5566,19 +5567,20 @@ let animation=null;
 function trackPassage(before,now){
   const ship=W.ship,t=ship.target;
   if(!t||scene||W.combat.stage==='engaged'){animation=null;return}
-  const distance=dist(ship,t);
-  const speed=navigationSpeed();
-  animation={start:now,x:ship.x,y:ship.y,dx:before.x-ship.x,dy:before.y-ship.y,
-    vx:distance?(t.x-ship.x)/distance:0,vy:distance?(t.y-ship.y)/distance:0,
-    speed,distance,tx:t.x,ty:t.y};
+  // Correct progress along the course without reversing when a packet is late.
+  const distance=dist(before,t),speed=navigationSpeed();
+  const error=distance-dist(ship,t);
+  const correction=clamp(error/1.2,-speed*.20,speed*.25);
+  animation={start:now,x:before.x,y:before.y,tx:t.x,ty:t.y,
+    speed,correction,distance};
 }
 function displayedShip(now=performance.now()){
   const a=animation,s=W.ship;
   if(!a||s.target?.x!==a.tx||s.target?.y!==a.ty)return s;
-  const elapsed=clamp((now-a.start)/1000,0,1.5);
-  const travel=Math.min(a.distance,elapsed*a.speed);
-  const correction=Math.exp(-elapsed/0.22);
-  return {...s,x:a.x+a.vx*travel+a.dx*correction,y:a.y+a.vy*travel+a.dy*correction};
+  const elapsed=clamp((now-a.start)/1000,0,2.4);
+  const travel=elapsed*a.speed+Math.min(elapsed,1.2)*a.correction;
+  const fraction=a.distance?Math.min(1,travel/a.distance):1;
+  return {...s,x:a.x+(a.tx-a.x)*fraction,y:a.y+(a.ty-a.y)*fraction};
 }
 
 // Keep UI edits made after sending the request, such as a new cap or a purchase.
@@ -5665,6 +5667,7 @@ async function publishWorld(){
       radioText='';
       exchangeOrder=null;
     }
+    const sentAt=performance.now();
     const reply=await fetch('/play/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},
       body:retryPacket,keepalive:retryPacket.length<45000});
     if(reply.status===409){
@@ -5691,7 +5694,7 @@ async function publishWorld(){
 
     nearbyCaptains=result.peers;
     $('broadcasts').textContent=result.messages.map(m=>'Cap. '+m.captain+' · '+m.body).join('\n');
-    status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue';
+    status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue · M2.2.4b · '+Math.round(performance.now()-sentAt)+' ms';
     if(!W.ship.target||scene)drawMap();
     if(scene)drawLocal();
 
