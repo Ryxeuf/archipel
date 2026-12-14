@@ -55,3 +55,16 @@ Les aperçus du navigateur utilisent les mêmes règles et peuvent contenir des 
 Test local depuis archipel-m2/multiplayer avec Python 3.11+ et Node 18+ dans une base temporaire :
 
     python -B test_atlas.py
+
+## M2.2.4c · Navigation locale
+
+Sur M2.2.4, a ou b, extraire le correctif à la racine. Avec le montage de répertoire fourni, lancer docker compose restart m2 puis recharger /play sur chaque appareil. Conserver la base et le volume. Déployer le serveur et le client ensemble.
+
+Le client anime immédiatement le cap choisi. Les confirmations du serveur corrigent la vitesse affichée. La projection est bornée à 6 s sans confirmation. Le trajet, les découvertes et les arrivées sont validés par le serveur. Pendant la traversée, les positions sont lues via /play/api/positions, avec un état plus complet environ toutes les 4,8 s et à chaque ordre. Le brouillard est transmis par différences. Le chat et les nouveaux marqueurs peuvent donc apparaître avec quelques secondes de décalage. Hors navigation, la synchronisation habituelle est conservée.
+
+En navigation, FPS mesure les appels de rendu et ms le dernier aller-retour HTTP. Ces valeurs ne mesurent pas la vitesse du bateau. Tests depuis archipel-m2/multiplayer avec Python 3.11+ et Node 20+, sur base temporaire et interface simulée :
+
+    node test_motion.cjs
+    python -B test_atlas.py
+    python -B test_positions.py
+    python -B test_navigation_http.py

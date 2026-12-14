@@ -144,7 +144,10 @@ def synchronize(db, player, data, now, simulator):
     previous=json.loads(saved) if saved else None
     if previous:
         base=json.loads(player['response'] or '{}').get('world',previous)
-        world=copy.deepcopy(merge_changes(base,incoming,previous))
+        # Never diff the fog grid, including for older clients that still upload it.
+        known_cells=base.pop('cells',{})
+        incoming.pop('cells',None)
+        world=copy.deepcopy(merge_changes(base,incoming,{k:v for k,v in previous.items() if k!='cells'}))
         position=previous['ship']
 
     else:
@@ -243,6 +246,11 @@ def synchronize(db, player, data, now, simulator):
 
 
     db.execute("UPDATE voyagers SET response=? WHERE id=?",(json.dumps(result),captain))
+    # Store a complete receipt for recovery. On the wire only send newly revealed cells.
+    if previous and data.get('fogDelta') is True:
+        delta=[key for key in world['cells'] if key not in known_cells]
+        result['world']={k:v for k,v in world.items() if k!='cells'}
+        result['newCells']=delta
     return result
 
 
@@ -330,10 +338,45 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         return False
 
+    def positions(self):
+        # A read-only sample of the last committed simulation tick. No world load.
+        cookie=SimpleCookie()
+        try:
+            cookie.load(self.headers.get("Cookie",""))
+        except CookieError:
+            return self.reply(401,{})
+        if "archipel_m1" not in cookie:
+            return self.reply(401,{})
+        digest=hashlib.sha256(cookie["archipel_m1"].value.encode()).hexdigest()
+        db=connect(self.server.database)
+        try:
+            db.execute("BEGIN")
+            row=db.execute("""SELECT v.id,v.revision,v.presence,p.checkpoint
+                FROM voyagers v LEFT JOIN passages p ON v.id=p.captain
+                WHERE v.credential=?""",(digest,)).fetchone()
+            if not row or not row['presence']:
+                return self.reply(409,{})
+            now=time.time()
+            me=json.loads(row['presence'])
+            peers=[]
+            for item in db.execute("""SELECT presence FROM voyagers
+                    WHERE id<>? AND presence IS NOT NULL AND
+                    (seen>? OR id IN (SELECT captain FROM passages))""",(row['id'],now-7)):
+                other=json.loads(item[0])
+                if math.hypot(me['x']-other['x'],me['y']-other['y'])<=160:
+                    peers.append(other)
+            age=None if row['checkpoint'] is None else max(0,now-row['checkpoint'])
+            sample=dict(revision=row['revision'],x=me['x'],y=me['y'],age=age,peers=peers)
+        finally:
+            db.close()
+        return self.reply(200,sample)
+
     def do_GET(self):
         path = urlsplit(self.path).path
         if not self.authorized(admin=path in ("/admin","/admin/state")):
             return
+        if path=="/api/positions":
+            return self.positions()
         if path=="/admin":
             return self.reply(200,(ROOT/"multiplayer/admin.html").read_bytes(),"text/html")
         if path=="/admin/state":

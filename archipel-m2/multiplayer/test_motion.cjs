@@ -21,21 +21,21 @@ const result=eval(js+`;(()=>{
     Object.defineProperty(performance,'now',{value:()=>clock,configurable:true});
     for(let i=0;i<600;i++){
       clock=i*1000/60;
-      if([0,53,144,180,219,295,377,452,522,599].includes(i)){
+      if([0,53,144,377,452,522,599].includes(i)){
         const sent=JSON.parse(snapshot()),world=structuredClone(sent);
         const lag=i===377?420:i===452?90:0;
         world.ship.x=initial+speed*(clock-lag)/1000;
         applyServerWorld(sent,{world,hour:W.time,settlement:{}});
       }
-      drawMap();
+      drawMap(true);
       const x=displayedShip().x;
       if(i&&x-last<0.0001)stalls++;
       maxStep=Math.max(maxStep,Math.abs(x-last));
       last=x;
     }
     const before=W.ship.x;
-    clock+=5000;
-    const capped=displayedShip().x<=before+speed*2.4+0.001;
+    clock+=8000;
+    const capped=displayedShip().x<=before+speed*6+0.001;
     W.ship.target=null;
     return {stalls,maxStep,capped,stop:displayedShip().x===before,width:map.width}
   })()`);

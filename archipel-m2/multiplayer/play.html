@@ -1017,11 +1017,11 @@ function buyChart(id){return crewOrder('buyChart',[id]);}
 function sellCharts(){return crewOrder('sellCharts',[]);}
 function harvest(){return crewOrder("harvest",[]);}
 function report(){return crewOrder('report',[]);}
-function snapshot() {
+function snapshot(compact=false) {
   W.playerScene = scene;
   W.playerDeck = deckVisible() || deckChartVisible();
   W.playerLocalPos = localPos;
-  return JSON.stringify(W);
+  return JSON.stringify(compact===true?{...W,cells:undefined}:W);
 }
 
 let lastLocalSnapshot=null;
@@ -1339,6 +1339,15 @@ function drawChartWater(view, ship,sight) {
     ctx.fill(sector.path);
   }
   ctx.restore();
+  // Visual footprint only. No local discoveries or resource changes.
+  if(ship.target){
+    ctx.save();
+    ctx.strokeStyle='#285468';
+    ctx.lineWidth=sight*scale*2;
+    ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(X(W.ship.x),Y(W.ship.y));ctx.lineTo(X(ship.x),Y(ship.y));ctx.stroke();
+    ctx.restore();
+  }
   ctx.strokeStyle = '#8eb8c323';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1407,19 +1416,25 @@ function drawAdventureMarker(x,y,kind,known) {
   ctx.restore();
 }
 
-function drawMap() {
+let mapCache=null;
+function drawMap(frameOnly=false) {
   if (!W || !chartVisible()) return;
-  const points = chartPoints();
-  const ship=displayedShip();
+  const now=performance.now();
+  if(frameOnly!==true||!mapCache||mapCache.world!==W||now-mapCache.time>250){
+    mapCache={world:W,time:now,points:chartPoints(),traffic:maritimeTraffic(),sight:vision()};
+  }
+  const points=mapCache.points;
+  const ship=displayedShip(now);
   const view = mapView(points,ship);
   const {width, height, scale, X, Y} = view;
   const density = Math.min(window.devicePixelRatio || 1, 2);
-  const pixelWidth = Math.round(width * density), pixelHeight = Math.round(height * density);
+  const ratio=Math.min(density,Math.sqrt(2400000/(width*height)));
+  const pixelWidth = Math.round(width * ratio), pixelHeight = Math.round(height * ratio);
   if (map.width !== pixelWidth) map.width = pixelWidth;
   if (map.height !== pixelHeight) map.height = pixelHeight;
   ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0);
   const global = chartMode === 'global';
-  const sight=vision();
+  const sight=mapCache.sight;
   drawChartWater(view, ship,sight);
   if (ship.target) drawCourse(ship, view);
   const markers = points.map(i => ({i, x:X(i.x), y:Y(i.y)}))
@@ -1467,7 +1482,7 @@ function drawMap() {
   if (!global) {
     const encounter=activeEncounter();
     if(encounter)drawBoat(X(encounter.x),Y(encounter.y),'#f4af83',.72);
-    for (const n of maritimeTraffic()) {
+    for (const n of mapCache.traffic) {
       if (dist(n, ship) > sight) continue;
       drawBoat(X(n.x), Y(n.y), typeof n.id==='number'?'#d2ded2':'#91d2c8',.85);
       if (dist(n, ship) > 5) mapLabel(n.name, X(n.x), Y(n.y) - 16, width, {size:10});
@@ -1503,7 +1518,7 @@ function knownPorts() {
 }
 
 function sailingStatus() {
-  const ship = W.ship, target = ship.target;
+  const ship = displayedShip(), target = ship.target;
   if(W.combat.stage==='engaged')return 'Combat naval · '+COMBAT_TITLE;
   const p = docked();
   if (!target) return p ? (p.port ? 'À quai · ' : 'Au mouillage · ') + p.name : 'En mer';
@@ -1548,7 +1563,7 @@ function updateMaritime() {
   if (!chartVisible()) return;
   let status = sailingStatus();
   if(W.ship.target)status+=' · '+(away?'Reprise en cours':confirmedTarget===W.ship.target?'Cap enregistré':'Envoi du cap…');
-  status+=' · M2.2.4b';
+  status+=' · M2.2.4c'+(W.ship.target?' · '+(hudFPS||'…')+' FPS · '+netMs+' ms':'');
   if ($('mapStatus').textContent !== status) $('mapStatus').textContent = status;
   $('mapStop').hidden = !W.ship.target;
   $('mapResume').hidden = !(paused && W.ship.target);
@@ -3081,6 +3096,7 @@ function setCourse(target,{route=false}={}) {
   }
   const place=target.id?(adventurePlace(target.id)||combatPlace(target.id)||island(target.id)):target;
   if(!route)voyageInterrupt('manual');
+  const start={...displayedShip()};
   const ship=W.ship;
   ship.target=dist(ship,place)<.001?null:{x:place.x,y:place.y};
   if(ship.target) {
@@ -3095,6 +3111,8 @@ function setCourse(target,{route=false}={}) {
       msg('Cap sur '+place.name+(ship.target.plottedBy?' · tracé par '+ship.target.plottedBy:'')+'.');
     }
   }
+  pendingStop=null;
+  trackPassage(start,performance.now(),start);
   helm=ship.target ? {kind:'course',id:place.id,x:place.x,y:place.y,route} : {kind:'stop'};
   showCourseNotice();
   render();
@@ -3104,7 +3122,7 @@ function setCourse(target,{route=false}={}) {
 }
 
 function setManualBearing(target) {
-  const ship=W.ship, distance=dist(ship,target);
+  const ship=displayedShip(), distance=dist(ship,target);
   const fraction=distance>MANUAL_COURSE_RANGE?MANUAL_COURSE_RANGE/distance:1;
   return setCourse({x:ship.x+(target.x-ship.x)*fraction,y:ship.y+(target.y-ship.y)*fraction});
 }
@@ -3117,6 +3135,8 @@ function headToPort(id) {
 }
 
 function stopCourse() {
+  const {x,y}=displayedShip();
+  pendingStop={x,y};
   helm={kind:'stop'};
   voyageInterrupt('stopped');
   W.ship.target=null;
@@ -5562,22 +5582,59 @@ function crewOrder(action,args){
 }
 let helm=null;
 let confirmedTarget=null;
-let animation=null;
+let animation=null,pendingStop=null;
+let lastFull=-Infinity,sampling=false,sampleEpoch=0;
+let hudFrames=0,hudStart=0,hudFPS=0,netMs=0;
+// Samples never block an order and never mutate the authoritative snapshot.
+async function samplePassage(){
+  if(sampling)return;
+  const epoch=sampleEpoch, target=W.ship.target, start=performance.now();
+  sampling=true;
+  try{
+    const reply=await fetch('/play/api/positions',{cache:'no-store',signal:AbortSignal.timeout(2500)});
+    if(!reply.ok)throw Error('positions');
+    const data=await reply.json(), now=performance.now();
+    if(epoch!==sampleEpoch||networkBusy||away||target!==W.ship.target)return;
+    if(data.revision!==sharedSession.revision||data.age===null||data.age>2.5){
+      requestCommit();return;
+    }
+    nearbyCaptains=data.peers;
+    netMs=Math.round(now-start);
+    const remaining=dist(data,target);
+    const dt=data.age+Math.min(.5,netMs/2000);
+    const f=remaining?Math.min(1,dt*navigationSpeed()/remaining):1;
+    const projected={x:data.x+(target.x-data.x)*f,y:data.y+(target.y-data.y)*f};
+    trackPassage(displayedShip(now),now,projected);
+  }catch{if(epoch===sampleEpoch)lastFull=-Infinity}
+  finally{sampling=false}
+}
+function pollGame(){
+  if(document.hidden)return;
+  if(away){resumePassage();return}
+  if(networkBusy||staleSession)return;
+  if(W.ship.target&&confirmedTarget===W.ship.target&&!scene&&!retryPacket&&!helm&&
+     !crewQueue.length&&!exchangeOrder&&!radioText&&performance.now()-lastFull<4500&&
+     dist(displayedShip(),W.ship.target)>navigationSpeed()*.65){
+    samplePassage();return;
+  }
+  publishWorld();
+}
 // Predict presentation only. Never write estimates to snapshots or discovery rules.
-function trackPassage(before,now){
+function trackPassage(before,now,reference=W.ship){
   const ship=W.ship,t=ship.target;
   if(!t||scene||W.combat.stage==='engaged'){animation=null;return}
   // Correct progress along the course without reversing when a packet is late.
   const distance=dist(before,t),speed=navigationSpeed();
-  const error=distance-dist(ship,t);
+  const error=distance-dist(reference,t);
   const correction=clamp(error/1.2,-speed*.20,speed*.25);
   animation={start:now,x:before.x,y:before.y,tx:t.x,ty:t.y,
     speed,correction,distance};
 }
 function displayedShip(now=performance.now()){
   const a=animation,s=W.ship;
+  if(pendingStop&&!s.target)return {...s,...pendingStop};
   if(!a||s.target?.x!==a.tx||s.target?.y!==a.ty)return s;
-  const elapsed=clamp((now-a.start)/1000,0,2.4);
+  const elapsed=clamp((now-a.start)/1000,0,6);
   const travel=elapsed*a.speed+Math.min(elapsed,1.2)*a.correction;
   const fraction=a.distance?Math.min(1,travel/a.distance):1;
   return {...s,x:a.x+(a.tx-a.x)*fraction,y:a.y+(a.ty-a.y)*fraction};
@@ -5605,12 +5662,23 @@ function applyServerWorld(sent,result){
   const target=helm?W.ship.target:result.world.ship.target;
   const x=result.world.ship.x,y=result.world.ship.y;
   const knownCells=W.cells;
-  W=reconcile(sent,JSON.parse(snapshot()),result.world);
+  const cells=result.world.cells||knownCells;
+  if(result.newCells){
+    for(const key of result.newCells){
+      if(!cells[key])indexChartCell(...key.split(',').map(Number));
+      cells[key]=1;
+    }
+  }
+  delete result.world.cells;
+  delete sent.cells;
+  W=reconcile(sent,JSON.parse(snapshot(true)),result.world);
+  W.cells=cells;
   Object.assign(W.ship,{x,y,target});
   W.time=result.hour;
+  if(!helm)pendingStop=null;
   confirmedTarget=helm?null:target;
   trackPassage(before,performance.now());
-  for(const key of Object.keys(W.cells)){
+  if(!result.newCells)for(const key of Object.keys(W.cells)){
     if(!knownCells[key])indexChartCell(...key.split(',').map(Number));
   }
   if(result.notice)showCourseNotice(result.notice);
@@ -5646,6 +5714,7 @@ async function resumePassage(){
     retryPacket=null;
     lastFrame=performance.now();
     animation=null;
+    pendingStop=null;
     helm=null;
     away=false;
     if(document.hidden){returning=false;handOff();}
@@ -5657,12 +5726,13 @@ async function resumePassage(){
 async function publishWorld(){
   if(networkBusy||(returning&&away)||staleSession||!W)return;
   networkBusy=true;
+  sampleEpoch++;
   const status=$('connection');
   try{
     if(!retryPacket){
       retryPacket=JSON.stringify({order:crypto.getRandomValues(new Uint32Array(4)).join("-"),revision:sharedSession.revision,
         detached:away,helm,crewOrders:crewQueue.splice(0,32),
-        world:JSON.parse(snapshot()),message:radioText,exchange:exchangeOrder,space:canStow("food",5)});
+        fogDelta:true,world:JSON.parse(snapshot(true)),message:radioText,exchange:exchangeOrder,space:canStow("food",5)});
       helm=null;
       radioText='';
       exchangeOrder=null;
@@ -5689,12 +5759,14 @@ async function publishWorld(){
     const sent=JSON.parse(retryPacket).world;
     retryPacket=null;
     applyServerWorld(sent,result);
+    lastFull=performance.now();
+    netMs=Math.round(lastFull-sentAt);
     receiveDeal(result.settlement);
 
 
     nearbyCaptains=result.peers;
     $('broadcasts').textContent=result.messages.map(m=>'Cap. '+m.captain+' · '+m.body).join('\n');
-    status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue · M2.2.4b · '+Math.round(performance.now()-sentAt)+' ms';
+    status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue · M2.2.4c · '+Math.round(performance.now()-sentAt)+' ms';
     if(!W.ship.target||scene)drawMap();
     if(scene)drawLocal();
 
@@ -5723,11 +5795,7 @@ else {
   render();
 }
 publishWorld();
-setInterval(()=>{
-  if(document.hidden)return;
-  if(away)resumePassage();
-  else publishWorld();
-},600);
+setInterval(pollGame,600);
 window.addEventListener('pagehide',handOff);
 window.addEventListener('pageshow',resumePassage);
 $('playSave').addEventListener('click',publishWorld);
@@ -5740,11 +5808,18 @@ document.addEventListener('visibilitychange',()=>{
 let lastFrame=performance.now(),lastHint=0;
 function frame(now) {
   const dt = Math.min(.1, Math.max(0, (now - lastFrame) / 1000));
-  lastFrame = now;
+  if(now-lastFrame>1000){hudFrames=0;hudStart=now;hudFPS=0}
+  lastFrame=now;
   if (!away) {
     const moving = !!W.ship.target && !scene;
-    if (moving && chartVisible()) {
-      drawMap();
+    if(!moving||!chartVisible()){hudStart=now;hudFrames=0;hudFPS=0}
+    else {
+      if(now-hudStart>=1000){
+        hudFPS=Math.round(hudFrames*1000/(now-hudStart));
+        hudFrames=0;hudStart=now;
+      }
+      hudFrames++;
+      drawMap(true);
       if (moving && now - lastHint >= 200) {
         updateMaritime();
         if($('adventuresDialog').open)renderAdventures();
