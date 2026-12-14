@@ -6,7 +6,7 @@ services:
     networks:
       - m2-private
   m2:
-    image: python:3.12-alpine
+    build: ./archipel-m2/multiplayer
     restart: unless-stopped
     working_dir: /game
     command: ["python", "-B", "multiplayer/server.py", "--host", "0.0.0.0", "--port", "8080", "--db", "/data/world.sqlite3"]

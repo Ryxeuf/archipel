@@ -18,4 +18,16 @@ Symfony sert /play via ArchipelPlayController et le service interne. Caddy sert 
 ## Vérification
 Avec deux profils, rejoindre Port-Libre et débarquer. Dans Menu, ouvrir les échanges et déposer cinq vivres. Acheter depuis le second profil. Vérifier les soldes au prochain cycle. Explorer les Brumes depuis un seul appareil, revenir au port et recharger pour vérifier les découvertes. Les voiles bleues et les étiquettes de capitaine indiquent les autres joueurs à portée.
 
-Les trois ports fondateurs et quatre marchands avancent sur le serveur toutes les quatre secondes. Les profils synchronisent leurs sauvegardes, les variations des stocks, les arbres et les vivres récoltés environ toutes les 1,2 seconde. La radio est dans Menu. Les découvertes et le brouillard restent individuels. Le serveur accepte les états issus du navigateur. Les progressions, déplacements, aventures, constructions, combats et routes régionales restent simulés côté client. Les derniers ordres en attente peuvent être perdus si la connexion est coupée. Version pour testeurs invités.
+Les trois ports fondateurs et quatre marchands avancent sur le serveur toutes les quatre secondes. Les profils synchronisent leurs sauvegardes, les variations des stocks, les arbres et les vivres récoltés environ toutes les 1,2 seconde. La radio est dans Menu. Les découvertes et le brouillard restent individuels. Le serveur accepte les états issus du navigateur. Le navigateur simule la navigation active et les activités locales. Après un départ confirmé, le moteur reprend la traversée en arrière-plan. Les derniers ordres en attente peuvent être perdus si la connexion est coupée. Version pour testeurs invités.
+
+
+## Navigation persistante
+Pour mettre à jour le pack Monde partagé, extraire à la racine du même projet et reconstruire le service m2. Son Dockerfile installe Node.js dans le conteneur Python pour exécuter les mêmes règles que le navigateur. Les tables SQLite existantes et le fichier d’invitation sont réutilisés.
+
+    docker compose config --quiet
+    docker compose up -d --build --force-recreate --wait m2
+    docker compose exec -T m2 node --version
+
+Attendre « Cap enregistré » avant de fermer la page. Pour immobiliser le navire, utiliser la commande d’arrêt. La pause de l’interface est locale. Après un changement d’onglet, le serveur reprend le dernier trajet confirmé. Sans signal de fermeture, il attend 3,5 secondes puis rattrape le temps écoulé depuis la dernière synchronisation. Les trajets déjà présents au premier démarrage reprennent à la mise à jour. Les redémarrages suivants utilisent le point de passage horodaté.
+
+Le moteur calcule la traversée jusqu’à l’arrivée ou la prochaine escale de l’itinéraire. Il applique les règles de vitesse, météo, vivres, équipage, expérience et découverte. Les combats engagés et les activités à terre restent hors de ce calcul. Pour vérifier, fixer un cap à plus de 200 unités, quitter l’onglet cinq secondes et revenir. Vérifier la progression sur la carte, puis fermer et rouvrir après l’arrivée.

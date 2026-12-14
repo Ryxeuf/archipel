@@ -1,5 +1,6 @@
 import base64
 import ocean
+import passage
 """Small LAN playtest server. Run with Python 3.9 or later."""
 import argparse
 import hashlib
@@ -35,6 +36,7 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS radio(id INTEGER PRIMARY KEY, captain INTEGER, body TEXT);
     """)
     ocean.initialize(db)
+    passage.initialize(db,time.time())
 
 
 def quantities(world):
@@ -112,6 +114,7 @@ def synchronize(db, player, data, now):
         obj[field] = result
     fleet = db.execute("SELECT ships,hour FROM ocean").fetchone()
     world['npcs'] = json.loads(fleet['ships'])
+    passage.checkpoint(db,captain,world,data,now)
     settlement = exchange(db,captain,world,data)
     ship = world['ship']
     presence = dict(id=captain,x=ship['x'],y=ship['y'],scene=world.get('playerScene'),pos=world.get('playerLocalPos'))
@@ -151,7 +154,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def session(self, data=None):
+    def session(self, data=None, *, resume=False):
         cookie = SimpleCookie()
         try:
             cookie.load(self.headers.get("Cookie",""))
@@ -160,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
         token = cookie["archipel_m1"].value if "archipel_m1" in cookie else ""
         issued = None
         if not token:
-            if data is not None:
+            if data is not None or resume:
                 return self.reply(401,{"error":"Session expirée"})
             issued = token = secrets.token_urlsafe(32)
         digest = hashlib.sha256(token.encode()).hexdigest()
@@ -170,9 +173,16 @@ class Handler(BaseHTTPRequestHandler):
             db.execute("INSERT OR IGNORE INTO voyagers(credential) VALUES(?)",(digest,))
             player = db.execute("SELECT * FROM voyagers WHERE credential=?",(digest,)).fetchone()
             if data is None:
-                boot = dict(id=player["id"],revision=player["revision"],state=player["state"])
+                passage.catch_up(db,player['id'],time.time(),self.server.simulator,reconnect=True)
+                player = db.execute("SELECT * FROM voyagers WHERE credential=?",(digest,)).fetchone()
+                clock = db.execute("SELECT phase FROM passages WHERE captain=?",(player['id'],)).fetchone()
+                boot = dict(phase=clock[0] if clock else 0,id=player["id"],revision=player["revision"],state=player["state"])
+                if resume:
+                    db.commit()
+                    return self.reply(200,boot)
                 encoded = base64.b64encode(json.dumps(boot).encode())
                 body = (ROOT / "multiplayer/play.html").read_bytes().replace(b"__ARCH_BOOT__",encoded)
+                body = body.replace(b"/*__SAILING_RULES__*/",(ROOT / "multiplayer/sailing.js").read_bytes())
             else:
                 if not isinstance(data["order"],str):
                     raise ValueError
@@ -204,6 +214,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.authorized():
             return
         path = urlsplit(self.path).path
+        if path == "/api/resume":
+            return self.session(resume=True)
         if path == "/":
             return self.session()
         self.reply(404,{})
@@ -231,6 +243,11 @@ class Handler(BaseHTTPRequestHandler):
 class WorldServer(ThreadingHTTPServer):
     next_tick = 0
 
+    def server_close(self):
+        super().server_close()
+        if hasattr(self,"simulator"):
+            self.simulator.close()
+
     def service_actions(self):
         now = time.time()
         if now < self.next_tick:
@@ -240,6 +257,7 @@ class WorldServer(ThreadingHTTPServer):
         try:
             db.execute("BEGIN IMMEDIATE")
             ocean.tick(db,now)
+            passage.run_due(db,now,self.simulator)
             db.commit()
         except sqlite3.OperationalError as error:
             print("Horloge en attente",error,flush=True)
@@ -262,6 +280,7 @@ def make_server(address, database):
     if not password:
         raise ValueError("Invitation vide")
     server.authorization = b"Basic " + base64.b64encode(("capitaine:" + password).encode())
+    server.simulator = passage.Simulator()
     server.database = database
     return server
 
