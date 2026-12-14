@@ -18,16 +18,18 @@ Symfony sert /play via ArchipelPlayController et le service interne. Caddy sert 
 ## Vérification
 Avec deux profils, rejoindre Port-Libre et débarquer. Dans Menu, ouvrir les échanges et déposer cinq vivres. Acheter depuis le second profil. Vérifier les soldes au prochain cycle. Explorer les Brumes depuis un seul appareil, revenir au port et recharger pour vérifier les découvertes. Les voiles bleues et les étiquettes de capitaine indiquent les autres joueurs à portée.
 
-Les trois ports fondateurs et quatre marchands avancent sur le serveur toutes les quatre secondes. Les profils synchronisent leurs sauvegardes, les variations des stocks, les arbres et les vivres récoltés environ toutes les 1,2 seconde. La radio est dans Menu. Les découvertes et le brouillard restent individuels. Le serveur accepte les états issus du navigateur. Le navigateur simule la navigation active et les activités locales. Après un départ confirmé, le moteur reprend la traversée en arrière-plan. Les derniers ordres en attente peuvent être perdus si la connexion est coupée. Version pour testeurs invités.
+## M2.2.1 et M2.2.2 · heure commune et navigation
 
+L’heure de référence est celle de la table ocean. Quatre secondes réelles font une heure de jeu. Le serveur lit les ordres de cap et d’arrêt et calcule les déplacements avec les règles de sailing.js. La carte interpole les positions reçues. Les trajets confirmés se poursuivent sans navigateur, jusqu’à l’arrivée ou la prochaine escale. Les anciennes traversées enregistrées sont reprises par le moteur. Utiliser Arrêter pour interrompre une traversée.
 
-## Navigation persistante
-Pour mettre à jour le pack Monde partagé, extraire à la racine du même projet et reconstruire le service m2. Son Dockerfile installe Node.js dans le conteneur Python pour exécuter les mêmes règles que le navigateur. Les tables SQLite existantes et le fichier d’invitation sont réutilisés.
+Les clients s’actualisent toutes les 600 ms en premier plan. La synchronisation transmet encore une sauvegarde complète pour les actions hors navigation, notamment les inventaires, le recrutement et les combats. Ces états restent en partie fournis par les clients. Utiliser ce prototype avec des joueurs invités. La simulation des activités personnelles hors ligne reste limitée aux voyages. Les marchands et les stocks des trois ports principaux évoluent en permanence.
 
-    docker compose config --quiet
-    docker compose up -d --build --force-recreate --wait m2
-    docker compose exec -T m2 node --version
+## Capitainerie
+Ouvrir /admin avec le compte admin. Obtenir son secret propre, créé dans le volume au premier démarrage, avec :
 
-Attendre « Cap enregistré » avant de fermer la page. Pour immobiliser le navire, utiliser la commande d’arrêt. La pause de l’interface est locale. Après un changement d’onglet, le serveur reprend le dernier trajet confirmé. Sans signal de fermeture, il attend 3,5 secondes puis rattrape le temps écoulé depuis la dernière synchronisation. Les trajets déjà présents au premier démarrage reprennent à la mise à jour. Les redémarrages suivants utilisent le point de passage horodaté.
+    docker compose exec -T m2 cat /data/admin-invitation
 
-Le moteur calcule la traversée jusqu’à l’arrivée ou la prochaine escale de l’itinéraire. Il applique les règles de vitesse, météo, vivres, équipage, expérience et découverte. Les combats engagés et les activités à terre restent hors de ce calcul. Pour vérifier, fixer un cap à plus de 200 unités, quitter l’onglet cinq secondes et revenir. Vérifier la progression sur la carte, puis fermer et rouvrir après l’arrivée.
+La page consulte /admin/state toutes les deux secondes. Elle affiche les capitaines enregistrés, les positions, les destinations, les quatre marchands, les stocks des trois ports et l’heure du monde. Le bouton Figer la vue suspend uniquement le rafraîchissement du tableau de bord. La présence est estimée à partir des synchronisations des sept dernières secondes.
+
+## Mise à jour du pack Navigation persistante
+Sauvegarder la base comme indiqué plus haut, extraire le ZIP à la racine du même projet et relancer les deux services comme indiqué en début de document. La recréation de app recharge le routage Caddy. Fermer les anciens onglets avant la mise à jour et rouvrir /play pour charger le nouveau protocole. Les identifiants par navigateur et les données de jeu utilisent le même volume SQLite. La mise à jour ne requiert aucune installation de Node.js sur l’hôte.

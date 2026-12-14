@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archipel · Capitainerie</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d232b;color:#f5eddc;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,94%);margin:24px auto}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{padding-bottom:22px;border-bottom:1px solid #38535c}
+a,small,th{color:#add0ce}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:0}
+h1{font-size:clamp(34px,5vw,56px)}h2{font-size:24px}
+time{font-size:23px;color:#ffd595}
+article{background:#15323a;border:1px solid #365660;border-radius:12px;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+canvas{display:block;width:100%;aspect-ratio:1.55;background:#0a252f;border-radius:8px;margin:12px 0}
+.captains{color:#78dbdb}.merchant{color:#ffd595}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;white-space:nowrap;margin-top:12px}
+th,td{text-align:right;padding:10px 6px;border-bottom:1px solid #33515b}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+th:first-child,td:first-child{text-align:left}
+button{color:#f9ecd4;background:transparent;border:1px solid #61797d;border-radius:6px;padding:9px 14px;cursor:pointer}
+#status{color:#a7d6bc}#status.error{color:#ffaf94}
+@media(max-width:850px){.grid{grid-template-columns:1fr}article{padding:12px}body{font-size:14px}}
+</style>
+</head>
+<body><main>
+<nav><a href="/">Archipel</a><span id="status" role="status">Synchronisation…</span><button id="pause">Figer la vue</button></nav>
+<header><h1>Capitainerie</h1><div><small>Heure du monde</small><br><time id="clock">—</time></div></header>
+<div class="grid">
+<article><h2>Positions en mer</h2><canvas id="chart" aria-label="Positions des ports et des navires"></canvas>
+<div class="line"><span class="captains">● Capitaines</span><span class="merchant">◆ Marchands</span><small>Carrés blancs · ports</small></div></article>
+<article><div class="line"><h2>Capitaines</h2><span id="count"></span></div>
+<div class="scroll"><table><thead><tr><th>Session</th><th>Présence</th><th>Position</th><th>Destination</th></tr></thead><tbody id="players"></tbody></table></div></article>
+<article><h2>Flotte marchande</h2><div class="scroll"><table><thead><tr><th>Navire</th><th>Cap ou quai</th><th>Cargaison</th><th>Or</th></tr></thead><tbody id="fleet"></tbody></table></div></article>
+<article><h2>Stocks des ports</h2><div class="scroll"><table><thead><tr><th>Port</th><th>Vivres</th><th>Bois</th><th>Fer</th></tr></thead><tbody id="markets"></tbody></table></div></article>
+</div></main>
+<script>
+const byId=id=>document.getElementById(id);
+const goods={food:'vivres',wood:'bois',iron:'fer'};
+const point=p=>Math.round(p.x)+' · '+Math.round(p.y);
+function fill(id,rows){
+  const area=byId(id);
+  area.replaceChildren();
+  for(const values of rows){
+    const row=area.insertRow();
+    for(const value of values)row.insertCell().textContent=value;
+  }
+}
+function draw(data){
+  const canvas=byId('chart'),ctx=canvas.getContext('2d');
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  canvas.width=w*2;canvas.height=h*2;ctx.scale(2,2);
+  const ports=Object.values(data.ports);
+  const items=[...ports,...data.captains,...data.ships];
+  const xs=items.map(p=>p.x),ys=items.map(p=>p.y);
+  const left=Math.min(...xs),top=Math.min(...ys);
+  const dx=Math.max(...xs)-left,dy=Math.max(...ys)-top;
+  const scale=Math.min((w-52)/dx,(h-70)/dy);
+  const X=p=>(w-dx*scale)/2+(p.x-left)*scale;
+  const Y=p=>(h-dy*scale)/2+(p.y-top)*scale;
+  ctx.fillStyle='#39535e';
+  for(let x=14;x<w;x+=24)for(let y=14;y<h;y+=24)ctx.fillRect(x,y,1,1);
+  ctx.strokeStyle='#57828b';ctx.setLineDash([3,5]);
+  for(const p of [...data.ships,...data.captains]){
+    const target=data.ports[p.target]||p.target;
+    if(!target)continue;
+    ctx.beginPath();ctx.moveTo(X(p),Y(p));ctx.lineTo(X(target),Y(target));ctx.stroke();
+  }
+  ctx.fillStyle='#fff4dc';ctx.font='12px system-ui';ctx.textAlign='center';
+  for(const p of ports){
+    ctx.fillRect(X(p)-5,Y(p)-5,10,10);
+    ctx.fillText(p.name,Math.max(35,Math.min(w-35,X(p))),Y(p)+23);
+  }
+  for(const p of data.ships){
+    ctx.save();ctx.translate(X(p),Y(p));ctx.rotate(Math.PI/4);ctx.fillStyle='#ffd595';ctx.fillRect(-3,-3,6,6);ctx.restore();
+  }
+  for(const p of data.captains){
+    ctx.fillStyle='#78dbdb';ctx.beginPath();ctx.arc(X(p),Y(p),5,0,Math.PI*2);ctx.fill();
+    ctx.fillText('#'+p.id,X(p),Y(p)-11);
+  }
+}
+let frozen=false,busy=false;
+async function refresh(){
+  if(frozen||busy)return;
+  busy=true;
+  try{
+    const reply=await fetch('/admin/state',{cache:'no-store'});
+    if(!reply.ok)throw Error();
+    const data=await reply.json();
+    if(frozen)return;
+    const name=id=>data.ports[id]?.name;
+    byId('clock').textContent='Jour '+(1+Math.floor(data.hour/24))+' · '+String(data.hour%24).padStart(2,'0')+' h';
+    byId('count').textContent=data.captains.filter(p=>p.online).length+' en ligne sur '+data.captains.length;
+    fill('players',data.captains.map(p=>['#'+p.id,p.online?'En ligne':'Absent',point(p),p.target?name(p.target.portId)||point(p.target):p.shore?'À terre':'À l’arrêt']));
+    fill('fleet',data.ships.map(p=>[p.name,(p.target?'→ ':'')+name(p.target||p.at),p.qty?p.qty+' '+goods[p.goods]:'Vide',p.gold]));
+    fill('markets',Object.entries(data.stocks).map(([id,s])=>[name(id),s.food,s.wood,s.iron]));
+    draw(data);
+    byId('status').className='';
+    byId('status').textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR');
+  }catch{
+    byId('status').className='error';byId('status').textContent='Synchronisation interrompue';
+  }finally{busy=false}
+}
+byId('pause').onclick=()=>{
+  frozen=!frozen;
+  byId('pause').textContent=frozen?'Reprendre le direct':'Figer la vue';
+  if(!frozen)refresh();
+};
+refresh();setInterval(refresh,2000);
+</script></body></html>

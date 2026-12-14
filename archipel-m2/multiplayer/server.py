@@ -1,7 +1,8 @@
+"""Archipel persistent world service."""
 import base64
+import copy
 import ocean
 import passage
-"""Small LAN playtest server. Run with Python 3.9 or later."""
 import argparse
 import hashlib
 from http.cookies import SimpleCookie, CookieError
@@ -89,15 +90,76 @@ def exchange(db,captain,world,data):
     return dict(gold=gold,food=food,book=book,notice=notice)
 
 
-def synchronize(db, player, data, now):
-    world = data['world']
-    if world['seed'] != 'premiers-vents' or world['geography'] != 2:
+def merge_changes(base, submitted, live):
+    """Preserve server progress since the last acknowledged browser view."""
+    if submitted == base:
+        return live
+    if live == base or submitted == live:
+        return submitted
+    if all(isinstance(item,dict) for item in (base,submitted,live)):
+        merged = live.copy()
+        for key in base.keys() - submitted.keys():
+            if live.get(key)==base[key]:
+                merged.pop(key,None)
+        for key,value in submitted.items():
+            if key not in base:
+                merged[key]=value
+            elif key in live:
+                merged[key]=merge_changes(base[key],value,live[key])
+        return merged
+    if all(isinstance(item,list) for item in (base,submitted,live)):
+        if len(base)==len(submitted)==len(live):
+            return [merge_changes(a,b,c) for a,b,c in zip(base,submitted,live)]
+    if all(type(item) in (float,int) for item in (base,submitted,live)):
+        return live+(submitted-base)
+    return live
+
+
+def synchronize(db, player, data, now, simulator):
+    incoming = data['world']
+    if incoming['seed'] != 'premiers-vents' or incoming['geography'] != 2:
         raise ValueError
-    previous = json.loads(player['state']) if player['state'] else None
+    captain=player['id']
+    hour,phase=passage.clock(db,now)
+    travelling = passage.catch_up(db,captain,now,simulator,reconnect=True)
+    saved=db.execute("SELECT state FROM voyagers WHERE id=?",(captain,)).fetchone()[0]
+    previous=json.loads(saved) if saved else None
+    idle=False
+    if previous:
+        base=json.loads(player['response'] or '{}').get('world',previous)
+        world=copy.deepcopy(merge_changes(base,incoming,previous))
+        position=previous['ship']
+        if not travelling and 0<now-player['seen']<7 and previous['time']<hour:
+            world['time']=max(previous['time'],hour-2)
+            idle=True
+    else:
+        world=incoming
+        position={'x':52,'y':85,'target':None}
+    ship=world['ship']
+    for key in ('x','y','target'):
+        ship[key]=position.get(key)
+    if ship['target']:
+        world['playerScene']=None
+    if not 0<=ship['hp']<=100 or any(type(v) is not int or not 0<=v<=2 for v in ship['upgrades'].values()):
+        raise ValueError('Invalid ship')
+    if previous and (travelling or not previous.get('playerScene') and not world.get('playerScene')):
+        ship['upgrades']=previous['ship']['upgrades']
+        ship['construction']['hull']=previous['ship']['construction']['hull']
+    if not previous:
+        ship['upgrades']={key:0 for key in ship['upgrades']}
+    if idle:
+        world=simulator.advance(world,0,phase,idle=hour)['world']
+    world['time']=hour
+    command=data.get('helm')
+    notice=None
+    if command:
+        if not isinstance(command,dict):
+            raise ValueError
+        decision=simulator.advance(world,0,phase,command=command)
+        world=decision['world']
+        notice=decision.get('reason')
     baseline = {key:obj[field] for key,obj,field in quantities(previous)} if previous else {}
-    captain = player['id']
     common = dict(db.execute("SELECT name,quantity FROM supplies"))
-    updates = {}
     for key,obj,field in quantities(world):
         value = obj[field]
         if type(value) is not int or value < 0:
@@ -109,17 +171,16 @@ def synchronize(db, player, data, now):
             raise Conflict
         if result != common.get(key):
             db.execute("INSERT OR REPLACE INTO supplies VALUES(?,?)",(key,result))
-        if result != value:
-            updates[key] = result-value
         obj[field] = result
-    fleet = db.execute("SELECT ships,hour FROM ocean").fetchone()
+    fleet = db.execute("SELECT ships FROM ocean").fetchone()
     world['npcs'] = json.loads(fleet['ships'])
     passage.checkpoint(db,captain,world,data,now)
     settlement = exchange(db,captain,world,data)
     ship = world['ship']
     presence = dict(id=captain,x=ship['x'],y=ship['y'],scene=world.get('playerScene'),pos=world.get('playerLocalPos'))
     peers = []
-    for row in db.execute("SELECT presence FROM voyagers WHERE id<>? AND seen>? AND presence IS NOT NULL",(captain,now-7)):
+    for row in db.execute("""SELECT presence FROM voyagers WHERE id<>? AND presence IS NOT NULL
+                            AND (seen>? OR id IN (SELECT captain FROM passages))""",(captain,now-7)):
         peer = json.loads(row[0])
         if math.hypot(peer['x']-ship['x'],peer['y']-ship['y']) <= 160:
             peers.append(peer)
@@ -130,7 +191,8 @@ def synchronize(db, player, data, now):
     messages = [dict(r) for r in db.execute("SELECT captain,body FROM (SELECT * FROM radio ORDER BY id DESC LIMIT 20) ORDER BY id")]
     db.execute("""UPDATE voyagers SET revision=revision+1,state=?,presence=?,seen=?,last_order=? WHERE id=?""",
                (json.dumps(world,separators=(',',':')),json.dumps(presence),now,data['order'],captain))
-    result = dict(settlement=settlement,revision=player['revision']+1,updates=updates,hour=fleet["hour"],npcs=world['npcs'],peers=peers,messages=messages)
+    result = dict(settlement=settlement,revision=player['revision']+1,world=world,
+                  hour=hour,phase=phase,peers=peers,messages=messages,notice=notice)
 
 
     db.execute("UPDATE voyagers SET response=? WHERE id=?",(json.dumps(result),captain))
@@ -172,11 +234,20 @@ class Handler(BaseHTTPRequestHandler):
             db.execute("BEGIN IMMEDIATE")
             db.execute("INSERT OR IGNORE INTO voyagers(credential) VALUES(?)",(digest,))
             player = db.execute("SELECT * FROM voyagers WHERE credential=?",(digest,)).fetchone()
+            now=time.time()
+            ocean.tick(db,now)
             if data is None:
-                passage.catch_up(db,player['id'],time.time(),self.server.simulator,reconnect=True)
+                passage.catch_up(db,player['id'],now,self.server.simulator,reconnect=True)
                 player = db.execute("SELECT * FROM voyagers WHERE credential=?",(digest,)).fetchone()
-                clock = db.execute("SELECT phase FROM passages WHERE captain=?",(player['id'],)).fetchone()
-                boot = dict(phase=clock[0] if clock else 0,id=player["id"],revision=player["revision"],state=player["state"])
+                hour,phase=passage.clock(db,now)
+                state=player['state']
+                if state:
+                    current=json.loads(state)
+                    current['time']=hour
+                    state=json.dumps(current,separators=(',',':'))
+                    # New page claims the revision so an old tab cannot overwrite it.
+                    db.execute("UPDATE voyagers SET state=?,revision=revision+1,response=?,last_order=NULL WHERE id=?",(state,json.dumps(dict(world=current)),player['id']))
+                boot = dict(phase=phase,hour=hour,id=player["id"],revision=player["revision"]+int(bool(state)),state=state)
                 if resume:
                     db.commit()
                     return self.reply(200,boot)
@@ -191,7 +262,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif data["revision"] != player["revision"]:
                     raise Conflict
                 else:
-                    body = synchronize(db,player,data,time.time())
+                    body = synchronize(db,player,data,now,self.server.simulator)
             db.commit()
         except Conflict:
             return self.reply(409,{"error":"État modifié"})
@@ -201,19 +272,40 @@ class Handler(BaseHTTPRequestHandler):
             db.close()
         self.reply(200,body,"text/html" if data is None else "application/json",issued)
 
-    def authorized(self):
+    def authorized(self,admin=False):
         supplied = self.headers.get("Authorization", "").encode("latin1")
-        if secrets.compare_digest(supplied, self.server.authorization):
+        expected=self.server.admin_auth if admin else self.server.authorization
+        if secrets.compare_digest(supplied,expected):
             return True
         self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="Archipel"')
+        self.send_header("WWW-Authenticate", 'Basic realm="Administration"' if admin else 'Basic realm="Archipel"')
         self.end_headers()
         return False
 
     def do_GET(self):
-        if not self.authorized():
-            return
         path = urlsplit(self.path).path
+        if not self.authorized(admin=path in ("/admin","/admin/state")):
+            return
+        if path=="/admin":
+            return self.reply(200,(ROOT/"multiplayer/admin.html").read_bytes(),"text/html")
+        if path=="/admin/state":
+            db=connect(self.server.database)
+            try:
+                db.execute("BEGIN")
+                now=time.time()
+                clock=db.execute("SELECT * FROM ocean").fetchone()
+                captains=[]
+                for row in db.execute("SELECT id,seen,state FROM voyagers WHERE state IS NOT NULL"):
+                    state=json.loads(row["state"])
+                    ship=state["ship"]
+                    captains.append(dict(id=row["id"],online=now-row["seen"]<7,
+                        x=ship["x"],y=ship["y"],target=ship.get("target"),shore=state.get("playerScene")))
+                names={'p0':'Port-Libre','p1':'Boisvert','p2':'Rochefer'}
+                ports={key:dict(name=names[key],x=x,y=y) for key,(x,y,_) in ocean.PORTS.items()}
+                stocks={port:dict(db.execute("SELECT substr(name,9),quantity FROM supplies WHERE name LIKE ?",(f'port:{port}:%',))) for port in ocean.PORTS}
+                return self.reply(200,dict(hour=clock["hour"],ports=ports,captains=captains,ships=json.loads(clock["ships"]),stocks=stocks))
+            finally:
+                db.close()
         if path == "/api/resume":
             return self.session(resume=True)
         if path == "/":
@@ -281,6 +373,14 @@ def make_server(address, database):
         raise ValueError("Invitation vide")
     server.authorization = b"Basic " + base64.b64encode(("capitaine:" + password).encode())
     server.simulator = passage.Simulator()
+    admin_key=Path(database).with_name("admin-invitation")
+    if not admin_key.exists():
+        with admin_key.open("x") as stream:
+            stream.write(secrets.token_urlsafe(24)+"\n")
+    secret=admin_key.read_text().strip()
+    if not secret:
+        raise ValueError("Secret administrateur vide")
+    server.admin_auth=b"Basic "+base64.b64encode(("admin:"+secret).encode())
     server.database = database
     return server
 

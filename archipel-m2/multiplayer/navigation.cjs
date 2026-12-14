@@ -4,15 +4,61 @@ const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const rules = fs.readFileSync(path.join(__dirname,'sailing.js'),'utf8');
-const simulate = new Function('W', 'seconds', 'phase', `
+const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   'use strict';
-  const scene=null;
+  const scene=W.playerScene || null;
   // Rendering, chart indexing and commits belong to the caller.
   function render(){}
   function save(){}
   function indexChartCell(){}
   ${rules}
   const hour = CONFIG.tickMs/1000;
+  if(command){
+    const ship=W.ship;
+    const reject=reason=>({world:W,phase,reason});
+    if(command.kind==='stop'){
+      voyageInterrupt('stopped');
+      ship.target=null;
+    }else if(command.kind==='course'){
+      if(scene||W.combat.stage==='engaged')return reject('Départ impossible ici.');
+      const id=command.id;
+      let target;
+      if(id){
+        const marker=[W.adventure.wreck,W.combat.target,...missionMapDestinations()].find(p=>p&&p.id===id);
+        const place=starters.find(p=>p.id===id)||marker||island(id);
+        if(!place||!Number.isFinite(place.x)||!Number.isFinite(place.y)||(!marker&&id!=='p0'&&!W.seen[id]))return reject('Destination inconnue.');
+        target={x:place.x,y:place.y};
+        if(place.port)target.portId=id;
+        if(place===W.adventure.wreck)target.adventureId=id;
+        if(place===W.combat.target)target.combatId=id;
+        if(command.route){
+          if(!place.port||W.voyage.stops[0]!==id)return reject('Étape inconnue.');
+          target.route=true;
+        }
+      }else{
+        if(!Number.isFinite(command.x)||!Number.isFinite(command.y))return reject('Coordonnées invalides.');
+        target={x:command.x,y:command.y,manual:true};
+        const distance=dist(ship,target);
+        if(!Number.isFinite(distance))return reject('Coordonnées hors limites.');
+        if(distance>240){
+          target.x=ship.x+240*(target.x-ship.x)/distance;
+          target.y=ship.y+240*(target.y-ship.y)/distance;
+        }
+      }
+      const capability=!id?NAV_CAPS.manual:id==='p0'?NAV_CAPS.home:NAV_CAPS.autoCourse;
+      const captain={...W.captain,currentTask:id&&id!=='p0'&&W.captain.role!=='rest'?W.captain.role:null};
+      const decision=evaluateCapability(capability,{actors:[captain,...members().map(m=>({...m,kind:'sailor'}))]});
+      if(!decision.allowed)return reject(decision.message);
+      if(id&&decision.actor)target.plottedBy=decision.actor.name;
+      ship.target=dist(ship,target)<.001?null:target;
+    }else return reject('Ordre inconnu.');
+  }
+  if(idle){
+    while(W.time<idle){
+      tick();
+      refreshMissionStates();
+    }
+  }
   let elapsed=0;
   while (W.ship.target && seconds-elapsed>1e-8 && W.combat.stage!=='engaged') {
     const dt = Math.min(.1,seconds-elapsed,hour-phase);
@@ -31,8 +77,8 @@ const simulate = new Function('W', 'seconds', 'phase', `
 const input=readline.createInterface({input:process.stdin,crlfDelay:Infinity});
 input.on('line',line=>{
   try {
-    const {world,seconds,phase}=JSON.parse(line);
-    console.log(JSON.stringify(simulate(world,seconds,phase)));
+    const {world,seconds,phase,idle,command}=JSON.parse(line);
+    console.log(JSON.stringify(simulate(world,seconds,phase,idle,command)));
   } catch(error) {
     console.error(error.stack);
     console.log(JSON.stringify({error:error.message}));

@@ -7,6 +7,10 @@
     root * /app/backend/public
     encode zstd gzip
     @home path / /port-libre.png
+    @monitor path /admin /admin/state
+    handle @monitor {
+        reverse_proxy m2:8080
+    }
     handle @home {
         root * /srv/accueil
         file_server

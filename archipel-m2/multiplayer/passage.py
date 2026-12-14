@@ -1,12 +1,11 @@
-"""Advance committed passages when a browser hands off or loses its heartbeat."""
+"""Advance passages against the persisted ocean clock, with or without connected clients."""
 import json
 import logging
-import math
 from pathlib import Path
 import subprocess
 import threading
 
-HEARTBEAT_GRACE = 3.5
+import ocean
 MAX_STEP = 60.0
 
 
@@ -22,8 +21,8 @@ class Simulator:
                 self.process.wait()
                 self.process = None
 
-    def advance(self, world, seconds, phase):
-        packet = json.dumps(dict(world=world, seconds=seconds, phase=phase), allow_nan=False)
+    def advance(self, world, seconds, phase, idle=False, command=None):
+        packet = json.dumps(dict(world=world, seconds=seconds, phase=phase, idle=idle, command=command), allow_nan=False)
         with self.lock:
             if not self.process or self.process.poll() is not None:
                 self.process = subprocess.Popen(
@@ -48,16 +47,17 @@ def initialize(db, now):
         AND json_type(state,'$.ship.target')='object' AND json_extract(state,'$.playerScene') IS NULL""", (now,))
 
 
+def clock(db,now):
+    row = db.execute("SELECT hour,updated FROM ocean").fetchone()
+    offset = now-row['updated']
+    return row['hour']+int(offset//ocean.INTERVAL),offset % ocean.INTERVAL
+
+
 def checkpoint(db, captain, world, data, now):
     if not world['ship'].get('target') or world.get('playerScene') or world['combat']['stage']=='engaged':
         db.execute('DELETE FROM passages WHERE captain=?', (captain,))
         return
-    for point in (world['ship'],world['ship']['target']):
-        if any(not math.isfinite(point[axis]) or abs(point[axis])>1e12 for axis in ('x','y')):
-            raise ValueError('Invalid coordinates')
-    phase = float(data.get('phase',0))
-    if not 0 <= phase < 4:
-        raise ValueError('Invalid hour phase')
+    _,phase = clock(db,now)
     db.execute('INSERT OR REPLACE INTO passages VALUES(?,?,?,?)',
                (captain, now, phase, int(data.get('detached') is True)))
 
@@ -66,13 +66,13 @@ def catch_up(db, captain, now, simulator, *, reconnect=False):
     row = db.execute("""SELECT p.*,v.state FROM passages p JOIN voyagers v ON p.captain=v.id
                         WHERE captain=?""",(captain,)).fetchone()
     if not row:
-        return
+        return False
     elapsed = now-row['checkpoint']
-    if elapsed<=0 or (not reconnect and not row['detached'] and elapsed<HEARTBEAT_GRACE):
-        return
+    if elapsed<=0:
+        return True
     world = json.loads(row['state'])
-    phase = row['phase']
-    # Stop at arrival. Extra time away does not charge a second voyage.
+    hour,phase = clock(db,row['checkpoint'])
+    world['time']=hour
     while elapsed>1e-8 and world['ship'].get('target') and world['combat']['stage']!='engaged':
         step=min(elapsed, MAX_STEP)
         result=simulator.advance(world,step,phase)
@@ -82,20 +82,19 @@ def catch_up(db, captain, now, simulator, *, reconnect=False):
             break
     ship=world['ship']
     presence=dict(id=captain,x=ship['x'],y=ship['y'],scene=None,pos=None)
-    db.execute("""UPDATE voyagers SET state=?,presence=?,revision=revision+1,
-               last_order=NULL,response=NULL WHERE id=?""",
+    # Simulation ticks are not player orders. Keep the last receipt for retries.
+    db.execute("UPDATE voyagers SET state=?,presence=? WHERE id=?",
                (json.dumps(world,separators=(',',':')),json.dumps(presence),captain))
     if not ship.get('target') or world['combat']['stage']=='engaged':
         db.execute('DELETE FROM passages WHERE captain=?',(captain,))
     else:
-        db.execute('UPDATE passages SET checkpoint=?,phase=?,detached=? WHERE captain=?',
-                   (now-elapsed,phase,int(not reconnect),captain))
+        db.execute('UPDATE passages SET checkpoint=?,phase=? WHERE captain=?',
+                   (now-elapsed,phase,captain))
+    return True
 
 
 def run_due(db, now, simulator):
-    due = db.execute("""SELECT captain FROM passages WHERE
-        checkpoint<=? OR (detached=1 AND checkpoint<=?)""",
-        (now-HEARTBEAT_GRACE,now-.5)).fetchall()
+    due = db.execute("SELECT captain FROM passages WHERE checkpoint<=?",(now-.5,)).fetchall()
     for row in due:
         try:
             catch_up(db,row[0],now,simulator)
