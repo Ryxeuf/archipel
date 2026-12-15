@@ -155,9 +155,10 @@ Le cycle B03 est fusionné (PR #3, 543dddd). Les règles de contribution sont al
 
 ## DevPilot — correction de robustesse des requêtes d'atlas (15 décembre 2026)
 
-## DevPilot — robustesse des ordres d'équipage (15 décembre 2026)
-Les collections d'ordres d'équipage manquantes ou malformées sont traitées comme une liste vide, les entrées mal formées sont ignorées sans mutation du monde. Les enveloppes d'ordre valides continuent de dispatcher dans l'ordre, avec les mêmes sémantiques d'équipage. Les tests n'ont pas été exécutés ici. Aucun changement de code métier ni de version/tag.
-
-Les requêtes d'atlas malformées (non-tableau ou contenant des éléments non-string) sont désormais traitées comme un tableau vide, préservant les validations existantes de coordonnées et rayon. Les requêtes valides sont toujours exécutées. Aucun test n'a été exécuté pour confirmer cette correction.
+Les collections de demandes atlas non-tableau sont traitées comme un tableau vide ; les éléments non-string sont ignorés sans perdre les demandes valides. Les validations de coordonnées et de rayon restent inchangées. PR #6 fusionnée ; contrôle atlas indépendant validé localement, puis intégré à la CI par la PR #7.
 
 15/12/2026 — Préparation qualification DevPilot : ajout d’un oracle indépendant sur les enveloppes d’ordres d’équipage du simulateur interne. Les collections invalides doivent être assimilées à une liste vide, les entrées mal formées ignorées sans mutation. Le serveur HTTP vérifie déjà le type de collection, mais le simulateur interne appelle directement perform sur ses éléments ; null peut provoquer une exception de déstructuration. Aucun changement de code métier dans cette préparation. Le nouvel oracle doit échouer sur la base de préparation jusqu’à la correction du candidat ; il sera ajouté au contrôle CI obligatoire après correction. L’oracle atlas précédemment validé est intégré à la CI existante. Les tests n’ont pas été exécutés ici. Pas de nouvelle version du jeu.
+
+## DevPilot — robustesse des ordres d'équipage (15 décembre 2026)
+
+PR #9 fusionnée par DevPilot après revue humaine et CI verte, merge 5da7505. Correction de navigation.cjs : collections d'ordres absentes ou non-tableau assimilées à une liste vide, enveloppes mal formées ignorées avant perform, ordre de dispatch valide préservé. Quatre checks indépendants PASS sur le run 19a39ee136244c5e96be392ad966b129 (crew, atlas, course, M2 regressions) ; 89,72 s, une tentative, sept appels d'inférence complets. CI m2-navigation SUCCESS sur b603ec6, 16 s. Le nouvel oracle teste les enveloppes invalides et les ordres sans effet, pas tous les ordres valides effectifs. Cette PR de clôture rétablit l'organisation de la trace documentaire et ajoute l'oracle crew à la CI obligatoire ; aucun nouveau changement de logique du jeu dans cette PR. Tests de cette PR non exécutés ici. Pas de nouvelle version du jeu introduite par cette PR documentaire/CI.
