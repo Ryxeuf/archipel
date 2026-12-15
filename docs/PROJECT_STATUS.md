@@ -142,3 +142,7 @@ Direction utilisateur : livrer un jeu simple et agréable en multijoueur avant e
 ## Ateliers de recentrage MVP (10 décembre 2026)
 
 [Cinq ateliers proposés](workshops/mvp-multiplayer/README.md), en complément des 75 ateliers historiques. Validation des arbitrages encore attendue ; aucune implémentation, recette ni stack serveur choisie. Version documentée v0.13.1 inchangée.
+
+## DevPilot — préparation de la recette générique B03 (15 décembre 2026)
+
+Ajout de deux scripts de réception indépendants, d'un workflow CI PR de navigation et d'une exception de contribution DevPilot dans AGENTS.md. L'issue #2 conserve son objectif métier de garde de coordonnées mais passe au registre générique. Aucun changement de logique du jeu ni de version/tag. La garde doit encore échouer sur la base non corrigée ; résultats effectifs non mesurés. Voir [spécification et historique](specs/DEVPILOT_B03_GENERIC.md).
