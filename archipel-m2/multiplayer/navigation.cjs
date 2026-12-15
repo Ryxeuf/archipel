@@ -76,6 +76,7 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
         }
       }else{
         if(!Number.isFinite(command.x)||!Number.isFinite(command.y))return reject('Coordonnées invalides.');
+        if(Math.abs(command.x)>Number.MAX_SAFE_INTEGER||Math.abs(command.y)>Number.MAX_SAFE_INTEGER)return reject('Coordonnées hors limites.');
         target={x:command.x,y:command.y,manual:true};
         const distance=dist(ship,target);
         if(!Number.isFinite(distance))return reject('Coordonnées hors limites.');
