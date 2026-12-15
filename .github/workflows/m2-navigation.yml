@@ -19,3 +19,5 @@ jobs:
         run: python3 -B archipel-m2/multiplayer/test_m2_regressions.py
       - name: Manual course magnitude guard
         run: python3 -B archipel-m2/multiplayer/test_course_guard.py
+      - name: Atlas request envelopes
+        run: python3 -B archipel-m2/multiplayer/test_atlas_requests.py
