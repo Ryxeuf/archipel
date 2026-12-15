@@ -284,3 +284,16 @@ Constat v0.13.1 : generate(cx,cy) impose 1 à 3 îles par chunk hors secteur ini
 | LAB-GEO | P0/P1 | Carte sans brouillard, graines, densités, distances, profondeur, habitats, prévisualisation des extensions ; inspection et simulation de rencontres, interventions administratives tracées. |
 
 Extensions indépendantes des versions logicielles. Préparer migration des sauvegardes et politique de frontières avant réalisation. Ne pas bloquer l'alpha sur le bestiaire avancé. Aucun code ni test modifié ; version jouable inchangée. Paramètres et priorités à arbitrer en atelier.
+
+## Backlog de livraison MVP — 15 décembre 2026
+
+DevPilot cycle nominal qualifié (PR #9 Archipel, PR #30 DevPilot), oracle crew en CI (#10). Audit statique sur 9a0541275bd19809f1b52d83e323d1654592ad56 : play.html M2.2.4c dispose déjà d'interpolation, échantillonnage positions, cache carte 250 ms, FPS HUD et RTT ; drawMap(true) reste appelé à chaque frame en mer, eau, marqueurs et labels sont redessinés ; test_motion.cjs repose sur DOM/canvas simulés, pas de mesure réelle du rendu. sailing.js generate impose 1–3 îles hors départ, reveal parcourt all(), atlas exécuté côté serveur via navigation.cjs et server.py. Ce sont des pistes, pas des goulots démontrés. Priorité utilisateur : fluidité puis monde serveur cohérent, préserver boucle MVP et anciennes conceptions. Tickets de cadrage non autorisés, pas de label ready avant oracle/politique revue. Aucun code ni test exécuté.
+
+- [MVP-PERF-01 — Navigation — instrumentation locale du rendu](https://github.com/Ryxeuf/archipel/issues/11)
+- [MVP-PERF-02 — Navigation — établir la référence navigateur réelle](https://github.com/Ryxeuf/archipel/issues/12)
+- [MVP-PERF-03 — Navigation — réduire le coût de rendu mesuré](https://github.com/Ryxeuf/archipel/issues/13)
+- [MVP-GEO-01 — Monde — audit de la génération et de l’autorité serveur M2.2.4](https://github.com/Ryxeuf/archipel/issues/14)
+- [MVP-GEO-02 — Monde — secteurs océaniques et archipels cohérents](https://github.com/Ryxeuf/archipel/issues/15)
+- [MVP-SIM-01 — Monde persistant — audit de la continuité sans joueur](https://github.com/Ryxeuf/archipel/issues/16)
+
+Ordre : PERF-01 → PERF-02 → PERF-03 (découpage selon mesures) ; GEO-01 en parallèle de cadrage, puis GEO-02 ; SIM-01 après GEO-01. Préserver la version et les sauvegardes jusqu'à arbitrage. Pas de changement de stack implicite. Ne pas confondre backlog GitHub avec file locale exécutable.
