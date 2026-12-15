@@ -50,7 +50,13 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   }
   if(command?.kind==='space')return {space:canStow('food',5)};
   if(command?.kind==='crew'){
-    for(const order of command.orders)perform(order);
+    const orders = Array.isArray(command.orders) ? command.orders : [];
+    for(const order of orders){
+      if (order === null || order === undefined) continue;
+      if (typeof order !== 'object' || Array.isArray(order)) continue;
+      if (typeof order.action !== 'string' || !Array.isArray(order.args)) continue;
+      perform(order);
+    }
     return {world:W,phase};
   }
   const hour = CONFIG.tickMs/1000;
