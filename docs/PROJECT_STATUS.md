@@ -145,4 +145,6 @@ Direction utilisateur : livrer un jeu simple et agréable en multijoueur avant e
 
 ## DevPilot — préparation de la recette générique B03 (15 décembre 2026)
 
+Ajout d'une vérification de la magnitude absolue des coordonnées manuelles pour éviter les erreurs de calcul à cause de valeurs au-delà de Number.MAX_SAFE_INTEGER. Les coordonnées fractionnaires valides restent acceptées. Aucun changement de logique du jeu ni de version/tag. Voir [spécification et historique](specs/DEVPILOT_B03_GENERIC.md).
+
 Ajout de deux scripts de réception indépendants, d'un workflow CI PR de navigation et d'une exception de contribution DevPilot dans AGENTS.md. L'issue #2 conserve son objectif métier de garde de coordonnées mais passe au registre générique. Aucun changement de logique du jeu ni de version/tag. La garde doit encore échouer sur la base non corrigée ; résultats effectifs non mesurés. Voir [spécification et historique](specs/DEVPILOT_B03_GENERIC.md).
