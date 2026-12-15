@@ -155,6 +155,9 @@ Le cycle B03 est fusionné (PR #3, 543dddd). Les règles de contribution sont al
 
 ## DevPilot — correction de robustesse des requêtes d'atlas (15 décembre 2026)
 
+## DevPilot — robustesse des ordres d'équipage (15 décembre 2026)
+Les collections d'ordres d'équipage manquantes ou malformées sont traitées comme une liste vide, les entrées mal formées sont ignorées sans mutation du monde. Les enveloppes d'ordre valides continuent de dispatcher dans l'ordre, avec les mêmes sémantiques d'équipage. Les tests n'ont pas été exécutés ici. Aucun changement de code métier ni de version/tag.
+
 Les requêtes d'atlas malformées (non-tableau ou contenant des éléments non-string) sont désormais traitées comme un tableau vide, préservant les validations existantes de coordonnées et rayon. Les requêtes valides sont toujours exécutées. Aucun test n'a été exécuté pour confirmer cette correction.
 
 15/12/2026 — Préparation qualification DevPilot : ajout d’un oracle indépendant sur les enveloppes d’ordres d’équipage du simulateur interne. Les collections invalides doivent être assimilées à une liste vide, les entrées mal formées ignorées sans mutation. Le serveur HTTP vérifie déjà le type de collection, mais le simulateur interne appelle directement perform sur ses éléments ; null peut provoquer une exception de déstructuration. Aucun changement de code métier dans cette préparation. Le nouvel oracle doit échouer sur la base de préparation jusqu’à la correction du candidat ; il sera ajouté au contrôle CI obligatoire après correction. L’oracle atlas précédemment validé est intégré à la CI existante. Les tests n’ont pas été exécutés ici. Pas de nouvelle version du jeu.
