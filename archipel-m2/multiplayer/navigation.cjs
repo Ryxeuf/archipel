@@ -22,7 +22,9 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
     }
     reveal();
     // Mission and treasure previews may request nearby sectors, never their contents.
-    for(const key of command.requests){
+    const requests = Array.isArray(command.requests) ? command.requests : [];
+    for(const key of requests){
+      if (typeof key !== 'string') continue;
       const [x,y]=key.split(',').map(Number);
       if(Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&key===x+','+y&&
          Math.abs(x-Math.floor(W.ship.x/SIZE))<=6&&Math.abs(y-Math.floor(W.ship.y/SIZE))<=6)
