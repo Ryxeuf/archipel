@@ -152,3 +152,7 @@ Ajout de deux scripts de réception indépendants, d'un workflow CI PR de naviga
 ## DevPilot — préparation de la recette de publication contrôlée (15 décembre 2026)
 
 Le cycle B03 est fusionné (PR #3, 543dddd). Les règles de contribution sont alignées sur le Ruleset Main actif. Un nouveau test indépendant, non encore intégré aux checks obligatoires, décrit la robustesse attendue du traitement des demandes de secteurs atlas malformées. Aucun code métier ni tag changé dans cette préparation ; test négatif attendu, non encore exécuté. Voir [spécification](specs/DEVPILOT_ATLAS_REQUESTS.md).
+
+## DevPilot — correction de robustesse des requêtes d'atlas (15 décembre 2026)
+
+Les requêtes d'atlas malformées (non-tableau ou contenant des éléments non-string) sont désormais traitées comme un tableau vide, préservant les validations existantes de coordonnées et rayon. Les requêtes valides sont toujours exécutées. Aucun test n'a été exécuté pour confirmer cette correction.
