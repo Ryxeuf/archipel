@@ -181,3 +181,8 @@ Ordre : PERF-01 → PERF-02 → PERF-03 (découpage selon mesures) ; GEO-01 en p
 ## 16 décembre 2026 · Préparation PERF-01A
 Le ticket #11 est conservé après échec. Squelette inactif et oracle indépendant
 ajoutés, échec négatif observé. Découpage et limites dans docs/specs/MVP-PERF-01-SPLIT.md.
+
+## 16 décembre · Audit GEO et SIM
+[Résultats et limites](specs/MVP-GEO-SIM-AUDIT.md) des tests de géographie,
+de ressources partagées et de reprise sans client. Six lieux non vus figurent
+dans le premier snapshot de la fixture. La visibilité reste à arbitrer.

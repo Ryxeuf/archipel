@@ -22,3 +22,5 @@ Chaque lot exige sa propre base, sa politique revue et ses contrôles protégés
 La modularisation ultérieure séparera rendu maritime, réseau, interface et CSS
 par étapes réversibles avec contrôle des sauvegardes et du déploiement.
 Aucune activation de ce module de préparation dans cette contribution.
+
+L'implémentation utilise un Map pour stocker les buffers de mesures avec une limite de 600 éléments par clé, en ignorant les valeurs négatives ou non finies.
