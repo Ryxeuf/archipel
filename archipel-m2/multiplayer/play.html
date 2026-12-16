@@ -5630,6 +5630,7 @@ async function samplePassage(){
     const reply=await fetch('/play/api/positions',{cache:'no-store',signal:AbortSignal.timeout(2500)});
     if(!reply.ok)throw Error('positions');
     const data=await reply.json(), now=performance.now();
+    if(perfProbe) perfProbe.record('positions_ms',now-start);
     if(epoch!==sampleEpoch||networkBusy||away||target!==W.ship.target)return;
     if(data.revision!==sharedSession.revision||data.age===null||data.age>2.5){
       requestCommit();return;
@@ -5692,6 +5693,13 @@ function reconcile(sent,current,accepted){
   return current;
 }
 function applyServerWorld(sent,result){
+  if(!perfProbe)return applyServerWorldCore(sent,result);
+  const t=performance.now();
+  const out=applyServerWorldCore(sent,result);
+  perfProbe.record('apply_snapshot_ms',performance.now()-t);
+  return out;
+}
+function applyServerWorldCore(sent,result){
   const before=displayedShip();
   const arrived=!!W.ship.target&&!result.world.ship.target&&!helm;
   const changedHour=W.time!==result.hour;
@@ -5791,6 +5799,7 @@ async function publishWorld(){
     }
     if(!reply.ok)throw Error('HTTP '+reply.status);
     const result=await reply.json();
+    if(perfProbe) perfProbe.record('sync_ms',performance.now()-sentAt);
     sharedSession.revision=result.revision;
     const sent=JSON.parse(retryPacket).world;
     retryPacket=null;
