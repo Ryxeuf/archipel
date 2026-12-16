@@ -61,3 +61,22 @@ le rattrapage de reconnexion a terminé le trajet et supprimé son échéance.
 La répétition au même instant conserve l'état. Horloge contrôlée et appels
 directs aux fonctions serveur. Redémarrage système, panne en transaction,
 horloge reculant et charge multijoueur prolongée restent à tester.
+
+## Expérience hors ligne #15 du 16 décembre 2026
+
+Le script test_geography_candidate.cjs réutilise le générateur réel et
+filtre les groupes côtiers de 2 × 2 par région de 4 × 4 avec un second tirage
+déterministe. La probabilité théorique de conserver un groupe est 60 %,
+soit une cible expérimentale de 15 % de secteurs côtiers hors exception
+initiale. Sur les coordonnées -32 à 31 incluses, premiers-vents conserve
+577 secteurs sur 4096, audit-alpha 553 et audit-beta 577. Cet échantillon
+ne garantit aucune densité hors de la zone mesurée.
+
+L’ordre inverse produit les mêmes résultats. Les contenus des secteurs
+retenus, y compris les identifiants, stocks et le départ, sont identiques
+à la v2. La simulation de chargement JSON sur une copie de carte partielle
+préserve le stock modifié et génère les secteurs manquants selon la v2.
+Les anciennes parties gardent donc leur générateur. Aucune conversion
+en place, aucune activation serveur. Supprimer des groupes rendrait
+certaines destinations historiques inaccessibles. La validation des
+distances et des contrats reste nécessaire avant tout usage en jeu.

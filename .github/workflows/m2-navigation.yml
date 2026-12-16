@@ -33,3 +33,7 @@ jobs:
         run: |
           python3 -B archipel-m2/multiplayer/test_perf_network.py
           python3 -B archipel-m2/multiplayer/test_perf_probe.py
+      - name: Geography order and offline migration experiment
+        run: |
+          node archipel-m2/multiplayer/test_geography_order.cjs
+          node archipel-m2/multiplayer/test_geography_candidate.cjs

@@ -194,3 +194,7 @@ La PR #28 active les mesures de rendu sur demande. Le test de reprise exclut les
 ### PERF-01D et E
 
 Diagnostic local repliable, export JSON et recette Chromium à deux clients. Commandes et limites dans docs/specs/MVP-PERF-01-SPLIT.md. Prochaine mesure avec --benchmark pour #12.
+
+### GEO-02 — expérience hors ligne
+
+Trois graines sur 4096 secteurs chacune et rechargement v2 vérifiés. Voir docs/specs/MVP-GEO-SIM-AUDIT.md. La production conserve la v2.
