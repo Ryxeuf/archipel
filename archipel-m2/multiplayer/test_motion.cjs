@@ -10,7 +10,7 @@ const mock=()=>new Proxy({clientWidth:400,clientHeight:460,children:[],dataset:{
 global.document=mock();document.body=mock();document.documentElement=mock();document.createElement=mock;document.getElementById=k=>nodes[k]??=mock();document.fullscreenElement=null;
 global.fetch=async()=>{throw Error()};
 let boot={id:1,revision:0,state:null,hour:0};
-const js=fs.readFileSync(process.argv[2]||'play.html','utf8').split('<script>')[1].split('</script>')[0].replace('/*__SAILING_RULES__*/',()=>fs.readFileSync('sailing.js','utf8')).replace('__ARCH_BOOT__',btoa(JSON.stringify(boot)));
+const js=fs.readFileSync(process.argv[2]||'play.html','utf8').split('<script>')[1].split('</script>')[0].replace('/*__PERF_COLLECTOR__*/',()=>fs.readFileSync('perf-probe.js','utf8')).replace('/*__SAILING_RULES__*/',()=>fs.readFileSync('sailing.js','utf8')).replace('__ARCH_BOOT__',btoa(JSON.stringify(boot)));
 global.Path2D=class{rect(){}};
 const result=eval(js+`;(()=>{
     const initial=W.ship.x;
