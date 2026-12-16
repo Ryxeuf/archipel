@@ -18,7 +18,7 @@ const result = eval(js + `;(()=>{
   if (!${enabled}) return typeof window.archipelPerf === 'undefined';
   const api = window.archipelPerf;
   if (!api) return null;
-  let clock = performance.now();
+  let clock = Math.ceil(performance.now());
   Object.defineProperty(performance,'now',{value:()=>clock, configurable:true});
   W.ship.target = {x:W.ship.x+500,y:W.ship.y,manual:true};
   api.reset();
@@ -28,8 +28,19 @@ const result = eval(js + `;(()=>{
   const resumed = api.report();
   for (let i=0; i<620; i++) frame(clock+=16);
   const full = api.report();
+  document.hidden=true;
+  frame(clock+=16);
+  document.hidden=false;
+  frame(clock+=64);
+  const afterHidden = api.report();
+  const target=W.ship.target;
+  W.ship.target=null;
+  frame(clock+=16);
+  W.ship.target=target;
+  frame(clock+=80);
+  const afterPause = api.report();
   api.reset();
-  return {initial,resumed,full,empty:api.report()};
+  return {initial,resumed,full,afterHidden,afterPause,empty:api.report()};
 })()`);
 if (!enabled) assert.equal(result,true);
 else {
@@ -43,6 +54,8 @@ else {
   assert.equal(full.metrics.frame_ms.mean,16);
   assert.equal(full.metrics.draw_map_ms.count,600);
   assert.equal(full.metrics.draw_map_ms.max,0);
+  assert.equal(result.afterHidden.metrics.frame_ms.max,16);
+  assert.equal(result.afterPause.metrics.frame_ms.max,16);
   for (const metric of Object.values(empty.metrics)) assert.equal(metric.count,0);
 }
 console.log('Render probe PASS',enabled);
