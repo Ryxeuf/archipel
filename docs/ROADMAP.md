@@ -302,3 +302,6 @@ Ordre : PERF-01 → PERF-02 → PERF-03 (découpage selon mesures) ; GEO-01 en p
 
 16 décembre 2026 · [PERF-01A à E](specs/MVP-PERF-01-SPLIT.md) avant la référence
 navigateur #12, puis optimisation mesurée #13. Aucun changement de gameplay.
+
+16 décembre · [Audit GEO et SIM](specs/MVP-GEO-SIM-AUDIT.md). Préserver la v2,
+clarifier la visibilité et comparer les variantes sur copies avant migration.
