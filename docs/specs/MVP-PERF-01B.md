@@ -17,3 +17,15 @@ perf=1 les fonctions reset et report, utiliser le collecteur dès l'initialisati
 Mesurer les intervalles réels en navigation visible, écarter première frame,
 reprise, pause et long intervalle, mesurer drawMap avec performance.now.
 Les synchronisations et le panneau de diagnostic restent réservés aux lots C et D.
+
+## Vérification complémentaire du 16 décembre
+
+Assemblage temporaire sous Bubblewrap du candidat A non publié
+55d5254ae3b981dfa8182c7f70e5c23586e544d2f890f973bfbed61c507ae7a9
+avec la préparation adfd454. La première projection à plat a échoué
+sur le chemin du fichier play.html. Après restauration de l'arborescence
+archipel-m2/multiplayer, succès du collecteur avec mesures répétées,
+des régressions M2, des ordres équipage, de l'atlas et du contrôle de cap.
+Le diagnostic désactivé passe. L'activation échoue au point prévu,
+avant l'implémentation B. Aucun changement de la preuve originale ni de
+sa politique. Aucune mesure Chromium dans cette étape.
