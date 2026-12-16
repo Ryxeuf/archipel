@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "checks": {
+    "reception-noscript": {
+      "script": "archipel-m2/multiplayer/test_reception_noscript.py",
+      "assertion": "Missing JavaScript fallback in play.html"
+    }
+  }
+}
