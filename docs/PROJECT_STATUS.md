@@ -198,3 +198,7 @@ Diagnostic local repliable, export JSON et recette Chromium à deux clients. Com
 ### GEO-02 — expérience hors ligne
 
 Trois graines sur 4096 secteurs chacune et rechargement v2 vérifiés. Voir docs/specs/MVP-GEO-SIM-AUDIT.md. La production conserve la v2.
+
+### Référence PERF-02
+
+Huit observations de 60 s consignées dans docs/specs/MVP-PERF-02.md avec les données par segment. Étape suivante pour #13, évaluer uniquement les chemins de dessin de l’eau.
