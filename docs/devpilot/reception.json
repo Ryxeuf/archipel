@@ -8,6 +8,18 @@
     "reception-accessibility": {
       "script": "archipel-m2/multiplayer/test_reception_accessibility.py",
       "assertion": "Missing accessible journal label in play.html"
+    },
+    "reception-queue-crew": {
+      "script": "archipel-m2/multiplayer/test_reception_queue_crew.py",
+      "assertion": "Missing DA06C crew accessible label"
+    },
+    "reception-queue-missions": {
+      "script": "archipel-m2/multiplayer/test_reception_queue_missions.py",
+      "assertion": "Missing DA06C missions accessible label"
+    },
+    "reception-queue-menu": {
+      "script": "archipel-m2/multiplayer/test_reception_queue_menu.py",
+      "assertion": "Missing DA06C menu accessible label"
     }
   }
 }
