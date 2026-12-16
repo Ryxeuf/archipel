@@ -46,3 +46,8 @@ concurrence entre deux joueurs. Avec --enabled, échec attendu sur la
 vérification de présence de l'API dès le premier format. À rejouer après
 intégration de B. Interface, export, comparaison de trafic et mesures
 de 60 secondes restent à qualifier. Aucun seuil FPS déduit de ce test.
+
+Après fusion du collecteur #27 et de l'audit #25, nettoyage des trois lignes
+vides avec espaces dans le module. Contrôle du collecteur ajouté à la CI
+et retrait des identifiants Git persistants du checkout. La consigne locale
+de livraison évolue à la demande du propriétaire selon AGENTS.md.

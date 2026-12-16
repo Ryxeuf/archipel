@@ -13,3 +13,14 @@
 ## Exception explicite — contributions DevPilot (15 décembre 2026)
 
 Les modifications proposées par DevPilot sont préparées sur des branches `devpilot/<run-id>` isolées et soumises à une pull request avec revue humaine. Ce processus respecte la règle générale de PR obligatoire. Les tests de réception, politiques locales, workflows CI et règles de protection sont administrés séparément de l'agent. Le push et la fusion automatiques restent interdits tant que les garde-fous et protections CI ne sont pas validés. Les règles de traçabilité et de versionnement restent applicables. Les commits de préparation des tests et documents par le mainteneur passent également par une PR. La règle historique de commit direct est remplacée par ce workflow protégé.
+
+## Livraison automatique DevPilot — 16 décembre 2026
+
+Décision explicite du propriétaire après validation du candidat #20.
+La revue humaine systématique est remplacée pour les tickets DevPilot
+autorisés localement par une vérification automatique du contrat, de la
+base, de la politique, du périmètre et des preuves de réception. Le service
+de confiance peut créer la PR et fusionner sur le commit exact après CI
+obligatoire réussie et vérification des protections. Le modèle isolé ne
+dispose d'aucun droit de publication. Les interdictions de modification
+des contrôles et les règles de traçabilité restent applicables.
