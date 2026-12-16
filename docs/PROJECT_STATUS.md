@@ -190,3 +190,7 @@ dans le premier snapshot de la fixture. La visibilité reste à arbitrer.
 ### Suivi performance #21 et #22
 
 La PR #28 active les mesures de rendu sur demande. Le test de reprise exclut les pauses courtes. Le scénario réseau de #22 distingue les réponses valides des erreurs HTTP et JSON.
+
+### PERF-01D et E
+
+Diagnostic local repliable, export JSON et recette Chromium à deux clients. Commandes et limites dans docs/specs/MVP-PERF-01-SPLIT.md. Prochaine mesure avec --benchmark pour #12.

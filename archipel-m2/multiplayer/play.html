@@ -5851,6 +5851,53 @@ document.addEventListener('visibilitychange',()=>{
   else resumePassage();
 });
 let lastFrame=performance.now(),lastHint=0;
+function createPerfPanel(api) {
+  const panel = document.createElement('details');
+  panel.id = 'perf-panel';
+  panel.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:9999;background:#102633f5;color:#edf8ec;padding:8px;border:1px solid #729594;border-radius:8px;font:12px/1.5 monospace;max-width:90vw;max-height:60vh;overflow:auto';
+  const summary = document.createElement('summary');
+  summary.style.cursor = 'pointer';
+  summary.textContent = 'Diagnostic en attente';
+  const stats = document.createElement('pre');
+  const reset = document.createElement('button');
+  reset.textContent = 'Remise à zéro';
+  reset.onclick = () => {
+    api.reset();
+    stats.textContent = '';
+    summary.textContent = 'Mesures effacées';
+  };
+  const save = document.createElement('button');
+  save.textContent = 'Exporter JSON';
+  save.onclick = () => {
+    const blob = new Blob([JSON.stringify(api.report(), null, 2)], {type:'application/json'});
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'archipel-perf.json';
+    try { link.click(); }
+    finally { setTimeout(() => URL.revokeObjectURL(link.href), 1000); }
+  };
+  panel.append(summary, stats, reset, save);
+  document.body.appendChild(panel);
+  const fmt = n => n == null ? '—' : n.toFixed(1);
+  let next = 0;
+  return now => {
+    if (now < next || !W) return;
+    next = now + 1000;
+    const {metrics, context} = api.report();
+    const frame = metrics.frame_ms;
+    summary.textContent = (frame.mean ? fmt(1000/frame.mean) : '—') + ' FPS · P95 ' + fmt(frame.p95) + ' ms';
+    if (!panel.open) return;
+    const rows = ['ms               moy.   P95     n'];
+    for (const [key,label] of Object.entries({frame_ms:'Image',draw_map_ms:'Carte',positions_ms:'Positions',sync_ms:'Synchro',apply_snapshot_ms:'Application'})) {
+      const m = metrics[key];
+      rows.push(label.padEnd(14) + fmt(m.mean).padStart(7) + fmt(m.p95).padStart(6) + String(m.count).padStart(6));
+    }
+    rows.push(context.canvas_width + ' × ' + context.canvas_height + ' px · ' + context.cells + ' cellules');
+    stats.textContent = rows.join('\n');
+  };
+}
+const updatePerfPanel = perfProbe ? createPerfPanel(window.archipelPerf) : null;
+
 function frame(now) {
   if (perfProbe) {
     const active = !away && W.ship.target && !scene && chartVisible() && document.hidden!==true;
@@ -5882,6 +5929,7 @@ function frame(now) {
     }
   }
   frameDeck(now,dt);
+  if (updatePerfPanel) updatePerfPanel(now);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);setInterval(()=>{if(!paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}},CONFIG.walkMs);

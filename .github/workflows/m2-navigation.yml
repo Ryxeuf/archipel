@@ -29,3 +29,7 @@ jobs:
         run: python3 -B archipel-m2/multiplayer/test_perf_collector.py
       - name: Active frame timings
         run: python3 -B archipel-m2/multiplayer/test_perf_render.py
+      - name: Network timings and full diagnostic contract
+        run: |
+          python3 -B archipel-m2/multiplayer/test_perf_network.py
+          python3 -B archipel-m2/multiplayer/test_perf_probe.py
