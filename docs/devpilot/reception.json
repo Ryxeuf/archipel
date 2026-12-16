@@ -4,6 +4,10 @@
     "reception-noscript": {
       "script": "archipel-m2/multiplayer/test_reception_noscript.py",
       "assertion": "Missing JavaScript fallback in play.html"
+    },
+    "reception-accessibility": {
+      "script": "archipel-m2/multiplayer/test_reception_accessibility.py",
+      "assertion": "Missing accessible journal label in play.html"
     }
   }
 }
