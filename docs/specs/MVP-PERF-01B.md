@@ -51,3 +51,9 @@ Après fusion du collecteur #27 et de l'audit #25, nettoyage des trois lignes
 vides avec espaces dans le module. Contrôle du collecteur ajouté à la CI
 et retrait des identifiants Git persistants du checkout. La consigne locale
 de livraison évolue à la demande du propriétaire selon AGENTS.md.
+
+Note d'implémentation : Les mesures sont activées uniquement avec perf=1.
+Le collecteur est initialisé dès le chargement. Les intervalles de frame
+et les temps de rendu sont enregistrés via performance.now(). Aucune
+allocation inutile en mode désactivé. Les données rapportées ne contiennent
+aucun identifiant personnel.
