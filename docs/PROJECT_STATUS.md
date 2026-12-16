@@ -177,3 +177,7 @@ DevPilot cycle nominal qualifié (PR #9 Archipel, PR #30 DevPilot), oracle crew 
 Ordre : PERF-01 → PERF-02 → PERF-03 (découpage selon mesures) ; GEO-01 en parallèle de cadrage, puis GEO-02 ; SIM-01 après GEO-01. Préserver la version et les sauvegardes jusqu'à arbitrage. Pas de changement de stack implicite. Ne pas confondre backlog GitHub avec file locale exécutable.
 
 15/12/2026 — Préparation PERF-01 (issue #11) : oracle indépendant test_perf_probe.py/.cjs, fondé sur le DOM/canvas simulé de test_motion. Contrat opt-in ?perf=1, window.archipelPerf.reset()/report(), rapport JSON v1 à cinq métriques bornées à 600 observations, contexte numérique sans session, compte 0/null pour absence de mesure. Le test négatif est attendu tant que l'API n'existe pas ; il n'entre pas encore dans la CI obligatoire. Le test simulé n'est pas une mesure de FPS réelle, et ne prouve pas l'instrumentation réseau positive ; recette navigateur et revue requises. Pas de changement du jeu, version ou sauvegarde. Aucun test exécuté ici.
+
+## 16 décembre 2026 · Préparation PERF-01A
+Le ticket #11 est conservé après échec. Squelette inactif et oracle indépendant
+ajoutés, échec négatif observé. Découpage et limites dans docs/specs/MVP-PERF-01-SPLIT.md.
