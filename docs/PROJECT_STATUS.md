@@ -186,3 +186,7 @@ ajoutés, échec négatif observé. Découpage et limites dans docs/specs/MVP-PE
 [Résultats et limites](specs/MVP-GEO-SIM-AUDIT.md) des tests de géographie,
 de ressources partagées et de reprise sans client. Six lieux non vus figurent
 dans le premier snapshot de la fixture. La visibilité reste à arbitrer.
+
+### Suivi performance #21 et #22
+
+La PR #28 active les mesures de rendu sur demande. Le test de reprise exclut les pauses courtes. Le scénario réseau de #22 distingue les réponses valides des erreurs HTTP et JSON.

@@ -77,8 +77,7 @@ def smoke(world,port,width,height,enabled):
             assert set(report)=={"metrics","context","capacity","version"}
             for key in ("frame_ms","draw_map_ms"):
                 assert 0<report["metrics"][key]["count"]<=600
-            js("window.archipelPerf.reset()")
-            assert js("return Object.values(window.archipelPerf.report().metrics).every(m=>m.count===0)")
+            assert js("window.archipelPerf.reset(); return Object.values(window.archipelPerf.report().metrics).every(m=>m.count===0)")
         print(json.dumps(result),flush=True)
     finally:
         request(sid,method="DELETE")

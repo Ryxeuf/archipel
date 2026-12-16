@@ -305,3 +305,7 @@ navigateur #12, puis optimisation mesurée #13. Aucun changement de gameplay.
 
 16 décembre · [Audit GEO et SIM](specs/MVP-GEO-SIM-AUDIT.md). Préserver la v2,
 clarifier la visibilité et comparer les variantes sur copies avant migration.
+
+### Suivi performance #21 et #22
+
+La PR #28 active les mesures de rendu sur demande. Le test de reprise exclut les pauses courtes. Le scénario réseau de #22 distingue les réponses valides des erreurs HTTP et JSON.
