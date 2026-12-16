@@ -3,7 +3,7 @@
 function createPerfProbe() {
   const names = ['apply_snapshot_ms','draw_map_ms','frame_ms','positions_ms','sync_ms'];
   const buffers = new Map(names.map(name => [name, []]));
-  
+
   return {
     record(name, ms) {
       if (!buffers.has(name)) return;
@@ -12,7 +12,7 @@ function createPerfProbe() {
       buf.push(ms);
       if (buf.length > 600) buf.shift();
     },
-    
+
     metrics() {
       const result = {};
       for (const [name, buf] of buffers.entries()) {
@@ -33,7 +33,7 @@ function createPerfProbe() {
       }
       return result;
     },
-    
+
     reset() {
       for (const buf of buffers.values()) buf.length = 0;
     }

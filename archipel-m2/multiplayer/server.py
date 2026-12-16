@@ -309,6 +309,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(200,boot)
                 encoded = base64.b64encode(json.dumps(boot).encode())
                 body = (ROOT / "multiplayer/play.html").read_bytes().replace(b"__ARCH_BOOT__",encoded)
+                body = body.replace(b"/*__PERF_COLLECTOR__*/",(ROOT / "multiplayer/perf-probe.js").read_bytes())
                 body = body.replace(b"/*__SAILING_RULES__*/",(ROOT / "multiplayer/sailing.js").read_bytes())
             else:
                 if not isinstance(data["order"],str):

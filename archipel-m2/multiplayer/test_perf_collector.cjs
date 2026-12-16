@@ -31,4 +31,9 @@ a.reset();
 for (const name of names) assert.deepEqual(metrics(a)[name], empty);
 a.record('sync_ms',0.25);
 assert.equal(metrics(a).sync_ms.p95,0.25);
+// Repeated samples count separately. Eviction follows arrival time, never magnitude.
+const repeated = create();
+repeated.record('frame_ms',9999);
+for (let i=0; i<600; i++) repeated.record('frame_ms',16);
+assert.deepEqual(metrics(repeated).frame_ms,{count:600,min:16,mean:16,p95:16,max:16});
 console.log('collector PASS');
