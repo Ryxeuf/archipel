@@ -18,7 +18,7 @@ function setRole(id,role){
 
 function crewLimit(){return fittingCrewLimit()}
 
-function trade(g,side){let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);}
+function trade(g,side){if(W.combat.stage==='engaged')return;let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);}
 
 function repair() {
   const ship=W.ship,cost=repairCost();
