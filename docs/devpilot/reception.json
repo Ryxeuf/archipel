@@ -20,6 +20,18 @@
     "reception-queue-menu": {
       "script": "archipel-m2/multiplayer/test_reception_queue_menu.py",
       "assertion": "Missing DA06C menu accessible label"
+    },
+    "reception-final-course-id": {
+      "script": "archipel-m2/multiplayer/test_reception_final_course_id.py",
+      "assertion": "Malformed destination identifier accepted"
+    },
+    "reception-final-route-manual": {
+      "script": "archipel-m2/multiplayer/test_reception_final_route_manual.py",
+      "assertion": "Manual course accepted as route step"
+    },
+    "reception-final-trade-combat": {
+      "script": "archipel-m2/multiplayer/test_reception_final_trade_combat.py",
+      "assertion": "Port trade allowed during combat"
     }
   }
 }
