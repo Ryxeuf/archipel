@@ -69,6 +69,7 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
     }else if(command.kind==='course'){
       if(scene||W.combat.stage==='engaged')return reject('Départ impossible ici.');
       const id=command.id;
+      if(id !== null && id !== undefined && typeof id !== 'string') return reject('Identifiants non textuels refusés.');
       let target;
       if(id){
         const marker=[W.adventure.wreck,W.combat.target,...missionMapDestinations()].find(p=>p&&p.id===id);
