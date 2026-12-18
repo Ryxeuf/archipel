@@ -32,6 +32,22 @@
     "reception-final-trade-combat": {
       "script": "archipel-m2/multiplayer/test_reception_final_trade_combat.py",
       "assertion": "Port trade allowed during combat"
+    },
+    "reception-da07-54": {
+      "script": "archipel-m2/multiplayer/test_reception_da07_54.py",
+      "assertion": "Missing dynamic HUD distance"
+    },
+    "reception-da07-55": {
+      "script": "archipel-m2/multiplayer/test_reception_da07_55.py",
+      "assertion": "Missing HUD food warning"
+    },
+    "reception-da07-56": {
+      "script": "archipel-m2/multiplayer/test_reception_da07_56.py",
+      "assertion": "Missing HUD free capacity"
+    },
+    "reception-da07-57": {
+      "script": "archipel-m2/multiplayer/test_reception_da07_57.py",
+      "assertion": "Player access still requires invitation"
     }
   }
 }
