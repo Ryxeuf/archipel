@@ -6,7 +6,8 @@
 :8080 {
     root * /app/backend/public
     encode zstd gzip
-    @home path / /port-libre.png
+    redir / /play 302
+    @home path /port-libre.png
     @monitor path /admin /admin/state
     handle @monitor {
         reverse_proxy m2:8080
