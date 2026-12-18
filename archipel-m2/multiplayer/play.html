@@ -2014,10 +2014,14 @@ function openPortActions() {
 
 function renderGameHud() {
   const s=W.ship;
-  $('playHud').innerHTML=[
+  const hudData = [
     ['Jour '+(1+Math.floor(W.time/24)),String(W.time%24).padStart(2,'0')+' h'+(paused?' · Pause':'')],
     ['Or',s.gold+' PO'],['Vivres',s.inv.food],['Coque',s.hp+' %']
-  ].map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('');
+  ];
+  if (s.target) {
+    hudData.push(['Distance',seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y))]);
+  }
+  $('playHud').innerHTML=hudData.map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('');
   $('playShip').setAttribute('aria-pressed',deckVisible() || deckChartVisible());
   $('playPause').textContent=paused?'Reprendre':'Mettre en pause';
   $('playPorts').setAttribute('aria-pressed',chartVisible() && !$('knownPorts').hidden);
