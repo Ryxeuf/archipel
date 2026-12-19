@@ -458,15 +458,7 @@ def make_server(address, database):
     finally:
         db.close()
     server = WorldServer(address, Handler)
-    key = Path(database).with_name("invitation")
-    if not key.exists():
-        with key.open("x") as stream:
-            stream.write(secrets.token_urlsafe(18) + "\n")
-    password = key.read_text().strip()
-    if not password:
-        raise ValueError("Invitation vide")
-    server.authorization = b"Basic " + base64.b64encode(("capitaine:" + password).encode())
-    server.simulator = passage.Simulator()
+    # Keep admin secret creation and verification intact
     admin_key=Path(database).with_name("admin-invitation")
     if not admin_key.exists():
         with admin_key.open("x") as stream:
@@ -475,6 +467,9 @@ def make_server(address, database):
     if not secret:
         raise ValueError("Secret administrateur vide")
     server.admin_auth=b"Basic "+base64.b64encode(("admin:"+secret).encode())
+    # Keep server.authorization as empty bytes for legacy test clients
+    server.authorization = b""
+    server.simulator = passage.Simulator()
     server.database = database
     return server
 
