@@ -4629,7 +4629,7 @@ function renderMarketEconomy(port) {
     <div><h3>Production</h3><p>${esc(NAMES[production]||'—')} · +${profile.output} / ${ECONOMY.interval} h<br>
       <small>Cible de production · ${profile.targets[production]} u</small></p></div>
     <div><h3>Besoins</h3><p>${needs.length?needs.map(good=>
-      esc(NAMES[good])+' · '+port.stock[good]+'/'+profile.targets[good]+' en stock').join('<br>')
+      esc(NAMES[good])+' · '+port.stock[good]+'/'+profile.targets[good]+' en stock · manque '+(profile.targets[good]-port.stock[good])+' u').join('<br>')
       :'Stocks d’importation au niveau attendu.'}</p></div>
     <div><h3>Arrivages</h3>${incoming.length?'<ul>'+incoming.slice(0,4).map(({ship,speed})=>
       '<li>'+esc(ship.name)+' · '+ship.qty+' '+esc(NAMES[ship.goods].toLowerCase())+
