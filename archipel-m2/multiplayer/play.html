@@ -4306,7 +4306,7 @@ function expeditionMetrics(estimate,advanced) {
     [advanced?'Temps de mer':'Durée à vitesse actuelle',seaTime(estimate.seconds)],
     ['Vitesse actuelle',seaNumber.format(navigationSpeed())+' u/s'],['Coque',ship.hp+' %'],
     ['Modèle',hullModel(ship).label],
-    ['Équipage',ship.crew?'Capitaine + '+ship.crew+' marin'+(ship.crew>1?'s':''):'Capitaine seul'],['Cale',load()+' / '+capacity()+' u'],
+    ['Équipage',ship.crew?'Capitaine + '+ship.crew+' marin'+(ship.crew>1?'s':''):'Capitaine seul'],['Personnes à bord',(ship.crew+1)+' personnes'],['Cale',load()+' / '+capacity()+' u'],
     ['Vivres à bord',ship.inv.food+(fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':'')],
     ['Consommation',seaNumber.format(consumption)+' '+(consumption===1?'vivre':'vivres')+' / j'],
     ['Trésorerie',ship.gold+' PO']
