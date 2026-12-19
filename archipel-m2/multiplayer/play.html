@@ -4631,7 +4631,7 @@ function renderMarketEconomy(port) {
     <div><h3>Besoins</h3><p>${needs.length?needs.map(good=>
       esc(NAMES[good])+' · '+port.stock[good]+'/'+profile.targets[good]+' en stock · manque '+(profile.targets[good]-port.stock[good])+' u').join('<br>')
       :'Stocks d’importation au niveau attendu.'}</p></div>
-    <div><h3>Arrivages</h3>${incoming.length?'<ul>'+incoming.slice(0,4).map(({ship,speed})=>
+    <div><h3>Arrivages${incoming.length?' · '+incoming.reduce((sum,item)=>sum+item.ship.qty,0)+' u en approche':''}</h3>${incoming.length?'<ul>'+incoming.slice(0,4).map(({ship,speed})=>
       '<li>'+esc(ship.name)+' · '+ship.qty+' '+esc(NAMES[ship.goods].toLowerCase())+
       ' · '+seaDuration(dist(ship,port)/speed)+'<small>'+esc(merchantSourceLabel(ship.origin||ship.fromId))+'</small></li>'
     ).join('')+'</ul>':'<p>Aucun navire chargé en approche.</p>'}
