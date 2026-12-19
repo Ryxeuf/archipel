@@ -4672,7 +4672,7 @@ function renderTradeBook() {
   const best=bestObservedTrade(observed);
   const summary=$('tradeBookOpportunity');
   summary.textContent=best
-    ? 'Écart brut relevé · '+best.source.port.name+' → '+best.destination.port.name+' · +'+best.margin+' PO/u'
+    ? 'Écart brut relevé · '+best.source.port.name+' → '+best.destination.port.name+' · +'+best.margin+' PO/u · +'+(best.margin*5)+' PO pour 5 u'
     : observed.length<2?'Relevez deux marchés pour comparer les prix.':'Aucun écart positif sur les relevés de cette marchandise.';
   $('tradeBookBack').hidden=!servicePort();
   $('tradeBookDialog').scrollTop=scroll;
