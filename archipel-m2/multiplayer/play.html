@@ -4665,7 +4665,7 @@ function renderTradeBook() {
       <div class="trade-market-title"><b>${esc(port.name)}</b><small>Production · ${esc(NAMES[marketProfile(port).production]||'—')}</small></div>
       ${quote?`<div class="trade-quote"><span><small>Achat</small><b data-trade-price="buy">${quote.buy} PO</b></span>
         <span><small>Vente</small><b data-trade-price="sell">${quote.sell} PO</b></span>
-        <span><small>Stock</small><b>${quote.stock} u</b></span></div>
+        <span><small>Stock</small><b>${quote.stock===0?' · Rupture':quote.stock<5?' · Lot incomplet':''}${quote.stock} u</b></span></div>
         <small class="trade-observation-date" data-observed-at="${quote.t}">Relevé ${timeInLog(quote.t)} · il y a ${Math.max(0,Math.floor(W.time-quote.t))} h</small>`
         :'<small class="trade-observation-date">Ouvrez le marché local pour relever ses prix.</small>'}
     </li>`).join('');
