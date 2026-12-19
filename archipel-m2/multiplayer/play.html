@@ -4314,7 +4314,7 @@ function expeditionMetrics(estimate,advanced) {
       ['Vivres consommés en route',estimate.foodUsed+' · '+estimate.fishCaught+' pêchés'],
       ['Soldes en route',estimate.wages+' PO'+(estimate.unpaidWages?' · '+estimate.unpaidWages+' PO impayés':'')]
     );
-    if(estimate.weather.length)values.push(['Météo prévue',estimate.weather.map(item=>item.label).join(' → ')]);
+    if(estimate.unpaidWages>0)values.push(['Alerte solde',estimate.unpaidWages+' PO à prévoir']);if(estimate.weather.length)values.push(['Météo prévue',estimate.weather.map(item=>item.label).join(' → ')]);
   }
   section.replaceChildren(...values.map(([label,value])=>{
     const item=document.createElement('div'), term=document.createElement('dt'), data=document.createElement('dd');
