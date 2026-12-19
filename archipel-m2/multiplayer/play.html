@@ -2014,9 +2014,20 @@ function openPortActions() {
 
 function renderGameHud() {
   const s=W.ship;
+  // Calculate raw hours for food autonomy
+  const rawHours = (s.inv.food * CONFIG.foodPersonHours - (s.foodHours || 0)) / (1 + s.crew);
+  
+  // Determine food warning based on raw hours
+  let foodWarning = '';
+  if (rawHours > 0 && rawHours <= 24) {
+    foodWarning = 'Vivres faibles';
+  } else if (rawHours <= 0) {
+    foodWarning = 'Vivres épuisés';
+  }
+  
   const hudData = [
     ['Jour '+(1+Math.floor(W.time/24)),String(W.time%24).padStart(2,'0')+' h'+(paused?' · Pause':'')],
-    ['Or',s.gold+' PO'],['Vivres',s.inv.food],['Coque',s.hp+' %']
+    ['Or',s.gold+' PO'],['Vivres',s.inv.food + (foodWarning ? ' · ' + foodWarning : '')],['Coque',s.hp+' %']
   ];
   if (s.target) {
     hudData.push(['Distance',seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y))]);
