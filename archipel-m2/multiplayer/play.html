@@ -4295,7 +4295,7 @@ function fillVoyageSelect(choices,mission) {
 function expeditionMetrics(estimate,advanced) {
   const ship=W.ship, section=$('expeditionMetrics');
   const consumption=(ship.crew+1)*DAY_HOURS/CONFIG.foodPersonHours;
-  const values=[
+  const values=[['Place libre',Math.max(0,capacity()-load())+' u'],
     ['Distance restante',seaDistance(estimate.distance)],
     [advanced?'Temps de mer':'Durée à vitesse actuelle',seaTime(estimate.seconds)],
     ['Vitesse actuelle',seaNumber.format(navigationSpeed())+' u/s'],['Coque',ship.hp+' %'],
