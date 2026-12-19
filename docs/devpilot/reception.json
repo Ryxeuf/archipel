@@ -48,6 +48,46 @@
     "reception-da07-57": {
       "script": "archipel-m2/multiplayer/test_reception_da07_57.py",
       "assertion": "Player access still requires invitation"
+    },
+    "reception-da08-01": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_01.py",
+      "assertion": "DA08-001 missing behavior"
+    },
+    "reception-da08-02": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_02.py",
+      "assertion": "DA08-002 missing behavior"
+    },
+    "reception-da08-03": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_03.py",
+      "assertion": "DA08-003 missing behavior"
+    },
+    "reception-da08-04": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_04.py",
+      "assertion": "DA08-004 missing behavior"
+    },
+    "reception-da08-05": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_05.py",
+      "assertion": "DA08-005 missing behavior"
+    },
+    "reception-da08-06": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_06.py",
+      "assertion": "DA08-006 missing behavior"
+    },
+    "reception-da08-07": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_07.py",
+      "assertion": "DA08-007 missing behavior"
+    },
+    "reception-da08-08": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_08.py",
+      "assertion": "DA08-008 missing behavior"
+    },
+    "reception-da08-09": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_09.py",
+      "assertion": "DA08-009 missing behavior"
+    },
+    "reception-da08-10": {
+      "script": "archipel-m2/multiplayer/test_reception_da08_10.py",
+      "assertion": "DA08-010 missing behavior"
     }
   }
 }
