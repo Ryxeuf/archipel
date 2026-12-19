@@ -70,10 +70,10 @@ body[data-mode="play"] #playShell {
 .game-brand strong { display:block; font:bold 25px/1 Georgia,serif; color:#f0cc8a; }
 .game-brand small { font-size:11px; color:#c6bb9f; }
 .game-crest { display:grid; place-items:center; width:34px; height:34px; border:1px solid #9a7a4d; border-radius:50%; font-size:21px; color:#edc583; }
-.game-hud { display:flex; gap:clamp(8px,2.4vw,25px); align-items:center; }
+.game-hud { display:flex; gap:clamp(8px,2.4vw,25px); align-items:center; flex-wrap: wrap; }
 .game-hud div { min-width:0; }
 .game-hud small { display:block; font-size:11px; color:#bac9cb; }
-.game-hud b { display:block; white-space:nowrap; font-size:14px; color:#f4dfb8; font-variant-numeric:tabular-nums; }
+.game-hud b { display:block; white-space:nowrap; font-size:14px; color:#f4dfb8; font-variant-numeric:tabular-nums; word-wrap: break-word; }
 #playFullscreen { font-size:21px; line-height:1; min-width:44px; min-height:42px; }
 #playFeedback { position:absolute; z-index:2; right:12px; top:57px; background:#172f3c; border:1px solid var(--game-line); border-radius:6px; margin:0; padding:8px; max-width:calc(100% - 24px); }
 #playSceneMount { min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; }
@@ -2032,6 +2032,8 @@ function renderGameHud() {
   if (s.target) {
     hudData.push(['Distance',seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y))]);
   }
+  const usedCargo=load(), maxCargo=capacity(), freeCargo=Math.max(0,maxCargo-usedCargo);
+  hudData.push(['Cale',usedCargo+'/'+maxCargo+' · '+(freeCargo ? freeCargo+' u libres' : 'Cale pleine')]);
   $('playHud').innerHTML=hudData.map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('');
   $('playShip').setAttribute('aria-pressed',deckVisible() || deckChartVisible());
   $('playPause').textContent=paused?'Reprendre':'Mettre en pause';
