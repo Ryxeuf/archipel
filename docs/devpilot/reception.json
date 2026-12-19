@@ -88,6 +88,46 @@
     "reception-da08-10": {
       "script": "archipel-m2/multiplayer/test_reception_da08_10.py",
       "assertion": "DA08-010 missing behavior"
+    },
+    "reception-da09-01": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_01.py",
+      "assertion": "DA09-001 missing behavior"
+    },
+    "reception-da09-02": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_02.py",
+      "assertion": "DA09-002 missing behavior"
+    },
+    "reception-da09-03": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_03.py",
+      "assertion": "DA09-003 missing behavior"
+    },
+    "reception-da09-04": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_04.py",
+      "assertion": "DA09-004 missing behavior"
+    },
+    "reception-da09-05": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_05.py",
+      "assertion": "DA09-005 missing behavior"
+    },
+    "reception-da09-06": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_06.py",
+      "assertion": "DA09-006 missing behavior"
+    },
+    "reception-da09-07": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_07.py",
+      "assertion": "DA09-007 missing behavior"
+    },
+    "reception-da09-08": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_08.py",
+      "assertion": "DA09-008 missing behavior"
+    },
+    "reception-da09-09": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_09.py",
+      "assertion": "DA09-009 missing behavior"
+    },
+    "reception-da09-10": {
+      "script": "archipel-m2/multiplayer/test_reception_da09_10.py",
+      "assertion": "DA09-010 missing behavior"
     }
   }
 }
