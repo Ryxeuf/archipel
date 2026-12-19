@@ -2027,7 +2027,7 @@ function renderGameHud() {
   
   const hudData = [
     ['Jour '+(1+Math.floor(W.time/24)),String(W.time%24).padStart(2,'0')+' h'+(paused?' · Pause':'')],
-    ['Or',s.gold+' PO'],['Vivres',s.inv.food + (foodWarning ? ' · ' + foodWarning : '')],['Coque',s.hp+' %']
+    ['Or',s.gold+' PO'],['Vivres',s.inv.food + (foodWarning ? ' · ' + foodWarning : '')],['Coque',s.hp+' %'+(s.hp<=25?' · Coque critique':s.hp<=50?' · Coque endommagée':'')]
   ];
   if (s.target) {
     hudData.push(['Distance',seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y))]);
