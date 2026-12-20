@@ -1,0 +1,6 @@
+{
+  "108": "Personnes à bord is the total including the captain. Équipage is a separate description of sailors. Keep the two labels and their distinct meanings in both display modes.",
+  "119": "Positions and distances use game map units. The final manual target can be closer than the requested coordinates. Named and manual courses share the same progress semantics. Show distance traveled as a percentage, alongside ETA in seconds.",
+  "120": "W.time and target.departureHour are absolute game hours, including across midnight. At hour 30 a departure at 23 gives 7 h, a departure at 0 gives 30 h and a departure at 35 gives 0 h. Show zero explicitly. ETA is a separate display in seconds.",
+  "repair": "W.time and target.departureHour are absolute game hours, including across midnight. At hour 30 a departure at 23 gives 7 h, a departure at 0 gives 30 h and a departure at 35 gives 0 h. Show zero explicitly. ETA is a separate display in seconds."
+}
