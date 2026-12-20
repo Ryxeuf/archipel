@@ -128,6 +128,22 @@
     "reception-da09-10": {
       "script": "archipel-m2/multiplayer/test_reception_da09_10.py",
       "assertion": "DA09-010 missing behavior"
+    },
+    "reception-da12-01": {
+      "script": "archipel-m2/multiplayer/test_reception_da12_01.py",
+      "assertion": "DA12-001 missing behavior"
+    },
+    "reception-da12-02": {
+      "script": "archipel-m2/multiplayer/test_reception_da12_02.py",
+      "assertion": "DA12-002 missing behavior"
+    },
+    "reception-da12-03": {
+      "script": "archipel-m2/multiplayer/test_reception_da12_03.py",
+      "assertion": "DA12-003 missing behavior"
+    },
+    "reception-da12-04": {
+      "script": "archipel-m2/multiplayer/test_reception_da12_04.py",
+      "assertion": "DA12-004 missing behavior"
     }
   }
 }
