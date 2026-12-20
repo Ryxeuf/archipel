@@ -4313,11 +4313,18 @@ function expeditionMetrics(estimate,advanced) {
   ];
   if(advanced) {
     const days=estimate.autonomyHours===null?'Plus d’un an':seaNumber.format(estimate.autonomyHours/DAY_HOURS)+' j';
+    // Calculate net food variation during the crossing
+    const netVariation = ship.inv.food - estimate.foodUsed + estimate.fishCaught - ship.inv.food;
+    let variationLabel = '0 u';
+    if (netVariation > 0) variationLabel = '+' + netVariation + ' u';
+    else if (netVariation < 0) variationLabel = netVariation + ' u';
+    
     values.push(
       ['Vivres à l’arrivée',Math.max(0,ship.inv.food-estimate.foodUsed+estimate.fishCaught)+' u'],['Pêche estimée sur 24 h',estimate.dailyFishing+' vivres'],
       ['Autonomie alimentaire',days],
       ['Entretien estimé',estimate.woodUsed+' bois · +'+estimate.repairAmount+' % coque'],
       ['Vivres consommés en route',estimate.foodUsed+' · '+estimate.fishCaught+' pêchés'],
+      ['Bilan vivres',variationLabel],
       ['Soldes en route',estimate.wages+' PO'+(estimate.unpaidWages?' · '+estimate.unpaidWages+' PO impayés':'')]
     );
     if(estimate.unpaidWages>0)values.push(['Alerte solde',estimate.unpaidWages+' PO à prévoir']);if(estimate.weather.length)values.push(['Météo prévue',estimate.weather.map(item=>item.label).join(' → ')]);
