@@ -4696,7 +4696,7 @@ function renderTradeBook() {
       ${quote?`<div class="trade-quote"><span><small>Achat</small><b data-trade-price="buy">${quote.buy} PO</b></span>
         <span><small>Vente</small><b data-trade-price="sell">${quote.sell} PO</b></span>
         <span><small>Stock</small><b>${quote.stock<5?quote.stock+' u · '+ (quote.stock===0?'Rupture':'Lot incomplet'):quote.stock+' u · '+Math.floor(quote.stock/5)+(Math.floor(quote.stock/5)===1?' lot complet':' lots complets')}</b></span></div>
-        <small class="trade-observation-date" data-observed-at="${quote.t}">Relevé ${timeInLog(quote.t)} · il y a ${Math.max(0,Math.floor(W.time-quote.t))} h</small>`
+        <small class="trade-observation-date" data-observed-at="${quote.t}">Relevé ${timeInLog(quote.t)} · il y a ${Math.max(0,Math.floor(W.time-quote.t))} h${Math.floor(W.time-quote.t)>=24?' · Prix à actualiser':''}</small>`
         :'<small class="trade-observation-date">Ouvrez le marché local pour relever ses prix.</small>'}
     </li>`).join('');
   const best=bestObservedTrade(observed);
