@@ -4323,6 +4323,7 @@ function expeditionMetrics(estimate,advanced) {
       ['Vivres à l’arrivée',Math.max(0,ship.inv.food-estimate.foodUsed+estimate.fishCaught)+' u'],['Pêche estimée sur 24 h',estimate.dailyFishing+' vivres'],
       ['Autonomie alimentaire',days],
       ['Entretien estimé',estimate.woodUsed+' bois · +'+estimate.repairAmount+' % coque'],
+      ['Coque après entretien',Math.min(100,ship.hp+estimate.repairAmount)+' %'],
       ['Vivres consommés en route',estimate.foodUsed+' · '+estimate.fishCaught+' pêchés'],
       ['Bilan vivres',variationLabel],
       ['Soldes en route',estimate.wages+' PO'+(estimate.unpaidWages?' · '+estimate.unpaidWages+' PO impayés':'')]
