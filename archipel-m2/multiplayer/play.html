@@ -1560,8 +1560,18 @@ function sailingStatus() {
   if (!target) return p ? (p.port ? 'À quai · ' : 'Au mouillage · ') + p.name : 'En mer';
   const destination = target.portId ? island(target.portId) : target.combatId ? combatPlace(target.combatId)
     : target.adventureId && adventurePlace(target.adventureId);
+  
+  // Calculate progress percentage if initialDistance is set
+  let progressText = '';
+  if (target.initialDistance && target.initialDistance > 0) {
+    const distanceRemaining = dist(ship, target);
+    const progressPercent = Math.round(100 - (distanceRemaining / target.initialDistance) * 100);
+    const boundedProgress = Math.max(0, Math.min(100, progressPercent));
+    progressText = ' · Trajet ' + boundedProgress + ' %';
+  }
+  
   return (destination ? 'Cap sur ' + destination.name : target.manual?'Cap manuel':'Navigation en cours') +
-    ' · ' + Math.ceil(dist(ship, target) / navigationSpeed()) + ' s';
+    ' · ' + Math.ceil(dist(ship, target) / navigationSpeed()) + ' s' + progressText;
 }
 
 function updateCoastalPassage() {

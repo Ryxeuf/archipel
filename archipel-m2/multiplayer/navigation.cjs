@@ -76,6 +76,9 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
         const place=starters.find(p=>p.id===id)||marker||island(id);
         if(!place||!Number.isFinite(place.x)||!Number.isFinite(place.y)||(!marker&&id!=='p0'&&!W.seen[id]))return reject('Destination inconnue.');
         target={x:place.x,y:place.y};
+        // Store initial distance for named destinations
+        const distance=dist(ship,target);
+        target.initialDistance = distance;
         if(place.port)target.portId=id;
         if(place===W.adventure.wreck)target.adventureId=id;
         if(place===W.combat.target)target.combatId=id;
@@ -90,9 +93,14 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
         target={x:command.x,y:command.y,manual:true};
         const distance=dist(ship,target);
         if(!Number.isFinite(distance))return reject('Coordonnées hors limites.');
+        // Store initial distance before limiting
         if(distance>240){
+          // Store the clipped distance as initialDistance for progress calculation
+          target.initialDistance = 240;
           target.x=ship.x+240*(target.x-ship.x)/distance;
           target.y=ship.y+240*(target.y-ship.y)/distance;
+        } else {
+          target.initialDistance = distance;
         }
       }
       const capability=!id?NAV_CAPS.manual:id==='p0'?NAV_CAPS.home:NAV_CAPS.autoCourse;
