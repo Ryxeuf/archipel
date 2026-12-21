@@ -26,8 +26,8 @@ restent à éprouver. Aucun chantier distant en cours déduit des seules issues 
 
 | Ordre | Référence | Priorité | Taille | Gain attendu | Dépendance |
 |---|---|---|---|---|---|
-| 1 | MVP-07 · marché commun | P0 | M | Correctif proposé, régressions HTTP validées | Aucune |
-| 2 | MVP-06 · reprise | P0 | M | Retrouver son bateau et ses acquis après coupure | Scénarios du 1 |
+| 1 | MVP-07 · marché commun | P0 | M | Fusionné (#124), marché atomique | Aucune |
+| 2 | MVP-06 · reprise | P0 | M | Correctif proposé, régressions de reprise | Scénarios du 1 |
 | 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Contrat compréhensible, payé une fois | 1 et 2 |
 | 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Garder la surprise de la découverte | Préserver les repères du 3 |
 | 5 | MVP-PERF-03 · #13 | P1 | M | Lire et corriger son cap sans saccade | Référence #12 et parcours stabilisé |
@@ -62,16 +62,30 @@ pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complèten
 
 ### 2 · MVP-06 — Revenir après une coupure
 
-- **Point de départ.** Reçu du dernier ordre et trajet persisté. `/api/resume` change
-  la révision. La perte d'une réponse juste avant la mise en veille reste à tester.
-- **Portée.** `play.html:publishWorld/resumePassage`, `server.py:session`, `passage.py`.
-  Conserver le cookie et un seul onglet actif. Exclure comptes et transfert d'appareil.
-- **Réception.** Après perte de réponse puis reprise, retrouver le même capitaine,
-  le dernier achat confirmé, la position du serveur et les découvertes. Pas de second
-  paiement ou de retour au départ. L'ancien onglet ne remplace pas l'état plus récent.
-- **Tests.** Étendre `test_positions.py`, `test_offline_restart.py` et le test d'échange.
-  Couper avant puis après validation, réouvrir SQLite et Node, rejouer à heure égale.
-  Essayer l'arrière-plan en mer et au port en navigateur.
+- **Anomalies reproduites.** Le retour au premier plan appelait `/api/resume`
+  avant le rejeu : achat interrompu avant émission perdu. Un 409 en mer pouvait
+  réclamer à nouveau la session ; à quai il imposait un rechargement. La reprise
+  HTTP pouvait aussi montrer un stock commun périmé.
+- **Correction.** Le retour au premier plan rejoue d'abord le paquet original
+  (même identifiant et révision), puis synchronise la position courante. Une
+  coupure conserve le paquet en mémoire, avec délai maximal de requête et
+  nouvelle tentative au rythme de la boucle existante. Le navigateur avertit le
+  joueur. Un 409 suspend les écritures et propose une reprise explicite dans cet
+  onglet, sans recharger la page. Une ouverture de page ou reprise explicite
+  réattribue la révision et lit les stocks/PNJ actuels dans la transaction SQLite.
+  Le reçu du dernier ordre ne vaut que pour sa révision d'origine.
+- **Tests.** `test_client.cjs` coupe avant émission et après validation, vérifie
+  les soldes, le retour au premier plan, le conflit et la reprise explicite.
+  `test_exchange_http.py` vérifie les reçus après redémarrage SQLite/Node,
+  le marché actuel, les répétitions à heure égale et deux ordres concurrents
+  du même capitaine. `test_offline_restart.py` fixe l'horloge et vérifie le
+  rattrapage de la traversée. `test_perf_chromium.py` vérifie les interruptions
+  au port et l'actualisation en mer sur bureau et format étroit.
+- **Limites.** Le cookie demeure l'identité. Une fermeture complète avant
+  validation serveur abandonne l'ordre non confirmé ; aucune tentative nouvelle
+  n'est créée automatiquement au redémarrage de la page. Le dernier ordre
+  confirmé et sa progression restent en SQLite. Pas de transfert d'appareil,
+  ni de modification de l'autorité des contrats (MVP-08).
 
 ### 3 · MVP-08 — Accepter et livrer un premier contrat
 
