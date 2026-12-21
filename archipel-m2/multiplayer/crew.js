@@ -18,7 +18,27 @@ function setRole(id,role){
 
 function crewLimit(){return fittingCrewLimit()}
 
-function trade(g,side){if(W.combat.stage==='engaged')return;let p=servicePort(),s=W.ship;if(!p)return;let n=5,v=price(p,g,side)*n;if(side==='buy'){if(p.stock[g]<n||s.gold<v||!canStow(g,n))return;p.stock[g]-=n;s.gold-=v;s.inv[g]+=n}else{if(s.inv[g]<n)return;s.inv[g]-=n;p.stock[g]+=n;s.gold+=v}W.stats.trades++;recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);}
+function trade(g,side,quotedTotal,quotedPort){
+  const p=servicePort(),s=W.ship,n=5;
+  const result={good:g,side,port:p?.id,status:'unavailable'};
+  if(!p||W.combat.stage==='engaged'||(quotedPort!==undefined&&quotedPort!==p.id))return result;
+  const v=price(p,g,side)*n;
+  result.total=v;
+  if(side==='buy'&&p.stock[g]<n)return {...result,status:'stock'};
+  if(side==='sell'&&s.inv[g]<n)return {...result,status:'cargo'};
+  if(quotedTotal!==v||quotedPort!==p.id)return {...result,status:'price'};
+  if(side==='buy'){
+    if(s.gold<v)return {...result,status:'gold'};
+    if(!canStow(g,n))return {...result,status:'capacity'};
+    p.stock[g]-=n;s.gold-=v;s.inv[g]+=n;
+  }else{
+    s.inv[g]-=n;p.stock[g]+=n;s.gold+=v;
+  }
+  W.stats.trades++;
+  recordMarketFlow(p.id,{kind:side,good:g,qty:n,value:v});
+  msg(`${side==='buy'?'Achat':'Vente'} : ${n} ${NAMES[g].toLowerCase()} (${v} PO).`);
+  return {...result,status:'done'};
+}
 
 function repair() {
   const ship=W.ship,cost=repairCost();
