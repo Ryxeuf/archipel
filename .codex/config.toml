@@ -1,0 +1,4 @@
+# Archipel : valeurs de départ, pas une contrainte de sécurité.
+# Les choix explicites de la session/CLI priment.
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
