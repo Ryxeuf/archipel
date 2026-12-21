@@ -1,12 +1,22 @@
 # Archipel
 
-Prototype solo d’exploration maritime, de commerce et de gestion d’équipage. **Version v0.13.2**.
+Jeu navigateur de navigation, d’exploration et de commerce. **M2.2.4c · client 0.13.2**.
 
-## Essayer la première traversée multijoueur
+## Jouer à M2 en local
+
+Avec Python 3.11+ et Node 20+, lancer `python3 -B archipel-m2/multiplayer/dev.py`.
+Ouvrir [le jeu](http://127.0.0.1:8080/play) dans deux profils pour jouer à deux.
+Ce monde de développement est supprimé à l'arrêt. En déploiement Compose, M2 conserve
+les parties dans SQLite et identifie chaque profil par cookie.
+
+[État réel](docs/PROJECT_STATE.md) · [Roadmap MVP](docs/MVP_ROADMAP.md) ·
+[Tests et démarrage](docs/DEVELOPMENT.md) · [Index](docs/INDEX.md)
+
+## Ancien prototype M1 de traversée partagée
 
 Lancer `python3 multiplayer/server.py` puis ouvrir `http://127.0.0.1:8080`. Deux navigateurs peuvent livrer des vivres au même entrepôt. [Essai entre PC et téléphone](multiplayer/README.md).
 
-## Jouer hors ligne
+## Jouer hors ligne au prototype solo v0.13.2
 
 Ouvrir [index.html](index.html) dans un navigateur récent. Ce fichier contient le jeu et ses sprites. Le navigateur stocke la partie localement et le menu **Transférer une sauvegarde** permet de l’exporter en JSON.
 
@@ -66,7 +76,7 @@ Les [règles du jeu](docs/GAME_RULES.md), l’[architecture](docs/ARCHITECTURE.m
 
 ## Jouer en HTTPS
 
-[Ouvrir Archipel](https://archipel.ryxeuf.fr). Les sauvegardes restent dans le navigateur. Pour reprendre une partie hors ligne sur ce domaine, utiliser le menu **Transférer une sauvegarde**.
+[Ouvrir Archipel](https://archipel.ryxeuf.fr). Avec la surcharge Compose, la racine mène à M2. La sauvegarde du solo reste locale et distincte de celle du serveur.
 
 ## Déploiement Docker avec Traefyx
 
@@ -78,7 +88,7 @@ docker compose up -d --build --wait
 docker compose exec app php bin/console about
 ```
 
-Conserver le fichier local `.env` hors de Git. Voir la [recette HTTPS](docs/specs/DEPLOIEMENT_HTTPS.md).
+Conserver le fichier local `.env` hors de Git. Voir [le déploiement M2](docs/DEVELOPMENT.md) et la [recette HTTPS solo historique](docs/specs/DEPLOIEMENT_HTTPS.md).
 
 ## Mise à jour du serveur par cron
 
