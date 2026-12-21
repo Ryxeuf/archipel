@@ -27,7 +27,10 @@ def smoke(world,port,width,height,enabled,benchmark):
         req=Request(base+path,data=raw,method=method,headers={"Content-Type":"application/json"})
         with opener.open(req,timeout=25) as response:
             return json.load(response)["value"]
-    chrome={"binary":shutil.which("chromium"),"args":["--headless=new","--disable-background-networking",
+    binary = shutil.which("google-chrome") or shutil.which("chromium")
+    if not binary:
+        raise RuntimeError("Install Chrome or Chromium and a matching ChromeDriver")
+    chrome={"binary":binary,"args":["--headless=new","--disable-background-networking",
             "--no-first-run","--no-proxy-server","--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]}
     caps={"browserName":"chrome","goog:chromeOptions":chrome}
     session=request("/session",{"capabilities":{"alwaysMatch":caps}})

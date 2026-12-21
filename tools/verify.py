@@ -51,9 +51,8 @@ def multiplayer(suite):
         raise SystemExit('M2 tests require Python assertions. Unset PYTHONOPTIMIZE and remove -O.')
     python = [sys.executable, '-B']
     if suite == 'e2e':
-        for program in ('chromedriver', 'chromium'):
-            if not shutil.which(program):
-                raise SystemExit(f'Missing {program} in PATH. Install matching Chromium and ChromeDriver.')
+        if not shutil.which('chromedriver'):
+            raise SystemExit('Missing chromedriver in PATH. Install a driver matching Chrome or Chromium.')
         for options in ([], ['--enabled']):
             run('M2 Chromium ' + ' '.join(options), *python, M2 / 'test_perf_chromium.py', *options)
         return
@@ -81,7 +80,7 @@ def multiplayer(suite):
             failures.append(script)
     if failures:
         raise SystemExit(f'{len(failures)}/{len(scripts)} failed: ' + ', '.join(failures))
-    print(f'{suite}: {len(scripts)} scripts passed')
+    print(f'{suite}: {len(scripts)} passed')
 
 
 def main():

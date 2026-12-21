@@ -22,3 +22,5 @@ jobs:
           python3 --version
       - name: M2 regressions and delivered acceptance tests
         run: python3 -B tools/verify.py m2
+      - name: Browser navigation with and without diagnostics
+        run: python3 -B tools/verify.py e2e
