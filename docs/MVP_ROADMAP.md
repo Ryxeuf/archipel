@@ -20,13 +20,13 @@ pour M2. Ce sont des propositions locales. Aucune issue créée ou requalifiée.
 
 ## En cours de qualification
 
-Les prix et les récompenses ne sont pas entièrement déterminés par le serveur.
+Les récompenses et certaines dépenses hors marché ne sont pas entièrement déterminées par le serveur.
 Les interruptions, la confidentialité des découvertes et la fluidité en conditions réelles
 restent à éprouver. Aucun chantier distant en cours déduit des seules issues ouvertes.
 
 | Ordre | Référence | Priorité | Taille | Gain attendu | Dépendance |
 |---|---|---|---|---|---|
-| 1 | MVP-07 · marché commun | P0 | M | Prix annoncé respecté, pas de rechargement sur rupture | Aucune |
+| 1 | MVP-07 · marché commun | P0 | M | Correctif proposé, régressions HTTP validées | Aucune |
 | 2 | MVP-06 · reprise | P0 | M | Retrouver son bateau et ses acquis après coupure | Scénarios du 1 |
 | 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Contrat compréhensible, payé une fois | 1 et 2 |
 | 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Garder la surprise de la découverte | Préserver les repères du 3 |
@@ -46,13 +46,19 @@ pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complèten
 - **Portée.** Achats et ventes aux trois ports, prix existant de `sailing.js:price`,
   décision atomique sur stock courant, retour lisible dans `play.html`. Préserver les
   offres entre capitaines, les comptoirs et l'équilibrage. Aucun changement de monnaie.
-- **Réception proposée.** Si le prix affiché a changé, montrer le nouveau prix et laisser
-  confirmer sans débit silencieux. En rupture, rester au marché, rafraîchir le stock,
-  conserver solde et cale. Un seul acheteur du dernier lot. Réserver 409 de session
-  à la vraie concurrence de révisions. Un ordre rejoué ne modifie rien une seconde fois.
-- **Tests.** D'abord reproduire les deux vues à horloge fixe sur SQLite temporaire.
-  Couvrir achat, vente, concurrence du dernier lot, or et cale insuffisants, rejeu HTTP,
-  reprise et somme des quantités. Comparer les deux ordres d'arrivée. Vérifier l'UI étroite.
+- **Correction.** Les ordres de commerce transportent le port et le total affiché pour
+  cinq unités. Le serveur lit le stock SQLite sous `BEGIN IMMEDIATE`, applique le prix
+  existant et renvoie un résultat métier (HTTP 200), y compris en rupture. Un nouveau
+  prix exige un clic explicite de confirmation. Une nouvelle variation exige une
+  nouvelle confirmation. Les boutons sont bloqués pendant l'ordre et son rejeu.
+  La révision et le reçu existants protègent la transaction contre une répétition.
+  Aucun changement de schéma, de sauvegarde ou de formule de prix.
+- **Tests.** Avant correction, `test_exchange_http.py` reproduit le débit de 55 PO
+  et le HTTP 409 du dernier lot. Après correction, le même test vérifie achat et vente
+  à prix périmé, refus sans débit, confirmation, stock, or et cale insuffisants, rejeu,
+  reprise et conservation des quantités, dans les deux ordres d'arrivée et en concurrence.
+  `test_perf_chromium.py` vérifie la confirmation et la rupture sur écran étroit.
+  La reprise après perte prolongée de connexion et l'autorité des contrats restent MVP-06/08.
 
 ### 2 · MVP-06 — Revenir après une coupure
 
