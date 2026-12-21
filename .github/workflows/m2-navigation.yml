@@ -3,6 +3,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  group: m2-navigation-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -17,23 +20,5 @@ jobs:
         run: |
           node --version
           python3 --version
-      - name: Historical regression suite
-        run: python3 -B archipel-m2/multiplayer/test_m2_regressions.py
-      - name: Manual course magnitude guard
-        run: python3 -B archipel-m2/multiplayer/test_course_guard.py
-      - name: Atlas request envelopes
-        run: python3 -B archipel-m2/multiplayer/test_atlas_requests.py
-      - name: Crew order envelopes
-        run: python3 -B archipel-m2/multiplayer/test_crew_orders.py
-      - name: Bounded performance collector
-        run: python3 -B archipel-m2/multiplayer/test_perf_collector.py
-      - name: Active frame timings
-        run: python3 -B archipel-m2/multiplayer/test_perf_render.py
-      - name: Network timings and full diagnostic contract
-        run: |
-          python3 -B archipel-m2/multiplayer/test_perf_network.py
-          python3 -B archipel-m2/multiplayer/test_perf_probe.py
-      - name: Geography order and offline migration experiment
-        run: |
-          node archipel-m2/multiplayer/test_geography_order.cjs
-          node archipel-m2/multiplayer/test_geography_candidate.cjs
+      - name: M2 regressions and delivered acceptance tests
+        run: python3 -B tools/verify.py m2
