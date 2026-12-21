@@ -28,7 +28,7 @@ restent à éprouver. Aucun chantier distant en cours déduit des seules issues 
 |---|---|---|---|---|---|
 | 1 | MVP-07 · marché commun | P0 | M | Fusionné (#124), marché atomique | Aucune |
 | 2 | MVP-06 · reprise | P0 | M | Fusionné (#125), reprise et rejeu | Scénarios du 1 |
-| 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Contrat serveur, parcours et règlement proposés | 1 et 2 |
+| 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Validé (#126), contrat serveur et parcours | 1 et 2 |
 | 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Garder la surprise de la découverte | Préserver les repères du 3 |
 | 5 | MVP-PERF-03 · #13 | P1 | M | Lire et corriger son cap sans saccade | Référence #12 et parcours stabilisé |
 
@@ -120,7 +120,11 @@ pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complèten
   commit, redémarrage SQLite/Node, contrat historique et abandon. La recette
   Chromium existante inclut le parcours Missions → marché → cap → livraison aux
   deux tailles d'écran (avec et sans diagnostic). `fast` et `m2` (45 scripts)
-  réussis localement ; ChromeDriver absent, recette navigateur obligatoire en CI.
+  réussis localement ; ChromeDriver absent. Le run CI
+  [#68](https://github.com/Ryxeuf/archipel/actions/runs/50862880892) sur
+  `9ab36fd` confirme les 45 scripts puis les quatre parcours (1280 et 390 px,
+  diagnostic désactivé et activé), y compris le marché et la reprise.
+  Le commit documentaire demeure soumis à la même CI avant fusion.
 - **Limites.** Ne généralise pas l'autorité de l'or aux aventures et actions
   locales hors contrat, ne corrige pas les primes frauduleuses déjà créditées
   dans les anciennes sauvegardes. Une fermeture avant envoi garde la limite MVP-06.
