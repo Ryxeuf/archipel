@@ -3,7 +3,7 @@
 dialog{width:min(600px,calc(100% - 24px));max-height:85vh;overflow:auto;background:var(--panel);color:var(--ink);border:1px solid #718590;border-radius:12px;padding:20px;box-shadow:0 20px 70px #0009}dialog::backdrop{background:#071019bd}dialog .row:first-child{margin-top:0}dialog h2{font-size:20px;margin:0}dialog table{font-size:14px}dialog td,dialog th{padding:10px 5px}dialog .trade-buttons{display:flex;gap:6px;flex-wrap:wrap}dialog .row button{padding:8px 12px}.nav-status{color:var(--gold);font-variant-numeric:tabular-nums}button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .service-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.service-list button{text-align:left}.upgrade{border-top:1px solid var(--line);padding:10px 0}.upgrade p{margin:4px 0}.upgrade button{white-space:normal}.port-guide{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.port-guide button{flex:1;min-width:120px}.service-description{font-size:12px;color:var(--muted)}canvas{image-rendering:pixelated}@media(max-width:500px){.service-list{grid-template-columns:1fr}dialog{padding:12px}dialog table{font-size:12px}}.crew-card{border:1px solid var(--line);border-radius:8px;padding:10px;margin:9px 0;background:#142530}.crew-head{display:flex;align-items:center;gap:10px}.crew-avatar{width:56px;height:56px;image-rendering:pixelated;background:#203943;border-radius:6px;object-fit:contain}.crew-card select{width:100%;margin:7px 0}.skills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:12px}.skill{display:flex;justify-content:space-between;gap:5px}.crew-card .progress{height:5px;margin:5px 0}.crew-report{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}#crewDialog{width:min(650px,calc(100% - 24px))}
 #maritime { position:relative; color:var(--ink); background:var(--panel); min-width:0; }
-#maritime [hidden] { display:none !important; }
+#maritime [hidden], #marketConfirmation[hidden] { display:none !important; }
 .map-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
 .map-header h2, .map-footer p { margin:0; }
 .map-actions { margin-bottom:8px; }
@@ -696,7 +696,7 @@ body[data-mode="play"] #playShell {
   <button id="exportRecovery" type="button" hidden>Télécharger la sauvegarde de secours</button>
 </details></div></div></aside></div></main><div id="labDialogs"><dialog id="marketDialog" aria-labelledby="marketTitle"><div class="row"><h2 id="marketTitle">Marché</h2><button data-close="marketDialog" aria-label="Fermer le marché">Fermer ×</button></div><p id="marketBalance" class="muted"></p>
         <details id="marketEconomy"><summary>Production, besoins et arrivages</summary><div id="marketEconomyBody"></div></details>
-        <button id="marketTradeBook" type="button">Carnet des marchés</button><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><button id="openConstruction" type="button">Construction navale</button><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><section id="crewCapabilities" aria-label="Compétences et capacités"></section><section id="crewTraining" aria-label="Formation à quai"></section><div id="crewContent"></div></dialog></div><script>
+        <button id="marketTradeBook" type="button">Carnet des marchés</button><p id="marketFeedback" role="status" aria-live="polite"></p><div id="marketConfirmation" class="row" hidden><button id="marketConfirm" type="button" class="primary">Confirmer</button><button id="marketCancel" type="button">Annuler</button></div><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><button id="openConstruction" type="button">Construction navale</button><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><section id="crewCapabilities" aria-label="Compétences et capacités"></section><section id="crewTraining" aria-label="Formation à quai"></section><div id="crewContent"></div></dialog></div><script>
 const sharedSession = JSON.parse(atob('__ARCH_BOOT__'));
 const KEY='archipel-play-'+sharedSession.id, LEGACY_KEYS=['archipel-mvp-v9','archipel-mvp-v8','archipel-mvp-v7','archipel-mvp-v6','archipel-mvp-v5','archipel-mvp-v4','archipel-mvp-v3','archipel-mvp-v2','archipel-mvp-v1'];
 /*__PERF_COLLECTOR__*/
@@ -973,7 +973,47 @@ function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math
 
 
 
-function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}function trade(g,side){return crewOrder("trade",[g,side]);}
+function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}
+let pendingMarket=null,marketQuote=null,marketFeedback='',marketPort=null;
+function trade(g,side,total,port){
+  if(pendingMarket||servicePort()?.id!==port)return false;
+  marketQuote=null;
+  pendingMarket={good:g,side,total,port};
+  marketPort=port;
+  marketFeedback='Transaction en attente du serveur…';
+  refreshServices();
+  return crewOrder("trade",[g,side,total,port]);
+}
+function receiveMarket(result){
+  pendingMarket=null;
+  marketQuote=null;
+  marketPort=result.port;
+  const label=result.side==='buy'?'Achat':'Vente';
+  const lot=label+' de 5 '+NAMES[result.good].toLowerCase();
+  const messages={
+    done:lot+' : '+result.total+' PO.',
+    price:lot+' : nouveau prix de '+result.total+' PO. Confirmez ou annulez.',
+    stock:'Stock insuffisant : ce lot n’est plus disponible.',
+    cargo:'Cale insuffisante pour cette vente.',
+    gold:'Or insuffisant pour cet achat.',
+    capacity:'Place insuffisante dans la cale.',
+    unavailable:'Transaction indisponible ici.'
+  };
+  marketFeedback=messages[result.status];
+  if(result.status==='price')marketQuote=result;
+}
+function refreshMarketFeedback(p){
+  if(marketPort!==p.id&&!pendingMarket){
+    marketQuote=null;
+    marketFeedback='';
+  }
+  $('marketFeedback').textContent=marketFeedback;
+  const quote=marketQuote?.port===p.id?marketQuote:null;
+  $('marketConfirmation').hidden=!quote;
+  $('marketConfirm').textContent=quote?'Confirmer · '+quote.total+' PO':'Confirmer';
+  $('marketConfirm').onclick=()=>{if(quote)trade(quote.good,quote.side,quote.total,quote.port)};
+  $('marketCancel').onclick=()=>{marketQuote=null;marketFeedback='Transaction annulée.';refreshServices()};
+}
 
 function npcTick(n){if(n.wait>0){n.wait--;return}if(n.target){const p=island(n.target);if(dist(n,p)<0.001){n.at=p.id;n.target=null;if(n.goods){let v=price(p,n.goods,'sell')*n.qty;p.stock[n.goods]+=n.qty;n.gold+=v;W.stats.npcTrades++;recordMarketFlow(p.id,{kind:'merchant',direction:'in',good:n.goods,qty:n.qty,shipName:n.name,counterpart:n.fromId,value:v});msg(`${n.name} livre ${n.qty} ${NAMES[n.goods].toLowerCase()} à ${p.name}.`);n.goods=null;n.qty=0}n.wait=2}return}if(!merchantCanNavigate(n))return;let src=island(n.at),best=null;for(let dst of pactPorts())if(dst.id!==src.id)for(let g of GOODS){let q=Math.min(12,Math.max(0,src.stock[g]-12),Math.floor(n.gold/price(src,g,'buy')));let margin=q*(price(dst,g,'sell')-price(src,g,'buy'))-Math.ceil(dist(src,dst)/20);if(q>0&&margin>0&&(!best||margin>best.margin))best={dst,g,q,margin}}if(best){n.gold-=best.q*price(src,best.g,'buy');src.stock[best.g]-=best.q;n.goods=best.g;n.qty=best.q;n.fromId=src.id;n.target=best.dst.id;n.at=null}else{n.wait=4}}
 
@@ -3001,7 +3041,7 @@ function offerContract(p){if(p.outpost)return null;let dest=pactPorts().filter(i
 function acceptContract(){let p=servicePort();if(!p||W.contracts.active||W.contracts.completed[p.id])return;let c=offerContract(p);if(!c)return;W.contracts.active=c;msg('Contrat accepté : livrer '+c.qty+' '+NAMES[c.good].toLowerCase()+' à '+island(c.destination).name+'.');render();save(false)}
 function deliverContract(){return crewOrder("deliverContract",[]);}
 function contractPanel(p){let c=W.contracts.active||offerContract(p),d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Contrat de transport</h3>';if(!W.contracts.active&&W.contracts.completed[p.id]){d.append(document.createTextNode('Contrat de ce port déjà réalisé.'));return d}if(!c)return d;let t=document.createElement('p');t.textContent=`Livrer ${c.qty} ${NAMES[c.good].toLowerCase()} à ${island(c.destination).name} · ${c.reward} PO. La cargaison est à acquérir par vos soins.`;d.append(t);if(W.contracts.active){d.append(b('Livrer la cargaison',deliverContract,p.id!==c.destination||W.ship.inv[c.good]<c.qty));let a=b('Abandonner le contrat',()=>{W.contracts.active=null;msg('Contrat abandonné.');render()});d.append(a)}else d.append(b('Accepter le contrat',acceptContract));return d}
-function refreshServices(){let p=servicePort(),s=W.ship;if($('crewDialog').open)refreshCrew();if(!p){for(let id of ['marketDialog','recruitDialog','yardDialog','chartDialog'])if($(id).open)$(id).close();return}if($('yardDialog').open)refreshYard(p);if($('chartDialog').open)refreshChart(p);if($('marketDialog').open){$('marketTitle').textContent='Marché — '+p.name;$('marketBalance').textContent=`Or : ${s.gold} PO · Cale : ${load()}/${capacity()} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}`;renderMarketEconomy(p);let m=$('market');let focused=document.activeElement?.dataset.trade; m.innerHTML='<table><thead><tr><th>Produit</th><th>Stock port</th><th>Votre cale</th><th>Achat / vente (unité)</th><th>Transaction</th></tr></thead><tbody></tbody></table>';let tb=m.querySelector('tbody');for(let g of GOODS){let tr=document.createElement('tr');tr.innerHTML=`<td>${NAMES[g]}</td><td>${p.stock[g]}</td><td>${s.inv[g]}</td><td>${price(p,g,'buy')} / ${price(p,g,'sell')} PO</td><td class="trade-buttons"></td>`;let buy=b('Acheter 5',()=>trade(g,'buy'),p.stock[g]<5||s.gold<5*price(p,g,'buy')||!canStow(g,5)),sell=b('Vendre 5',()=>trade(g,'sell'),s.inv[g]<5);buy.dataset.trade=g+'buy';sell.dataset.trade=g+'sell';tr.lastElementChild.append(buy,sell);tb.append(tr)}if(focused){let el=m.querySelector(`[data-trade="${focused}"]`);if(el&&!el.disabled)el.focus()}}if($('recruitDialog').open){$('recruitTitle').textContent='Taverne — '+p.name;let c=$('recruitContent');c.innerHTML=`<p>Choisissez un marin selon ses compétences. Une fois recruté, il est disponible dans la gestion d’équipage.</p><p class="muted">${members().length}/${crewLimit()} marins · ${s.gold} PO · ${CONFIG.hireCost} PO de recrutement · ${CONFIG.wagePerDay} PO/jour · 1 vivre/jour par marin.</p>`;for(let m of candidates(p).people)c.append(crewCard(m,true));if(!p.outpost)c.append(contractPanel(p))}}
+function refreshServices(){let p=servicePort(),s=W.ship;if($('crewDialog').open)refreshCrew();if(!p){for(let id of ['marketDialog','recruitDialog','yardDialog','chartDialog'])if($(id).open)$(id).close();return}if($('yardDialog').open)refreshYard(p);if($('chartDialog').open)refreshChart(p);if($('marketDialog').open){$('marketTitle').textContent='Marché — '+p.name;$('marketBalance').textContent=`Or : ${s.gold} PO · Cale : ${load()}/${capacity()} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}`;renderMarketEconomy(p);refreshMarketFeedback(p);let m=$('market');let focused=document.activeElement?.dataset.trade; m.innerHTML='<table><thead><tr><th>Produit</th><th>Stock port</th><th>Votre cale</th><th>Achat / vente (unité)</th><th>Transaction</th></tr></thead><tbody></tbody></table>';let tb=m.querySelector('tbody');for(let g of GOODS){let tr=document.createElement('tr');tr.innerHTML=`<td>${NAMES[g]}</td><td>${p.stock[g]}</td><td>${s.inv[g]}</td><td>${price(p,g,'buy')} / ${price(p,g,'sell')} PO</td><td class="trade-buttons"></td>`;let buying=5*price(p,g,'buy'),selling=5*price(p,g,'sell'),blocked=!!pendingMarket||!!marketQuote;let buy=b('Acheter 5',()=>trade(g,'buy',buying,p.id),blocked||p.stock[g]<5||s.gold<buying||!canStow(g,5)),sell=b('Vendre 5',()=>trade(g,'sell',selling,p.id),blocked||s.inv[g]<5);buy.dataset.trade=g+'buy';sell.dataset.trade=g+'sell';tr.lastElementChild.append(buy,sell);tb.append(tr)}if(focused){let el=m.querySelector(`[data-trade="${focused}"]`);if(el&&!el.disabled)el.focus()}}if($('recruitDialog').open){$('recruitTitle').textContent='Taverne — '+p.name;let c=$('recruitContent');c.innerHTML=`<p>Choisissez un marin selon ses compétences. Une fois recruté, il est disponible dans la gestion d’équipage.</p><p class="muted">${members().length}/${crewLimit()} marins · ${s.gold} PO · ${CONFIG.hireCost} PO de recrutement · ${CONFIG.wagePerDay} PO/jour · 1 vivre/jour par marin.</p>`;for(let m of candidates(p).people)c.append(crewCard(m,true));if(!p.outpost)c.append(contractPanel(p))}}
 
 /* BEGIN maritime-script */
 
@@ -5810,6 +5850,7 @@ async function resumePassage(){
     const boot=await reply.json();
     if(!boot.state||boot.id!==sharedSession.id){location.reload();return}
     loadWorld(boot.state);
+    if(pendingMarket){pendingMarket=null;marketQuote=null;marketFeedback='Marché actualisé après reconnexion.';refreshServices();}
     sharedSession.revision=boot.revision;
     confirmedTarget=W.ship.target;
     retryPacket=null;
@@ -5860,6 +5901,7 @@ async function publishWorld(){
     sharedSession.revision=result.revision;
     const sent=JSON.parse(retryPacket).world;
     retryPacket=null;
+    for(const market of result.market||[])receiveMarket(market);
     applyServerWorld(sent,result);
     lastFull=performance.now();
     netMs=Math.round(lastFull-sentAt);

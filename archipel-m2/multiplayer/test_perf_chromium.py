@@ -90,6 +90,67 @@ def smoke(world,port,width,height,enabled,benchmark):
                     print(json.dumps(dict(width=width,height=height,mode=mode,enriched=enriched,
                           seconds=round(time.monotonic()-started,2),samples=samples)),flush=True)
             return
+        if width<600:
+            # Keep the displayed market fixed while another transaction changes stock.
+            def wait_for(script):
+                for _ in range(100):
+                    if js(script):
+                        return
+                    time.sleep(.1)
+                raise AssertionError(script)
+
+            def set_stock(good,quantity):
+                with server.connect(world.database) as db:
+                    db.execute("BEGIN IMMEDIATE")
+                    db.execute("UPDATE supplies SET quantity=? WHERE name=?",
+                               (quantity,'port:p0:'+good))
+                    db.execute("UPDATE ocean SET updated=?",(time.time(),))
+                    db.commit()
+
+            set_stock('wood',30)
+            set_stock('food',95)
+            wait_for("return !networkBusy && servicePort()?.stock.wood===30 && servicePort()?.stock.food===95")
+            wait_for("""
+                if(networkBusy)return false;
+                networkBusy=true;
+                openService('marketDialog');
+                window.marketTestMarker=true;
+                return true;
+            """)
+            set_stock('wood',25)
+            js("""
+                networkBusy=false;
+                const button=document.querySelector('[data-trade="woodbuy"]');
+                button.click();
+                button.click();
+            """)
+            wait_for("return !networkBusy && !pendingMarket && marketQuote?.total===60")
+            assert js("""
+                return window.marketTestMarker && $('marketDialog').open &&
+                    W.ship.gold===120 && W.ship.inv.wood===4 &&
+                    servicePort().stock.wood===25 &&
+                    !$('marketConfirmation').hidden &&
+                    $('marketConfirm').textContent.includes('60 PO') &&
+                    $('marketDialog').getBoundingClientRect().right<=innerWidth;
+            """)
+            js("$('marketConfirm').click();")
+            wait_for("return !networkBusy && !pendingMarket && W.ship.gold===60")
+            assert js("""
+                return W.ship.inv.wood===9 && servicePort().stock.wood===20 &&
+                    $('marketConfirmation').hidden && W.stats.trades===1;
+            """)
+            wait_for("if(networkBusy)return false;networkBusy=true;return true;")
+            set_stock('food',0)
+            js("networkBusy=false;document.querySelector('[data-trade=foodbuy]').click();")
+            wait_for("return !networkBusy && !pendingMarket && servicePort().stock.food===0")
+            assert js("""
+                return window.marketTestMarker && $('marketDialog').open &&
+                    $('marketFeedback').textContent.includes('Stock insuffisant') &&
+                    W.ship.gold===60 && W.ship.inv.food===18 && W.stats.trades===1 &&
+                    document.querySelector('[data-trade=foodbuy]').disabled;
+            """)
+            js("$('marketDialog').close();")
+            print("Mobile market confirmation and stock conflict PASS",flush=True)
         start=js("return displayedShip().x")
         assert js("return !!setManualBearing({x:260,y:85})")
         time.sleep(4)
