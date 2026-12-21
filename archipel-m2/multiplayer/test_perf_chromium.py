@@ -259,11 +259,60 @@ def smoke(world,port,width,height,enabled,benchmark):
             """.replace('GOLD',str(before['gold']+50)).replace('FOOD',str(before['food']-5)))
             js("$('missionsDialog').close();")
             print("First contract, market, navigation and delivery "+str(width)+"px PASS",flush=True)
+        # A fixed viewport must keep the same bounds when the navigation readouts,
+        # warnings and contextual actions appear, disappear or wrap.
+        chart_geometry = """
+            const map=$('map').getBoundingClientRect();
+            const hud=$('playHud').getBoundingClientRect();
+            const dock=$('gameDock').getBoundingClientRect();
+            return [map.x,map.y,map.width,map.height,hud.height,dock.y];
+        """
+        geometry=js(chart_geometry)
+        assert geometry[2]>0 and geometry[3]>=148, geometry
+        assert js("""
+            const map=$('map'), footer=map.closest('#maritime').querySelector('.map-footer');
+            const bounds=()=>JSON.stringify([map.getBoundingClientRect().toJSON(),
+                $('playHud').getBoundingClientRect().height,$('gameDock').getBoundingClientRect().y]);
+            const before=bounds(), context=$('context'), ship=W.ship;
+            const target=ship.target, hp=ship.hp, scroll=footer.scrollTop;
+            const status=$('mapStatus'), encounter=$('mapAdventure'), weather=$('mapWeather'), stop=$('mapStop');
+            const items=[status,encounter,weather,stop];
+            const saved=items.map(e=>[e.hidden,e.textContent]);
+            const action=document.createElement('button');
+            action.textContent='Services du port';
+            try {
+                ship.target={x:ship.x+12345,y:ship.y};
+                ship.hp=25;
+                renderGameHud();
+                status.textContent='Cap manuel · 999 s · Trajet 100 % · Cap enregistré · M2.2.4c · 60 FPS · 9999 ms';
+                encounter.hidden=false;
+                encounter.textContent='Rencontre en mer';
+                stop.hidden=false;
+                weather.hidden=false;
+                weather.textContent=('Météo · Vents contraires · prochain relevé J123456 · 00 h ').repeat(12);
+                context.append(action);
+                const hud=$('playHud').getBoundingClientRect();
+                footer.scrollTop=footer.scrollHeight;
+                return footer.scrollTop>0 && before===bounds() && context.parentElement===footer &&
+                    footer.scrollHeight>footer.clientHeight &&
+                    hud.right<=innerWidth && $('playHud').textContent.includes('Distance');
+            } finally {
+                action.remove();
+                footer.scrollTop=scroll;
+                items.forEach((e,i)=>{e.hidden=saved[i][0];e.textContent=saved[i][1]});
+                ship.target=target;
+                ship.hp=hp;
+                renderGameHud();
+            }
+        """), "dynamic navigation content changed chart geometry or overflowed the HUD"
+        assert js(chart_geometry)==geometry
         start=js("return displayedShip().x")
         assert js("return !!setManualBearing({x:260,y:85})")
         time.sleep(4)
         delta=js("return displayedShip().x")-start
         assert delta>0,"ship did not move"
+        assert js(chart_geometry)==geometry, "chart resized during the voyage"
+        print("Stable navigation layout "+str(width)+"px PASS",flush=True)
         result=dict(width=width,height=height,enabled=enabled,displacement=round(delta,2),
                     browser=session["capabilities"]["browserVersion"])
         if enabled:
@@ -315,6 +364,10 @@ def smoke(world,port,width,height,enabled,benchmark):
         after=js("return {id:sharedSession.id,target:W.ship.target,x:W.ship.x,gold:W.ship.gold,wood:W.ship.inv.wood}")
         assert after["id"]==before["id"] and after["target"]==before["target"]
         assert after["x"]>=before["x"] and after["gold"]==before["gold"] and after["wood"]==before["wood"]
+        before_stop=js(chart_geometry)
+        js("$('mapStop').click();")
+        wait_for("return !networkBusy && !retryPacket && !W.ship.target")
+        assert js(chart_geometry)==before_stop, "chart resized when stopping the voyage"
         print(json.dumps(result),flush=True)
     finally:
         request(sid,method="DELETE")

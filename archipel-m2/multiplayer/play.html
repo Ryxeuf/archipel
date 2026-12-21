@@ -70,8 +70,10 @@ body[data-mode="play"] #playShell {
 .game-brand strong { display:block; font:bold 25px/1 Georgia,serif; color:#f0cc8a; }
 .game-brand small { font-size:11px; color:#c6bb9f; }
 .game-crest { display:grid; place-items:center; width:34px; height:34px; border:1px solid #9a7a4d; border-radius:50%; font-size:21px; color:#edc583; }
-.game-hud { display:flex; gap:clamp(8px,2.4vw,25px); align-items:center; flex-wrap: wrap; }
-.game-hud div { min-width:0; }
+/* The HUD is a single, horizontally scrollable row, even when warnings grow. */
+.game-hud { display:flex; flex:1 1 0; min-width:0; max-width:100%; height:46px; gap:clamp(8px,2.4vw,25px); align-items:center; overflow-x:auto; scrollbar-width:thin; }
+.game-hud div { flex:0 0 auto; min-width:58px; }
+.game-hud small { white-space:nowrap; }
 .game-hud small { display:block; font-size:11px; color:#bac9cb; }
 .game-hud b { display:block; white-space:nowrap; font-size:14px; color:#f4dfb8; font-variant-numeric:tabular-nums; word-wrap: break-word; }
 #playFullscreen { font-size:21px; line-height:1; min-width:44px; min-height:42px; }
@@ -89,10 +91,16 @@ body[data-mode="play"] #playShell {
 #playSceneMount .map-header, #playSceneMount #knownPortsButton { display:none; }
 #playSceneMount .map-actions { margin:0; }
 #playSceneMount .map-actions button { min-height:36px; }
-#playSceneMount .map-content { flex:1 0 auto; }
+#playSceneMount .map-content { flex:1 0 180px; }
 #playSceneMount .map-stage { position:relative; flex:1; min-height:180px; border:1px solid var(--game-line); border-radius:9px; }
 #playSceneMount #map { position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; border-radius:8px; }
-#playSceneMount .map-footer { margin:0; }
+/* Keep the chart viewport independent of transient messages and contextual actions. */
+#playSceneMount .map-footer {
+  flex:0 0 clamp(104px,24dvh,190px); overflow:auto; scrollbar-gutter:stable;
+  align-content:flex-start; margin:0; min-width:0;
+}
+#playSceneMount .map-footer #context { width:100%; margin:0; }
+#playSceneMount #mapStatus { width:100%; overflow-wrap:anywhere; }
 #playSceneMount #mapHelp { line-height:1.25; }
 #playSceneMount #knownPorts { background:var(--game-panel); max-height:none; }
 #playSceneMount #mapHome { margin-left:auto; }
@@ -131,13 +139,16 @@ body[data-mode="play"] #playShell {
 #playStoryMount { padding-bottom:12px; }
 #playLogMount #log { max-height:320px; }
 @media (max-width:680px) {
-  #playSceneMount #knownPorts { max-height:min(25dvh,165px); }
+  #playSceneMount #knownPorts { flex:0 0 min(25dvh,165px); max-height:min(25dvh,165px); }
+  #playSceneMount .map-content:has(#knownPorts:not([hidden])) {
+    flex-basis:calc(180px + min(25dvh,165px) + 6px);
+  }
 }
 @media (max-width:530px) {
   .game-top { gap:7px 10px; padding-bottom:7px; }
   .game-brand { flex:1; }
   .game-hud { order:3; flex:1 0 100%; justify-content:space-between; }
-  .game-hud div { flex:1; }
+  .game-hud div { flex:0 0 auto; }
   #playSceneMount #mapHome { margin-left:0; }
   #playShell dialog { max-height:calc(100dvh - 26px); max-width:calc(100% - 16px); }
   #playShell #market table, #playShell #market tbody { display:block; }
@@ -158,6 +169,7 @@ body[data-mode="play"] #playShell {
   #playSceneMount #sceneSurface { gap:4px; padding-block:5px; }
   #playSceneMount #knownPorts { max-height:100%; }
   #playSceneMount .map-stage { min-height:148px; }
+  #playSceneMount .map-content, #playSceneMount .map-content:has(#knownPorts:not([hidden])) { flex-basis:148px; }
   #playSceneMount #portCanvasWrap { flex-basis:148px; min-height:148px; }
   #playSceneMount .map-content { flex-direction:row; }
   #playSceneMount #knownPorts { flex:0 0 min(31%,240px); }
@@ -386,7 +398,7 @@ body[data-mode="play"] #playShell {
       <span class="game-crest" aria-hidden="true">⚓︎</span>
       <span><strong>Archipel</strong><small> L’Éclaireur</small></span>
     </div>
-    <div class="game-hud" id="playHud"></div>
+    <div class="game-hud" id="playHud" role="region" aria-label="Informations du navire" tabindex="0"></div>
     <button id="playFullscreen" type="button" aria-label="Plein écran" title="Plein écran" aria-pressed="false">⛶</button>
     <p id="playFeedback" role="status" hidden></p>
     <p id="reconnectStatus" role="status" hidden></p>
@@ -2095,9 +2107,7 @@ function renderGameHud() {
     ['Jour '+(1+Math.floor(W.time/24)),String(W.time%24).padStart(2,'0')+' h'+(paused?' · Pause':'')],
     ['Or',s.gold+' PO'],['Vivres',s.inv.food+' · '+Math.max(0,Math.floor(rawHours))+' h' + (foodWarning ? ' · ' + foodWarning : '')],['Coque',s.hp+' %'+(s.hp<=25?' · Coque critique':s.hp<=50?' · Coque endommagée':'')]
   ];
-  if (s.target) {
-    hudData.push(['Distance',seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y))]);
-  }
+  hudData.push(['Distance',s.target?seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y)):'—']);
   const usedCargo=load(), maxCargo=capacity(), freeCargo=Math.max(0,maxCargo-usedCargo);
   hudData.push(['Cale',usedCargo+'/'+maxCargo+' · '+(freeCargo ? freeCargo+' u libres' : 'Cale pleine')]);
   $('playHud').innerHTML=hudData.map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('');
@@ -2145,11 +2155,18 @@ function renderScene(p,service) {
     drawMap();
   }
 
+  // Contextual actions (landing, port services) belong to the scrollable chart controls in play.
+  // Keep the original placement for the deck, on land and in the laboratory.
+  const context=$('context');
+  const contextParent=game&&sailing?maritime.querySelector('.map-footer'):$('sceneSurface');
+  if(context.parentElement!==contextParent) {
+    if(game&&sailing)contextParent.prepend(context);
+    else contextParent.append(context);
+  }
   const nextKey=JSON.stringify([W.seed,uiMode,scene,sailing,aboard,p?.id,service?.id,position?.kind,
     Boolean(canHarvest),Boolean(path.length),bought,boughtCourse?.message,W.quest,atCache,W.adventure.stage,paused]);
   if (nextKey===contextKey)return;
   contextKey=nextKey;
-  const context=$('context');
   context.replaceChildren();
   function action(label,fn,disabled=false,primary=false) {
     const button=b(label,fn,disabled);

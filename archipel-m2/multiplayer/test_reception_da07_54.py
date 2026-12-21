@@ -16,7 +16,8 @@ function read(){
 '''
 scenario = r'''
 const check=v=>read().includes('Distance '+v+' u');
-const idle=()=>!read().includes('Distance');
+// Keep a placeholder at rest so the HUD does not change its number of cells.
+const idle=()=>read().includes('Distance —');
 let pass=idle();
 W.ship.target={manual:true,x:5,y:7};
 pass=pass&&check(5);
