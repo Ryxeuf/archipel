@@ -269,7 +269,7 @@ def smoke(world,port,width,height,enabled,benchmark):
         """
         geometry=js(chart_geometry)
         assert geometry[2]>0 and geometry[3]>=148, geometry
-        assert js("""
+        layout=js("""
             const map=$('map'), footer=map.closest('#maritime').querySelector('.map-footer');
             const bounds=()=>JSON.stringify([map.getBoundingClientRect().toJSON(),
                 $('playHud').getBoundingClientRect().height,$('gameDock').getBoundingClientRect().y]);
@@ -293,9 +293,9 @@ def smoke(world,port,width,height,enabled,benchmark):
                 context.append(action);
                 const hud=$('playHud').getBoundingClientRect();
                 footer.scrollTop=footer.scrollHeight;
-                return footer.scrollTop>0 && before===bounds() && context.parentElement===footer &&
-                    footer.scrollHeight>footer.clientHeight &&
-                    hud.right<=innerWidth && $('playHud').textContent.includes('Distance');
+                return {before,after:bounds(),contextInFooter:context.parentElement===footer,
+                    scrollTop:footer.scrollTop,scrollHeight:footer.scrollHeight,clientHeight:footer.clientHeight,
+                    hudRight:hud.right,viewport:innerWidth,distance:$('playHud').textContent.includes('Distance')};
             } finally {
                 action.remove();
                 footer.scrollTop=scroll;
@@ -304,7 +304,8 @@ def smoke(world,port,width,height,enabled,benchmark):
                 ship.hp=hp;
                 renderGameHud();
             }
-        """), "dynamic navigation content changed chart geometry or overflowed the HUD"
+        """)
+        assert layout["before"]==layout["after"] and layout["contextInFooter"] and layout["scrollTop"]>0 and layout["scrollHeight"]>layout["clientHeight"] and layout["hudRight"]<=layout["viewport"] and layout["distance"], layout
         assert js(chart_geometry)==geometry
         start=js("return displayedShip().x")
         assert js("return !!setManualBearing({x:260,y:85})")
