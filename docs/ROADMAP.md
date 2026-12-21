@@ -1,5 +1,7 @@
 # Feuille de route
 
+> Vision et chronologie conservées. Pour l’ordre des prochains travaux, voir [MVP actif](MVP_ROADMAP.md).
+
 ## Premier essai M1 livré le 13 décembre 2026
 
 [La traversée de Boisvert](../multiplayer/README.md) couvre deux identités invitées, une route, la visibilité de proximité, le stock commun et la reprise sur redémarrage. Depuis la v0.13.4-m1, chaque capitaine peut choisir et corriger son cap dans le secteur des deux ports. La v0.13.5-m1 ajoute les achats concurrents de vivres à Boisvert. La v0.13.6-m1 ajoute la revente à Port-Libre et la marge par lot.

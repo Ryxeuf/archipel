@@ -1,0 +1,128 @@
+# Roadmap active du MVP multijoueur
+
+Objectif du 21 décembre 2026 — deux personnes ou plus, chacune avec son bateau, jouent
+ensemble une heure dans le navigateur, découvrent, commercent, progressent et reprennent
+leur partie. Cette page fixe l'ordre recommandé. [État et preuves](PROJECT_STATE.md) ·
+[Critères A0–A5](specs/MULTIPLAYER_MVP.md) · [Recettes](DEVELOPMENT.md).
+
+P0 empêche de jouer ou compromet les acquis. P1 rend la boucle intéressante.
+P2 améliore l'expérience. P3 reste après le MVP. Tailles relatives estimées, une PR par ligne.
+Les identifiants reprennent le cadrage existant. Les sujets ci-dessous en précisent la portée
+pour M2. Ce sont des propositions locales. Aucune issue créée ou requalifiée.
+
+## Terminé et vérifié sur les scénarios locaux
+
+- Profils distincts, navigateur sans invitation, carte et mouvement, cap et arrêt,
+  positions HTTP, reprise d'un trajet après redémarrage du simulateur.
+- Génération v2, découverte et cartes personnelles, récolte commune, vente d'un relevé.
+- Offre joueur de cinq vivres avec un seul bénéficiaire, rejeu immédiat et crédit unique.
+- Mesures optionnelles #11, progression #100/#112 livrée dans #121. Ne pas les redévelopper.
+
+## En cours de qualification
+
+Les prix et les récompenses ne sont pas entièrement déterminés par le serveur.
+Les interruptions, la confidentialité des découvertes et la fluidité en conditions réelles
+restent à éprouver. Aucun chantier distant en cours déduit des seules issues ouvertes.
+
+| Ordre | Référence | Priorité | Taille | Gain attendu | Dépendance |
+|---|---|---|---|---|---|
+| 1 | MVP-07 · marché commun | P0 | M | Prix annoncé respecté, pas de rechargement sur rupture | Aucune |
+| 2 | MVP-06 · reprise | P0 | M | Retrouver son bateau et ses acquis après coupure | Scénarios du 1 |
+| 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Contrat compréhensible, payé une fois | 1 et 2 |
+| 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Garder la surprise de la découverte | Préserver les repères du 3 |
+| 5 | MVP-PERF-03 · #13 | P1 | M | Lire et corriger son cap sans saccade | Référence #12 et parcours stabilisé |
+
+## Cinq PR fonctionnelles proposées
+
+Les fichiers cités sont sous `archipel-m2/multiplayer/`. Rejouer `tools/verify.py m2`
+pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complètent ce socle.
+
+### 1 · MVP-07 — Acheter sur un marché qui vient de changer
+
+- **Point de départ.** `server.py:synchronize` applique les écarts de stock après les ordres.
+  `crew.js:trade` évalue le lot sur la vue personnelle. À Port-Libre, A et B voient
+  30 bois. A paie 55 PO pour cinq. À 25 bois, un achat actualisé coûte 60 PO.
+  Avec son écran initial, B paie encore 55. Sur le dernier lot, un 409 recharge le jeu.
+- **Portée.** Achats et ventes aux trois ports, prix existant de `sailing.js:price`,
+  décision atomique sur stock courant, retour lisible dans `play.html`. Préserver les
+  offres entre capitaines, les comptoirs et l'équilibrage. Aucun changement de monnaie.
+- **Réception proposée.** Si le prix affiché a changé, montrer le nouveau prix et laisser
+  confirmer sans débit silencieux. En rupture, rester au marché, rafraîchir le stock,
+  conserver solde et cale. Un seul acheteur du dernier lot. Réserver 409 de session
+  à la vraie concurrence de révisions. Un ordre rejoué ne modifie rien une seconde fois.
+- **Tests.** D'abord reproduire les deux vues à horloge fixe sur SQLite temporaire.
+  Couvrir achat, vente, concurrence du dernier lot, or et cale insuffisants, rejeu HTTP,
+  reprise et somme des quantités. Comparer les deux ordres d'arrivée. Vérifier l'UI étroite.
+
+### 2 · MVP-06 — Revenir après une coupure
+
+- **Point de départ.** Reçu du dernier ordre et trajet persisté. `/api/resume` change
+  la révision. La perte d'une réponse juste avant la mise en veille reste à tester.
+- **Portée.** `play.html:publishWorld/resumePassage`, `server.py:session`, `passage.py`.
+  Conserver le cookie et un seul onglet actif. Exclure comptes et transfert d'appareil.
+- **Réception.** Après perte de réponse puis reprise, retrouver le même capitaine,
+  le dernier achat confirmé, la position du serveur et les découvertes. Pas de second
+  paiement ou de retour au départ. L'ancien onglet ne remplace pas l'état plus récent.
+- **Tests.** Étendre `test_positions.py`, `test_offline_restart.py` et le test d'échange.
+  Couper avant puis après validation, réouvrir SQLite et Node, rejouer à heure égale.
+  Essayer l'arrière-plan en mer et au port en navigateur.
+
+### 3 · MVP-08 — Accepter et livrer un premier contrat
+
+- **Point de départ.** `play.html:offerContract/acceptContract` crée le contrat local.
+  `crew.js:deliverContract` consomme la cargaison et paie selon le contrat reçu.
+- **Portée.** Confier acceptation et règlement au serveur via les ordres existants
+  (`server.py`, `navigation.cjs`, `crew.js`). Guider le joueur du journal au repère,
+  puis au port. Préserver les contrats en cours. Exclure les missions émergentes.
+- **Réception.** Bien, quantité, port et prime cohérents après reprise. Une mauvaise
+  destination ou une cale insuffisante ne change aucun solde. Une livraison crédite
+  exactement une prime calculée par le serveur et ajoute le lot au bon port.
+- **Tests.** Deux profils, contrat déjà actif, retour après coupure, refus puis succès,
+  double clic et rejeu. Vérifier le premier trajet sans LAB sur bureau et format étroit.
+
+### 4 · MVP-GEO-01 — Limiter la carte reçue à ce que connaît le capitaine
+
+- **Point de départ.** Le test de reprise compte six lieux non vus dans l'état initial.
+  Le brouillard et les découvertes individuelles fonctionnent déjà.
+- **Portée.** Définir les repères publics et filtrer les réponses de démarrage, reprise,
+  synchronisation et rejeu dans `server.py`. Adapter `play.html:chartPoints` et les
+  aperçus de `sailing.js`. Conserver l'atlas complet en base, v2, identifiants et stocks.
+  Exclure migration, nouvelle densité et secret absolu avec un générateur public.
+- **Réception.** Deux cartes restent distinctes. Seuls les repères permis sont transmis.
+  Acheter une carte ne vaut pas exploration. Contrat, retour, récolte et revente restent possibles.
+- **Tests.** Inspecter les réponses de deux profils avant/après découverte, achat et reprise.
+  Étendre `test_atlas.py` et `test_positions.py`, rejouer les deux tests de géographie.
+
+### 5 · MVP-PERF-03 — Corriger un ralentissement mesuré
+
+- **Point de départ.** [Huit scénarios locaux](specs/MVP-PERF-02.md) proches de 60 FPS.
+  Aucune cause distante établie. Réutiliser #13, sans lancer de campagne DevPilot.
+- **Portée.** Reproduire sur la même route à deux, carte centrée puis globale, appareil
+  physique et bureau. Isoler dessin, application d'état ou attente réseau avant de modifier
+  un seul chemin de `play.html` avec `perf-probe.js`. Préserver cadence et autorité.
+- **Réception.** Sur le scénario affecté, améliorer le p95 du poste identifié sur plusieurs
+  passages comparables, sans saut à l'arrêt, perte de brouillard ni ordre supplémentaire.
+  Si l'incident ne se reproduit pas, consigner les conditions et s'abstenir de refactoriser.
+- **Tests.** `test_motion.cjs`, `test_navigation_http.py`, diagnostics activés et désactivés,
+  `test_perf_chromium.py --benchmark` avant/après et contrôle tactile sur appareil réel.
+
+## Reste du MVP et sortie
+
+- **P0.** Vérifier restauration sur copie et continuité hors connexion. Délimiter les autres
+  sources d'or locales (chantier, aventure, combat) avant économie ouverte.
+- **P1.** MVP-09, rencontre, radio modérable et échange utile. Vérifier le coût d'un marin,
+  l'autonomie en vivres, un retour sûr et le réapprovisionnement PNJ en l'absence de joueur.
+- **P2.** Relevés #94, solde après paie #96, besoins nets #99, temps écoulé #120
+  (même attente #101/#113). Lisibilité tactile, accessibilité et retours de progression.
+- **MVP-12, recette proposée.** Deux personnes, bureau et téléphone, une heure sans LAB.
+  Chacune choisit un cap, découvre un lieu, réalise un bénéfice et améliore son bateau
+  ou son équipage. Se retrouver, échanger, suspendre puis reprendre. Relever les blocages,
+  soldes, stocks et pertes éventuelles. Demander à chacune ce qui lui donne envie de repartir.
+  Une réussite technique seule ne conclut pas sur le plaisir. Recette non exécutée.
+
+## P3 et idées conservées
+
+Après MVP, reprendre selon les besoins l'économie avancée, l'autonomie PNJ, les institutions,
+le PvP, les missions émergentes, les navires personnalisés et le laboratoire complet.
+Conserver comme pistes les extensions, biomes et monstres des profondeurs. La variante
+de densité #15 reste expérimentale. Voir [index et archives](INDEX.md).

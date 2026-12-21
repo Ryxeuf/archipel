@@ -1,5 +1,7 @@
 # Archipel — Feuille de route du monde persistant
 
+> Proposition de simulation antérieure au présent audit. Voir [M2 actuel](PROJECT_STATE.md) et [priorités](MVP_ROADMAP.md).
+
 **14 décembre 2026 · Proposition technique · Suivi des travaux de simulation**
 
 [Feuille de route générale](ROADMAP.md) · [Périmètre et critères du MVP multijoueur](specs/MULTIPLAYER_MVP.md) · [Prototype M1](../multiplayer/README.md)
