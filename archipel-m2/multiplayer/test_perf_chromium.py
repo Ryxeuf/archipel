@@ -11,22 +11,10 @@ import time
 from urllib.request import build_opener, ProxyHandler, Request
 
 import server
+from dev import PlayHandler
 
 
-class PlayHandler(server.Handler):
-    # Reproduce the local /play path prefix. Authentication stays with M2.
-    def do_GET(self):
-        if self.path.startswith("/play"):
-            self.path = self.path[5:] or "/"
-            if self.path.startswith("?"):
-                self.path="/"+self.path
-        super().do_GET()
-
-    def do_POST(self):
-        if self.path == "/play/api/sync":
-            self.path = "/api/sync"
-        super().do_POST()
-
+class QuietHandler(PlayHandler):
     def log_message(self,*args):
         pass
 
@@ -158,7 +146,7 @@ def main():
     args=parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         world=server.make_server(("127.0.0.1",0),str(Path(tmp)/"world.sqlite"))
-        world.RequestHandlerClass=PlayHandler
+        world.RequestHandlerClass=QuietHandler
         thread=threading.Thread(target=world.serve_forever,daemon=True)
         thread.start()
         try:
