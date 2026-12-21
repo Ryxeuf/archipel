@@ -18,6 +18,24 @@ une heure, chacune avec son bateau, progresser et reprendre leur partie.
 - Développement direct avec Codex. L'outillage autonome est en sommeil. Préserver ses
   apports et contrôles sans relancer les campagnes ni modifier des services externes.
 
+## Routage natif Codex
+
+- Profil Développeur par défaut : GPT-6.2 Sol / medium. Choisir Architecte
+  (GPT-6.3 Astra / high) pour concurrence, transactions, sauvegardes, sécurité,
+  synchronisation, architecture et performances difficiles ; Exécutant
+  (GPT-6 Luna / low ou medium) pour modifications simples et isolées.
+  Génération procédurale complexe : Sol / high. Vérifier les modèles disponibles
+  avant de recommander un autre modèle ; la sélection explicite de l'utilisateur prime.
+- Travailler directement avec le modèle principal. Déléguer explicitement à un agent
+  natif de `.codex/agents/` uniquement si la tâche est isolable et le gain concret,
+  sans dupliquer l'analyse ni transmettre tout le contexte. Pas de délégation en cascade.
+- Après un échec, corriger à partir des diagnostics ; après deux tentatives infructueuses,
+  réévaluer et escalader si nécessaire. Si le principal ne peut pas changer de modèle,
+  recommander la reprise ou déléguer une investigation bornée si cela vaut son coût.
+- Priorité au jeu et aux tests déterministes ; aucun orchestrateur, API additionnelle,
+  classification par LLM ou réactivation de DevPilot. Voir [routage IA](docs/AI_ROUTING.md)
+  pour les capacités, les commandes natives et les limites.
+
 ## Carte du dépôt
 
 - **Jeu actuel** dans `archipel-m2/multiplayer/`. `play.html` contient le client JS,
