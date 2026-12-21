@@ -1,5 +1,7 @@
 # État du projet — v0.13.1
 
+> Archive chronologique. Pour reprendre le jeu, lire [État M2](PROJECT_STATE.md).
+
 Le témoin graphique du pont affiche les sprites de la Table des cartes, de la réserve, de l’établi et des couchettes avec `?art=pilot01` ou `?art=pilot02`. Les sauvegardes utilisent toujours le format v10. [Recette du pont](TEST_GRAPHICS_G2.md).
 
 ## Conception économique (8 décembre 2026)
