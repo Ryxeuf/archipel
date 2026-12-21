@@ -160,6 +160,9 @@ def synchronize(db, player, data, now, simulator):
         world['playerScene']=None
     ship['upgrades']=copy.deepcopy(previous['ship']['upgrades']) if previous else dict(sails=0,cargo=0,quarters=0,lookout=0)
     world['quest']=previous['quest'] if previous else 0
+    # Contracts, including completed origins and the last quoted offer, are
+    # server state. Never merge browser edits (including initial snapshots).
+    world['contracts']=copy.deepcopy(previous.get('contracts',{})) if previous else {}
     # Client-side shipyard actions still consume materials. Only server orders create raw goods.
     for good,part,initial in [('wood','planks',4),('iron','fasteners',0)]:
         inv=ship['inv']
@@ -198,11 +201,12 @@ def synchronize(db, player, data, now, simulator):
     orders=data.get('crewOrders',[])
     if not isinstance(orders,list) or len(orders)>32:
         raise ValueError
-    market=[]
-    if orders:
-        decision=simulator.advance(world,0,phase,command=dict(kind='crew',orders=orders))
-        world=decision['world']
-        market=decision['market']
+    # Also refresh the available contract when no order is submitted, using
+    # the same hydrated market as transactions.
+    decision=simulator.advance(world,0,phase,command=dict(kind='crew',orders=orders,refreshContracts=True))
+    world=decision['world']
+    market=decision['market']
+    contracts=decision['contracts']
     world['time']=hour
     command=data.get('helm')
     notice=None
@@ -241,7 +245,7 @@ def synchronize(db, player, data, now, simulator):
     messages = [dict(r) for r in db.execute("SELECT captain,body FROM (SELECT * FROM radio ORDER BY id DESC LIMIT 20) ORDER BY id")]
     db.execute("""UPDATE voyagers SET revision=revision+1,state=?,presence=?,seen=?,last_order=? WHERE id=?""",
                (json.dumps(world,separators=(',',':')),json.dumps(presence),now,data['order'],captain))
-    result = dict(crewUpdated=bool(orders),market=market,settlement=settlement,revision=player['revision']+1,world=world,
+    result = dict(crewUpdated=bool(orders),market=market,contracts=contracts,settlement=settlement,revision=player['revision']+1,world=world,
                   hour=hour,phase=phase,peers=peers,messages=messages,notice=notice)
 
 
