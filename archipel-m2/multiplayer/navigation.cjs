@@ -51,13 +51,15 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   if(command?.kind==='space')return {space:canStow('food',5)};
   if(command?.kind==='crew'){
     const orders = Array.isArray(command.orders) ? command.orders : [];
+    const market=[];
     for(const order of orders){
       if (order === null || order === undefined) continue;
       if (typeof order !== 'object' || Array.isArray(order)) continue;
       if (typeof order.action !== 'string' || !Array.isArray(order.args)) continue;
-      perform(order);
+      const result=perform(order);
+      if(order.action==='trade'&&result)market.push(result);
     }
-    return {world:W,phase};
+    return {world:W,phase,market};
   }
   const hour = CONFIG.tickMs/1000;
   if(command){

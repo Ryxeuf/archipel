@@ -1,10 +1,12 @@
 """One shared lot, two buyers, retry and resume through the local /play routes."""
+from concurrent.futures import ThreadPoolExecutor
 import http.client
 import json
 from pathlib import Path
 import subprocess
 import tempfile
 import threading
+from unittest.mock import patch
 
 from dev import PlayHandler
 import server
@@ -67,6 +69,127 @@ with tempfile.TemporaryDirectory() as tmp:
             request("/api/sync", buyer, dict(order="old", revision=paid["revision"],
                                              world=paid["world"]), expected=409)
             print("Shared lot, retry, settlement and resume PASS")
+        finally:
+            world.shutdown()
+            thread.join()
+
+
+# Market orders use an explicit total and port from the displayed quote.
+def market_trade(cookie, before, order, side, total, good='wood', port='p0'):
+    return sync(cookie, order, before,
+                crewOrders=[dict(action='trade', args=[good,side,total,port])])
+
+
+def market_stock(result, good='wood'):
+    return next(port['stock'][good] for chunk in result['world']['chunks'].values()
+                for port in chunk if port['id']=='p0')
+
+
+def wood_balance(result):
+    ship=result['world']['ship']
+    return ship['gold'],ship['inv']['wood']
+
+
+def assert_market(result, status, stock, gold, wood, total=None):
+    decision,=result['market']
+    assert decision['status']==status, decision
+    if total is not None:
+        assert decision['total']==total, decision
+    assert market_stock(result)==stock, market_stock(result)
+    assert wood_balance(result)==(gold,wood), wood_balance(result)
+
+
+with patch('time.time', return_value=1800000000), tempfile.TemporaryDirectory() as tmp:
+    with server.make_server(('127.0.0.1', 0), str(Path(tmp) / 'market.sqlite')) as world:
+        world.RequestHandlerClass=PlayHandler
+        thread=threading.Thread(target=world.serve_forever)
+        thread.start()
+        try:
+            a,b=request(''),request('')
+            first,second=sync(a,'start'),sync(b,'start')
+            assert market_stock(first)==market_stock(second)==30
+            paid=market_trade(a,first,'buy','buy',55)
+            assert wood_balance(paid)==(65,9)
+            stale=market_trade(b,second,'stale','buy',55)
+            assert_market(stale,'price',25,120,4,60)
+            assert_market(paid,'done',25,65,9,55)
+            assert market_trade(b,second,'stale','buy',55)==stale
+            confirmed=market_trade(b,stale,'confirm','buy',60)
+            assert_market(confirmed,'done',20,60,9,60)
+            assert market_trade(b,stale,'confirm','buy',60)==confirmed
+
+            # Sales use the same live pricing rule and also require confirmation.
+            stale_sale=market_trade(a,paid,'stale-sale','sell',40)
+            assert_market(stale_sale,'price',20,65,9,45)
+            sold=market_trade(a,stale_sale,'sell','sell',45)
+            assert_market(sold,'done',25,110,4,45)
+            assert market_trade(a,stale_sale,'sell','sell',45)==sold
+            assert sold['world']['stats']['trades']==2
+            assert confirmed['world']['stats']['trades']==1
+
+            bad_port=market_trade(b,confirmed,'wrong-port','buy',60,port='p1')
+            assert_market(bad_port,'unavailable',25,60,9)
+            no_goods=market_trade(b,bad_port,'empty-cargo','sell',0,good='iron')
+            assert_market(no_goods,'cargo',25,60,9)
+
+            def set_stock(quantity):
+                with server.connect(world.database) as db:
+                    db.execute("UPDATE supplies SET quantity=? WHERE name='port:p0:wood'",(quantity,))
+
+            set_stock(5)
+            poor=market_trade(b,no_goods,'poor','buy',130)
+            assert_market(poor,'gold',5,60,9,130)
+
+            # Seed balances directly in the test database, not through browser state.
+            def fixture(cookie, previous, captain, gold, iron=0):
+                state=sync(cookie,'fixture-'+str(previous['revision']),previous)
+                ship=state['world']['ship']
+                ship['gold']=gold
+                ship['inv']['iron']=iron
+                with server.connect(world.database) as db:
+                    db.execute('UPDATE voyagers SET state=?,response=? WHERE id=?',
+                        (json.dumps(state['world']),json.dumps(state),captain))
+                return state
+
+            full=fixture(b,poor,2,250,65)
+            refused=market_trade(b,full,'full','buy',130)
+            assert_market(refused,'capacity',5,250,9,130)
+            assert refused['world']['ship']['inv']['iron']==65
+
+            states=[sold,refused]
+            for turn in ((0,1),(1,0),None):
+                set_stock(5)
+                before=[fixture(cookie,state,i+1,250)
+                        for i,(cookie,state) in enumerate(zip((a,b),states))]
+                def last(i):
+                    return market_trade((a,b)[i],before[i],
+                                        'last-'+str(before[i]['revision']),'buy',130)
+                if turn is None:
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        states=list(pool.map(last,(0,1)))
+                else:
+                    states=[None,None]
+                    for i in turn:
+                        states[i]=last(i)
+                    assert states[turn[0]]['market'][0]['status']=='done'
+                assert sorted(state['market'][0]['status'] for state in states)==['done','stock']
+                assert sum(wood_balance(state)[0] for state in states)==370
+                assert sum(wood_balance(state)[1] for state in states)==5+sum(
+                    wood_balance(state)[1] for state in before)
+                assert all(market_stock(state)==0 for state in states)
+                with server.connect(world.database) as db:
+                    assert db.execute("SELECT quantity FROM supplies WHERE name='port:p0:wood'").fetchone()[0]==0
+                for i,state in enumerate(states):
+                    assert last(i)==state
+                    assert state['world']['stats']['trades']==before[i]['world']['stats']['trades']+(
+                        state['market'][0]['status']=='done')
+
+            for cookie,state in zip((a,b),states):
+                saved=request('/api/resume',cookie)
+                assert json.loads(saved['state'])['ship']==state['world']['ship']
+                request('/api/sync',cookie,dict(order='old',revision=state['revision'],
+                                                world=state['world']),expected=409)
+            print('Market quotes, purchase, sale, stock, funds, hold, replay and resume PASS')
         finally:
             world.shutdown()
             thread.join()

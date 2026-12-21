@@ -19,7 +19,7 @@ def execute(initial, command):
 world["ship"].update(x=52,y=85,gold=10000)
 world["ship"]["inv"]["wood"] = 10
 world["seen"]["p0"] = True
-order = dict(kind="crew", orders=[dict(action="trade", args=["wood","sell"])])
+order = dict(kind="crew", orders=[dict(action="trade", args=["wood","sell",40,"p0"])])
 normal = execute(world, order)["world"]
 assert normal["ship"]["inv"]["wood"] == 5 and normal["ship"]["gold"] > 10000
 world["combat"]["stage"] = "engaged"

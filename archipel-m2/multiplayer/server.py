@@ -190,14 +190,19 @@ def synchronize(db, player, data, now, simulator):
         raise Conflict
     world=atlas['world']
     common=dict(db.execute("SELECT name,quantity FROM supplies"))
+    # BEGIN IMMEDIATE in session serializes quotes, crew orders and stock writes.
+    hydrated=set()
     for key,obj,field in quantities(world):
-        if field=='qty':
-            obj[field]=common.get(key,obj[field])
+        obj[field]=common.get(key,obj[field])
+        hydrated.add(key)
     orders=data.get('crewOrders',[])
     if not isinstance(orders,list) or len(orders)>32:
         raise ValueError
+    market=[]
     if orders:
-        world=simulator.advance(world,0,phase,command=dict(kind='crew',orders=orders))['world']
+        decision=simulator.advance(world,0,phase,command=dict(kind='crew',orders=orders))
+        world=decision['world']
+        market=decision['market']
     world['time']=hour
     command=data.get('helm')
     notice=None
@@ -207,19 +212,14 @@ def synchronize(db, player, data, now, simulator):
         decision=simulator.advance(world,0,phase,command=command)
         world=decision['world']
         notice=decision.get('reason')
-    baseline = {key:obj[field] for key,obj,field in quantities(previous)} if previous else {}
     for key,obj,field in quantities(world):
-        value = obj[field]
+        # An order may reveal another sector after the initial stock refresh.
+        value = obj[field] if key in hydrated else common.get(key,obj[field])
+        obj[field] = value
         if type(value) is not int or value < 0:
             raise ValueError
-        initial = baseline.get(key, 3 if obj.get('kind')=='tree' else 2 if field=='qty' else value)
-        current = common.get(key,initial)
-        result = value if field=='qty' else current + value - initial
-        if result < 0:
-            raise Conflict
-        if result != common.get(key):
-            db.execute("INSERT OR REPLACE INTO supplies VALUES(?,?)",(key,result))
-        obj[field] = result
+        if value != common.get(key):
+            db.execute("INSERT OR REPLACE INTO supplies VALUES(?,?)",(key,value))
     fleet = db.execute("SELECT ships FROM ocean").fetchone()
     world['npcs'] = json.loads(fleet['ships'])
     passage.checkpoint(db,captain,world,data,now)
@@ -241,7 +241,7 @@ def synchronize(db, player, data, now, simulator):
     messages = [dict(r) for r in db.execute("SELECT captain,body FROM (SELECT * FROM radio ORDER BY id DESC LIMIT 20) ORDER BY id")]
     db.execute("""UPDATE voyagers SET revision=revision+1,state=?,presence=?,seen=?,last_order=? WHERE id=?""",
                (json.dumps(world,separators=(',',':')),json.dumps(presence),now,data['order'],captain))
-    result = dict(crewUpdated=bool(orders),settlement=settlement,revision=player['revision']+1,world=world,
+    result = dict(crewUpdated=bool(orders),market=market,settlement=settlement,revision=player['revision']+1,world=world,
                   hour=hour,phase=phase,peers=peers,messages=messages,notice=notice)
 
 
