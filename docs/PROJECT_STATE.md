@@ -3,7 +3,7 @@
 Audit du 21 décembre 2026 sur main `09bc8a1` (PR #122). Aucune observation de production.
 **Cible** — M2 multijoueur, client 0.13.2 dans `sailing.js`, statut M2.2.4c dans `play.html`.
 Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une version des ateliers.
-**Prochain changement conseillé** — après validation de MVP-06, [MVP-08, premier contrat](MVP_ROADMAP.md).
+**Prochain changement conseillé** — après validation de MVP-08, [MVP-GEO-01](MVP_ROADMAP.md) puis la mesure de performance.
 [Code](ARCHITECTURE.md) · [Commandes](DEVELOPMENT.md) · [Index par thème](INDEX.md)
 
 ## Ce qui fonctionne sur une base temporaire
@@ -23,9 +23,13 @@ Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une ver
 - MVP-07 (fusionné #124) : prix des lots du marché calculé sur le stock réel dans la
   transaction SQLite, confirmation de la variation, rupture sans conflit de session ;
   achats, ventes, concurrence et rejeu validés par les scénarios HTTP à horloge fixe.
-- MVP-06 (correctif proposé) : perte de connexion avant/après validation,
+- MVP-06 (fusionné #125) : perte de connexion avant/après validation,
   rejeu du paquet avant reprise, conflit d'onglet sans rechargement et reprise
   explicite ; réouverture SQLite/Node et révisions concurrentes testées.
+- MVP-08 (correctif proposé) : offre de transport, acceptation, abandon et
+  livraison sous autorité serveur ; lot de cinq, récompense et stock atomiques,
+  reçu/rejeu et contrat historique testés sur SQLite temporaire. Journal, marché
+  et repère guident le premier trajet sans LAB ; validation navigateur en CI.
 - Diagnostic facultatif, mesures bornées du rendu et du réseau, progression en pourcentage.
 - Preuves et commandes reproductibles dans [Développement](DEVELOPMENT.md).
 
@@ -38,7 +42,7 @@ Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une ver
   périodiques. Les comptoirs régionaux suivent aussi des règles propres à la partie.
 - Recrutement, affectations, formation, salaires et entretien. Vérifier la durée réelle
   d'une première sortie, les coûts en mer et la reprise à quai sur téléphone.
-- Contrats et missions livrables par ordre. Acceptation de contrat encore côté navigateur.
+- Les autres missions maritimes restent distinctes du contrat de transport MVP-08.
 - Combat, aventure et chantier conservent des transitions locales. L'or et les récompenses
   ne sont pas entièrement sous autorité serveur. L'alpha publique reste à qualifier.
 - Horloge et trajets sans client, rattrapage au retour. Aucune preuve de restauration
@@ -73,9 +77,9 @@ et les tests. La navigation locale M2.2.4c et le moteur partagé précèdent ces
 
 ## Trois priorités
 
-1. Valider le scénario navigateur MVP-06 avant fusion.
-2. Sécuriser le premier contrat de bout en bout, avec un résultat compréhensible.
-3. Qualifier la recette d'une heure à deux et la confidentialité des découvertes.
+1. Valider le parcours navigateur MVP-08 avant fusion.
+2. Qualifier la recette d’une heure à deux et la confidentialité des découvertes (MVP-GEO-01).
+3. Mesurer les ralentissements avant MVP-PERF-03.
 
 La [roadmap active](MVP_ROADMAP.md) précise les cinq PR et la recette d'une heure.
 L'[ancien état](PROJECT_STATUS.md) conserve les validations et leur chronologie.
