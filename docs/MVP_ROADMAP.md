@@ -27,8 +27,8 @@ restent à éprouver. Aucun chantier distant en cours déduit des seules issues 
 | Ordre | Référence | Priorité | Taille | Gain attendu | Dépendance |
 |---|---|---|---|---|---|
 | 1 | MVP-07 · marché commun | P0 | M | Fusionné (#124), marché atomique | Aucune |
-| 2 | MVP-06 · reprise | P0 | M | Correctif proposé, régressions de reprise | Scénarios du 1 |
-| 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Contrat compréhensible, payé une fois | 1 et 2 |
+| 2 | MVP-06 · reprise | P0 | M | Fusionné (#125), reprise et rejeu | Scénarios du 1 |
+| 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Validé (#126), contrat serveur et parcours | 1 et 2 |
 | 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Garder la surprise de la découverte | Préserver les repères du 3 |
 | 5 | MVP-PERF-03 · #13 | P1 | M | Lire et corriger son cap sans saccade | Référence #12 et parcours stabilisé |
 
@@ -89,16 +89,46 @@ pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complèten
 
 ### 3 · MVP-08 — Accepter et livrer un premier contrat
 
-- **Point de départ.** `play.html:offerContract/acceptContract` crée le contrat local.
-  `crew.js:deliverContract` consomme la cargaison et paie selon le contrat reçu.
-- **Portée.** Confier acceptation et règlement au serveur via les ordres existants
-  (`server.py`, `navigation.cjs`, `crew.js`). Guider le joueur du journal au repère,
-  puis au port. Préserver les contrats en cours. Exclure les missions émergentes.
-- **Réception.** Bien, quantité, port et prime cohérents après reprise. Une mauvaise
-  destination ou une cale insuffisante ne change aucun solde. Une livraison crédite
-  exactement une prime calculée par le serveur et ajoute le lot au bon port.
-- **Tests.** Deux profils, contrat déjà actif, retour après coupure, refus puis succès,
-  double clic et rejeu. Vérifier le premier trajet sans LAB sur bureau et format étroit.
+- **Reproduction avant correction (main `12b6da1`).** Sur une base temporaire à
+  horloge fixe, le client soumet un contrat d'une unité de vivres à Port-Libre
+  pour 9 999 PO ; le serveur l'accepte, livre dans le port d'origine et paie.
+  La réinjection du contrat dans un nouveau snapshot paie une deuxième fois.
+  Le rejeu du même identifiant d'ordre renvoyait déjà le reçu sans paiement
+  supplémentaire ; les révisions et la reprise de MVP-06/07 sont conservées.
+- **Correction.** `server.py:synchronize` ignore toute modification cliente de
+  `contracts`, y compris au premier démarrage. Node émet l'offre du port
+  d'escale depuis les stocks communs hydratés, puis accepte l'offre de la
+  révision précédente (aucun montant, bien, quantité ou destination en argument).
+  Acceptation, abandon et livraison sont des ordres à reçu métier. La livraison
+  valide le port, la cargaison et l'état, puis débite cinq unités, crédite
+  la prime existante et incrémente le stock du port dans la même transaction SQLite
+  que la révision, le reçu et la sauvegarde. Un origin livré reste terminé.
+- **Continuité.** Sans migration du schéma : les contrats historiques cohérents
+  conservent leur origin/destination et les ports terminés ; bien, quantité et
+  récompense sont recalculés d'après les règles historiques. Une paire de ports
+  invalide ou un origin déjà terminé ne redevient pas actif. L'offre est personnelle
+  (pas de réservation de stock). La destination apparaît parmi les repères sans
+  transformer une information contractuelle en découverte cartographique.
+- **Parcours.** Missions, journal, taverne et carte affichent l'offre ou l'état
+  confirmé, la quantité en cale, le manque et la prime. Accès au marché, cap manuel
+  vers le repère au premier départ si le capitaine ne maîtrise pas encore le cap
+  automatique, livraison/abandon et résultat persistant. Les commandes de contrat
+  sont bloquées pendant le reçu et son rejeu ; aucun LAB requis.
+- **Réception.** `test_contract_http.py` couvre falsifications, acceptations et
+  livraisons répétées, refus sans débit, achat, navigation, soldes et stocks exacts,
+  deux capitaines, deux ordres concurrents sur une révision, reprise avant/après
+  commit, redémarrage SQLite/Node, contrat historique et abandon. La recette
+  Chromium existante inclut le parcours Missions → marché → cap → livraison aux
+  deux tailles d'écran (avec et sans diagnostic). `fast` et `m2` (45 scripts)
+  réussis localement ; ChromeDriver absent. Le run CI
+  [#68](https://github.com/Ryxeuf/archipel/actions/runs/50862880892) sur
+  `9ab36fd` confirme les 45 scripts puis les quatre parcours (1280 et 390 px,
+  diagnostic désactivé et activé), y compris le marché et la reprise.
+  Le commit documentaire demeure soumis à la même CI avant fusion.
+- **Limites.** Ne généralise pas l'autorité de l'or aux aventures et actions
+  locales hors contrat, ne corrige pas les primes frauduleuses déjà créditées
+  dans les anciennes sauvegardes. Une fermeture avant envoi garde la limite MVP-06.
+  Pas de mission procédurale, de changement de version ou de schéma.
 
 ### 4 · MVP-GEO-01 — Limiter la carte reçue à ce que connaît le capitaine
 

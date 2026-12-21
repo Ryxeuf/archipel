@@ -97,7 +97,66 @@ function fittingCrewLimit(slots=W.ship.fittings.slots) {
   return 3+2*level('quarters')+Number(!!fittingLocation('bunks',slots));
 }
 
-function deliverContract(){let p=servicePort(),c=W.contracts.active,s=W.ship;if(!p||!c||p.id!==c.destination||s.inv[c.good]<c.qty)return;s.inv[c.good]-=c.qty;p.stock[c.good]+=c.qty;recordMarketFlow(p.id,{kind:'delivery',good:c.good,qty:c.qty,missionTitle:'Contrat de transport'});s.gold+=c.reward;W.contracts.completed[c.origin]=true;W.contracts.active=null;msg('Contrat livré : '+c.reward+' PO.');}
+// A transport contract is one five-unit lot of the origin's production.
+// Legacy saves have no issued-offer identifier: preserve valid origin/destination
+// pairs and completed origins, but rebuild the economic terms from the rules.
+function canonicalContract(origin,destination){
+  const ports=pactPorts(),p=ports.find(port=>port.id===origin);
+  if(!p||origin===destination||!ports.some(port=>port.id===destination))return null;
+  return {origin,destination,good:p.prod,qty:5,reward:5*BASE[p.prod]+25};
+}
+
+function normalizeContracts(){
+  const state=W.contracts||{};
+  const completed=Object.fromEntries(pactPorts().filter(p=>state.completed?.[p.id]===true).map(p=>[p.id,true]));
+  const valid=c=>c&&!completed[c.origin]?canonicalContract(c.origin,c.destination):null;
+  const last=state.lastDelivery;
+  const lastDelivery=last&&completed[last.origin]?canonicalContract(last.origin,last.destination):null;
+  W.contracts={active:valid(state.active),completed,offer:valid(state.offer),lastDelivery};
+}
+
+function refreshContractOffer(){
+  const p=servicePort(),state=W.contracts;
+  state.offer=null;
+  if(!p||p.outpost||state.active||state.completed[p.id]||W.combat.stage==='engaged')return;
+  const dest=pactPorts().filter(i=>i.id!==p.id).sort((a,b)=>a.stock[p.prod]-b.stock[p.prod]||a.id.localeCompare(b.id))[0];
+  if(dest)state.offer=canonicalContract(p.id,dest.id);
+}
+
+function acceptContract(){
+  const p=servicePort(),state=W.contracts,c=state.offer;
+  if(state.active)return {status:'active'};
+  if(!p||W.combat.stage==='engaged'||!c||p.id!==c.origin||state.completed[p.id])return {status:'unavailable'};
+  // The quote was issued in the previous acknowledged revision, not supplied by
+  // the caller. A stock change does not change the destination mid-acceptance.
+  state.active=c;
+  state.offer=null;
+  msg('Contrat accepté : livrer '+c.qty+' '+NAMES[c.good].toLowerCase()+' à '+island(c.destination).name+'.');
+  return {status:'accepted',contract:c};
+}
+
+function deliverContract(){
+  const p=servicePort(),state=W.contracts,c=state.active,s=W.ship;
+  if(!c||state.completed[c.origin])return {status:'inactive'};
+  if(!p||W.combat.stage==='engaged'||p.id!==c.destination)return {status:'port'};
+  if(s.inv[c.good]<c.qty)return {status:'cargo'};
+  s.inv[c.good]-=c.qty;
+  p.stock[c.good]+=c.qty;
+  recordMarketFlow(p.id,{kind:'delivery',good:c.good,qty:c.qty,missionTitle:'Contrat de transport'});
+  s.gold+=c.reward;
+  state.completed[c.origin]=true;
+  state.active=null;
+  state.lastDelivery=c;
+  msg('Contrat livré : '+c.reward+' PO.');
+  return {status:'delivered',contract:c};
+}
+
+function abandonContract(){
+  if(!W.contracts.active)return {status:'inactive'};
+  W.contracts.active=null;
+  msg('Contrat abandonné.');
+  return {status:'abandoned'};
+}
 
 function startTraining(mentorId, apprenticeId, skill) {
   if (W.training) return false;
@@ -215,7 +274,9 @@ function perform({action,args}){
     case "deliverMaritimeMission": return deliverMaritimeMission(...args);
     case "cancelTraining": return cancelTraining(...args);
     case "startTraining": return startTraining(...args);
-    case "deliverContract": return deliverContract(...args);
+    case "acceptContract": return args.length?{status:'invalid'}:acceptContract();
+    case "deliverContract": return args.length?{status:'invalid'}:deliverContract();
+    case "abandonContract": return args.length?{status:'invalid'}:abandonContract();
     case "craftPart": return craftPart(args[0]);
     case "recyclePart": return recyclePart(args[0]);
     case "report": return report();

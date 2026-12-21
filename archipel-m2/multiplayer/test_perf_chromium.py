@@ -93,8 +93,8 @@ def smoke(world,port,width,height,enabled,benchmark):
                     print(json.dumps(dict(width=width,height=height,mode=mode,enriched=enriched,
                           seconds=round(time.monotonic()-started,2),samples=samples)),flush=True)
             return
-        def wait_for(script):
-            for _ in range(100):
+        def wait_for(script, attempts=100):
+            for _ in range(attempts):
                 if js(script):
                     return
                 time.sleep(.1)
@@ -193,6 +193,72 @@ def smoke(world,port,width,height,enabled,benchmark):
                 """)
                 js("$('marketDialog').close();")
             print("Browser interruption before and after market commit PASS",flush=True)
+            # First transport contract, using the player menus and actual confirmed orders.
+            with server.connect(world.database) as db:
+                db.execute("UPDATE supplies SET quantity=95 WHERE name='port:p0:food'")
+            wait_for("return !networkBusy && !!W.contracts.offer && servicePort()?.stock.food>=5")
+            js("$('playMissions').click();")
+            assert js("""
+                return $('missionsDialog').open && !$('transportContract').hidden &&
+                    $('transportContract').textContent.includes('Récompense : 50 PO') &&
+                    $('missionsDialog').getBoundingClientRect().right<=innerWidth;
+            """)
+            js("""
+                const button=[...$('transportContract').querySelectorAll('button')]
+                    .find(b=>b.textContent==='Accepter le contrat');
+                button.click();
+                button.click();
+            """)
+            wait_for("return !networkBusy && !pendingContract && !!W.contracts.active")
+            assert js("""
+                return $('transportContract').textContent.includes('Contrat accepté') &&
+                    chartPoints().some(p=>p.id===W.contracts.active.destination&&p.mission) &&
+                    portChoices().some(p=>p.id===W.contracts.active.destination);
+            """)
+            js("$('missionsDialog').close();$('playJournal').click();")
+            assert js("return $('journalTransport').textContent.includes('Récompense : 50 PO')")
+            js("$('journalDialog').close();")
+            # Sell down to an incomplete lot, then discover and buy the missing cargo.
+            js("openService('marketDialog');")
+            def food_trade(side):
+                before=js("return W.ship.inv.food")
+                js("document.querySelector('[data-trade=food"+side+"]').click();")
+                for _ in range(4):
+                    wait_for("return !networkBusy && !pendingMarket")
+                    if not js("return !!marketQuote"):
+                        break
+                    js("$('marketConfirm').click();")
+                wait_for("return W.ship.inv.food==="+str(before+(5 if side=='buy' else -5)))
+            while js("return W.ship.inv.food>=5"):
+                food_trade('sell')
+            assert js("return $('marketContract').textContent.includes('manquant(s)')")
+            food_trade('buy')
+            js("$('marketDialog').close();$('playMissions').click();")
+            assert js("return $('transportContract').textContent.includes('Cargaison prête')")
+            destination=js("return W.contracts.active.destination")
+            js("""
+                const button=[...$('transportContract').querySelectorAll('button')]
+                    .find(b=>b.textContent.startsWith('Cap '));
+                button.click();
+            """)
+            wait_for("return !networkBusy && !!W.ship.target")
+            wait_for("return !networkBusy && servicePort()?.id==="+json.dumps(destination), attempts=250)
+            js("$('playMissions').click();")
+            before=js("return {gold:W.ship.gold,food:W.ship.inv.food}")
+            js("""
+                const button=[...$('transportContract').querySelectorAll('button')]
+                    .find(b=>b.textContent==='Livrer la cargaison');
+                button.click();
+                button.click();
+            """)
+            wait_for("return !networkBusy && !pendingContract && !W.contracts.active")
+            assert js("""
+                return W.ship.gold===GOLD && W.ship.inv.food===FOOD &&
+                    W.contracts.completed.p0===true &&
+                    $('transportContract').textContent.includes('Contrat livré : +50 PO');
+            """.replace('GOLD',str(before['gold']+50)).replace('FOOD',str(before['food']-5)))
+            js("$('missionsDialog').close();")
+            print("First contract, market, navigation and delivery "+str(width)+"px PASS",flush=True)
         start=js("return displayedShip().x")
         assert js("return !!setManualBearing({x:260,y:85})")
         time.sleep(4)

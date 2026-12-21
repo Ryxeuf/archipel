@@ -51,15 +51,21 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   if(command?.kind==='space')return {space:canStow('food',5)};
   if(command?.kind==='crew'){
     const orders = Array.isArray(command.orders) ? command.orders : [];
-    const market=[];
+    const market=[],contracts=[];
+    const contractActions=['acceptContract','deliverContract','abandonContract'];
+    const manageContracts=command.refreshContracts===true||orders.some(order=>contractActions.includes(order?.action));
+    if(manageContracts)normalizeContracts();
     for(const order of orders){
       if (order === null || order === undefined) continue;
       if (typeof order !== 'object' || Array.isArray(order)) continue;
       if (typeof order.action !== 'string' || !Array.isArray(order.args)) continue;
       const result=perform(order);
       if(order.action==='trade'&&result)market.push(result);
+      if(contractActions.includes(order.action)&&result)
+        contracts.push({action:order.action,...result});
     }
-    return {world:W,phase,market};
+    if(manageContracts)refreshContractOffer();
+    return {world:W,phase,market,contracts};
   }
   const hour = CONFIG.tickMs/1000;
   if(command){
@@ -76,7 +82,7 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
       if(id){
         const marker=[W.adventure.wreck,W.combat.target,...missionMapDestinations()].find(p=>p&&p.id===id);
         const place=starters.find(p=>p.id===id)||marker||island(id);
-        if(!place||!Number.isFinite(place.x)||!Number.isFinite(place.y)||(!marker&&id!=='p0'&&!W.seen[id]))return reject('Destination inconnue.');
+        if(!place||!Number.isFinite(place.x)||!Number.isFinite(place.y)||(!marker&&id!=='p0'&&!W.seen[id]&&id!==W.contracts?.active?.destination))return reject('Destination inconnue.');
         target={x:place.x,y:place.y};
         // Store initial distance for named destinations
         const distance=dist(ship,target);
