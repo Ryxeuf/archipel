@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
-import time
+from unittest.mock import patch
 
 import passage
 import server
@@ -16,13 +16,13 @@ def sync(db, sim, world, now, helm=None):
         return server.synchronize(db,row,data,now,sim)["world"]
 
 
-with tempfile.TemporaryDirectory() as tmp:
+with patch('time.time', return_value=1800000000), tempfile.TemporaryDirectory() as tmp:
     path = str(Path(tmp)/"world.sqlite")
     sim = passage.Simulator()
     db = server.connect(path)
     try:
         server.initialize(db)
-        now = time.time()
+        now = 1800000000
         db.execute("INSERT INTO voyagers(credential) VALUES('fixture')")
         initial = json.loads(subprocess.check_output(["node","test_spawn.cjs"],cwd=Path(__file__).parent))
         world = sync(db,sim,initial,now)
@@ -45,7 +45,12 @@ with tempfile.TemporaryDirectory() as tmp:
         with db:
             passage.catch_up(db,1,now+12,sim,reconnect=True)
         arrival = db.execute("SELECT state FROM voyagers WHERE id=1").fetchone()[0]
-        assert not json.loads(arrival)["ship"]["target"]
+        arrived=json.loads(arrival)
+        assert not arrived["ship"]["target"]
+        assert arrived["captain"]==departure["captain"] or arrived["captain"]["id"]==departure["captain"]["id"]
+        assert set(departure["seen"])<=set(arrived["seen"])
+        assert arrived["ship"]["gold"]==departure["ship"]["gold"]
+        assert arrived["ship"]["inv"]["wood"]==departure["ship"]["inv"]["wood"]
         assert not db.execute("SELECT 1 FROM passages").fetchone()
         assert not passage.catch_up(db,1,now+12,sim,reconnect=True)
         assert db.execute("SELECT state FROM voyagers WHERE id=1").fetchone()[0] == arrival

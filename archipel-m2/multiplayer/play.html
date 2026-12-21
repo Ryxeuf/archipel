@@ -75,7 +75,7 @@ body[data-mode="play"] #playShell {
 .game-hud small { display:block; font-size:11px; color:#bac9cb; }
 .game-hud b { display:block; white-space:nowrap; font-size:14px; color:#f4dfb8; font-variant-numeric:tabular-nums; word-wrap: break-word; }
 #playFullscreen { font-size:21px; line-height:1; min-width:44px; min-height:42px; }
-#playFeedback { position:absolute; z-index:2; right:12px; top:57px; background:#172f3c; border:1px solid var(--game-line); border-radius:6px; margin:0; padding:8px; max-width:calc(100% - 24px); }
+#playFeedback, #reconnectStatus { position:absolute; z-index:2; right:12px; top:57px; background:#172f3c; border:1px solid var(--game-line); border-radius:6px; margin:0; padding:8px; max-width:calc(100% - 24px); }
 #playSceneMount { min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; }
 #playSceneMount #sceneSurface {
   min-height:0; min-width:0; display:flex; flex-direction:column; gap:8px; width:100%; height:100%;
@@ -389,6 +389,7 @@ body[data-mode="play"] #playShell {
     <div class="game-hud" id="playHud"></div>
     <button id="playFullscreen" type="button" aria-label="Plein écran" title="Plein écran" aria-pressed="false">⛶</button>
     <p id="playFeedback" role="status" hidden></p>
+    <p id="reconnectStatus" role="status" hidden></p>
   </div>
   <div id="playSceneMount"></div>
   <nav id="gameDock" aria-label="Menus du jeu">
@@ -588,6 +589,12 @@ body[data-mode="play"] #playShell {
   <button id="deckConstruction" type="button">Suivi de la construction</button>
   <button id="deckYard" type="button">Ouvrir le chantier naval</button>
 </dialog>
+<dialog id="sessionConflict" aria-labelledby="sessionConflictTitle">
+  <h2 id="sessionConflictTitle">Partie ouverte ailleurs</h2>
+  <p>Un autre onglet a actualisé votre capitaine. Cet onglet ne transmet plus d’ordres.</p>
+  <p id="sessionConflictStatus" role="status">Reprendre ici récupère la dernière progression du serveur.</p>
+  <button id="takeOverSession" type="button" class="primary">Reprendre ici</button>
+</dialog>
 <dialog id="gameMenuDialog" aria-labelledby="gameMenuTitle">
     <div class="row"><h2 id="gameMenuTitle">Menu</h2><button data-close="gameMenuDialog">Fermer ×</button></div>
     <div class="game-menu-actions">
@@ -726,7 +733,7 @@ if (perfProbe) {
   });
 }
 /*__SAILING_RULES__*/
-let nearbyCaptains=[], networkBusy=false, retryPacket=null, radioText='';
+let nearbyCaptains=[], networkBusy=false, retryPacket=null, radioText='', staleSession=false;
 
 'use strict';
 const $=id=>document.getElementById(id), map=$('map'), local=$('local'), ctx=map.getContext('2d'), lx=local.getContext('2d');
@@ -976,7 +983,7 @@ function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math
 function load(){return holdUsed(W.ship.inv,W.ship.fittings.slots)}
 let pendingMarket=null,marketQuote=null,marketFeedback='',marketPort=null;
 function trade(g,side,total,port){
-  if(pendingMarket||servicePort()?.id!==port)return false;
+  if(staleSession||pendingMarket||servicePort()?.id!==port)return false;
   marketQuote=null;
   pendingMarket={good:g,side,total,port};
   marketPort=port;
@@ -3188,6 +3195,7 @@ function showCourseNotice(message='') {
 }
 
 function setCourse(target,{route=false}={}) {
+  if(staleSession)return false;
   if(route && (!target?.port || W.voyage.status!=='underway' || W.voyage.stops[0]!==target.id)) {
     showCourseNotice('Cette destination n’est pas la prochaine étape de l’itinéraire.');
     return false;
@@ -3238,6 +3246,7 @@ function headToPort(id) {
 }
 
 function stopCourse() {
+  if(staleSession)return;
   const {x,y}=displayedShip();
   pendingStop={x,y};
   helm={kind:'stop'};
@@ -5586,7 +5595,7 @@ function localRecoveryRaw() {
 }
 
 function canWriteLocalGame() {
-  return localGameWritable;
+  return localGameWritable&&!staleSession;
 }
 
 function readLocalSave(key) {
@@ -5680,12 +5689,12 @@ function restoreLocalGame() {
   return restoredKey;
 }
 /* END maritime-script */
-for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
+for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(d.id!=='sessionConflict'&&e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<p><b>${hullModel(s).label}</b></p><div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p>${s.inv.planks||s.inv.fasteners?'<p>Planches · '+s.inv.planks+' · Ferrures · '+s.inv.fasteners+'</p>':''}<p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene||W.combat.stage==='engaged'),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if($('tradeBookDialog').open)renderTradeBook();if(uiMode==='play')renderGameHud();else{renderTradeTraffic();$('debug').innerHTML=`<p>Seed : ${esc(W.seed)}<br>Secteurs générés : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
 $('return').onclick=goBack;$('new').onclick=()=>{if(confirm('Créer un nouveau monde et remplacer la sauvegarde locale ?'))init($('seed').value.trim()||'premiers-vents')};$('pause').onclick=()=>{paused=!paused;render()};$('step').onclick=()=>{advanceNavigation(CONFIG.tickMs/1000);tick();if(paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}};$('save').onclick=()=>save();window.addEventListener('beforeunload',saveWhenLeaving);setMode('play');
 let exchangeOrder=null;
 function sendDeal(order){
-  if(exchangeOrder)return;
+  if(staleSession||exchangeOrder||(retryPacket&&JSON.parse(retryPacket).exchange))return;
   exchangeOrder=order;
   publishWorld();
 }
@@ -5709,6 +5718,7 @@ function receiveDeal(deal){
 }
 const crewQueue=[];
 function crewOrder(action,args){
+  if(staleSession)return false;
   crewQueue.push({action,args});
   requestCommit();
   return true;
@@ -5827,53 +5837,83 @@ function applyServerWorldCore(sent,result){
   else if($('marketDialog').open)refreshServices();
   if(arrived)save(false);
 }
-let staleSession=false;
 let commitPending=false;
 let away=false;
 let returning=false;
 function requestCommit(){
+  if(staleSession)return;
   if(networkBusy){commitPending=true;return}
   publishWorld();
 }
 function handOff(){
-  if(!W||away)return;
+  if(!W||away||staleSession)return;
   saveWhenLeaving();
   away=true;
   requestCommit();
 }
+// A returning tab must settle its original packet before sending a fresh snapshot.
+// Only opening a new page or explicitly taking over may claim another revision.
 async function resumePassage(){
-  if(!away||document.hidden||networkBusy||returning||commitPending)return;
+  if(!away||document.hidden||networkBusy||returning||staleSession)return;
+  await publishWorld();
+}
+function stopStaleSession(){
+  staleSession=true;
+  paused=true;
+  retryPacket=null;
+  commitPending=false;
+  pendingMarket=null;
+  marketQuote=null;
+  marketFeedback='Ordre interrompu : vérifiez la dernière progression du serveur.';
+  crewQueue.length=0;
+  helm=null;
+  radioText='';
+  exchangeOrder=null;
+  animation=null;
+  pendingStop=null;
+  $('connection').textContent='Partie ouverte ailleurs · synchronisation suspendue';
+  if(!$('sessionConflict').open)$('sessionConflict').showModal();
+}
+$('sessionConflict').addEventListener('cancel',event=>event.preventDefault());
+$('takeOverSession').onclick=async()=>{
+  if(!staleSession||returning)return;
   returning=true;
+  $('takeOverSession').disabled=true;
   try{
-    const reply=await fetch('/play/api/resume',{cache:'no-store'});
+    const reply=await fetch('/play/api/resume',{cache:'no-store',signal:AbortSignal.timeout(15000)});
     if(!reply.ok)throw Error('HTTP '+reply.status);
     const boot=await reply.json();
-    if(!boot.state||boot.id!==sharedSession.id){location.reload();return}
+    if(!boot.state||boot.id!==sharedSession.id)throw Error('Capitaine indisponible');
     loadWorld(boot.state);
-    if(pendingMarket){pendingMarket=null;marketQuote=null;marketFeedback='Marché actualisé après reconnexion.';refreshServices();}
     sharedSession.revision=boot.revision;
     confirmedTarget=W.ship.target;
-    retryPacket=null;
     lastFrame=performance.now();
-    animation=null;
-    pendingStop=null;
-    helm=null;
-    away=false;
-    if(document.hidden){returning=false;handOff();}
-    else requestCommit();
-  }catch(error){
-    $('connection').textContent='Reconnexion au navire…';
-  }finally{ returning=false }
-}
+    away=document.hidden;
+    paused=false;
+    staleSession=false;
+    $('sessionConflict').close();
+    $('reconnectStatus').hidden=true;
+    render();
+  }catch{
+    $('sessionConflictStatus').textContent='Reconnexion impossible. Réessayez lorsque le serveur est disponible.';
+  }finally{
+    returning=false;
+    $('takeOverSession').disabled=false;
+  }
+  if(!staleSession)requestCommit();
+};
 async function publishWorld(){
-  if(networkBusy||(returning&&away)||staleSession||!W)return;
+  if(networkBusy||returning||staleSession||!W)return;
   networkBusy=true;
   sampleEpoch++;
   const status=$('connection');
+  const returningVisible=away&&!document.hidden;
+  const replaying=!!retryPacket;
+  let completed=false;
   try{
     if(!retryPacket){
       retryPacket=JSON.stringify({order:crypto.getRandomValues(new Uint32Array(4)).join("-"),revision:sharedSession.revision,
-        detached:away,helm,crewOrders:crewQueue.splice(0,32),
+        detached:document.hidden,helm,crewOrders:crewQueue.splice(0,32),
         fogDelta:true,world:JSON.parse(snapshot(true)),message:radioText,exchange:exchangeOrder,space:canStow("food",5)});
       helm=null;
       radioText='';
@@ -5881,18 +5921,9 @@ async function publishWorld(){
     }
     const sentAt=performance.now();
     const reply=await fetch('/play/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:retryPacket,keepalive:retryPacket.length<45000});
+      body:retryPacket,keepalive:retryPacket.length<45000,signal:AbortSignal.timeout(15000)});
     if(reply.status===409){
-      if(away||W.ship.target){
-        retryPacket=null;
-        commitPending=false;
-        away=true;
-        return;
-      }
-      staleSession=true;
-      paused=true;
-      alert('Le monde a changé. La dernière sauvegarde du serveur va être rechargée.');
-      location.reload();
+      stopStaleSession();
       return;
     }
     if(!reply.ok)throw Error('HTTP '+reply.status);
@@ -5913,21 +5944,37 @@ async function publishWorld(){
     status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue · M2.2.4c · '+Math.round(performance.now()-sentAt)+' ms';
     if(!W.ship.target||scene)drawMap();
     if(scene)drawLocal();
+    completed=true;
+    $('reconnectStatus').hidden=true;
+    if(returningVisible&&!replaying&&!document.hidden){
+      away=false;
+      lastFrame=performance.now();
+      animation=null;
+      trackPassage(W.ship,lastFrame);
+    }
 
   }catch(error){
-    status.textContent='Synchronisation interrompue · nouvelle tentative automatique';
+    const message='Connexion interrompue · nouvelle tentative automatique';
+    status.textContent=message;
+    $('reconnectStatus').textContent=message;
+    $('reconnectStatus').hidden=false;
+    if(pendingMarket){
+      marketFeedback='Connexion interrompue · transaction en attente de confirmation.';
+      refreshServices();
+    }
   }finally{
     networkBusy=false;
-    if(commitPending){
+    // Never spin on a failed connection. pollGame retries the same packet.
+    if(completed&&!staleSession){
+      const pending=commitPending;
       commitPending=false;
-      if(!retryPacket)requestCommit();
+      if(pending||(away&&!document.hidden))requestCommit();
     }
-    if(away&&!document.hidden)resumePassage();
   }
 }
 $('transmit').onsubmit=event=>{
   event.preventDefault();
-  if(radioText)return;
+  if(staleSession||radioText)return;
   radioText=$('broadcast').value.trim();
   $('broadcast').value='';
   publishWorld();

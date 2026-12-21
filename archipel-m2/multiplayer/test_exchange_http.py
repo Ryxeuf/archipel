@@ -20,7 +20,7 @@ def request(path, cookie="", payload=None, expected=200):
                     {"Cookie": cookie, "Content-Type": "application/json"})
         response = con.getresponse()
         data = response.read()
-        assert response.status == expected, (path, response.status, data[:150])
+        assert response.status in (expected if isinstance(expected,tuple) else (expected,)), (path, response.status, data[:150])
         if not path:
             return response.getheader("Set-Cookie").split(";")[0]
         return json.loads(data)
@@ -193,3 +193,67 @@ with patch('time.time', return_value=1800000000), tempfile.TemporaryDirectory() 
         finally:
             world.shutdown()
             thread.join()
+
+
+# A discarded HTTP response must not be required to recover a committed balance.
+# Reopen the same SQLite file and Node simulator, with the original cookie.
+with patch('time.time', return_value=1800000000), tempfile.TemporaryDirectory() as tmp:
+    database=str(Path(tmp)/'restart.sqlite')
+    for restarted in (False, True):
+        with server.make_server(('127.0.0.1',0), database) as world:
+            world.RequestHandlerClass=PlayHandler
+            thread=threading.Thread(target=world.serve_forever)
+            thread.start()
+            try:
+                if not restarted:
+                    cookie,other=request(''),request('')
+                    first=sync(cookie,'restart-start')
+                    other_first=sync(other,'other-start')
+                    # The purchase is not transmitted yet; a resume must be unchanged.
+                    before=request('/api/resume',cookie)
+                    assert wood_balance(dict(world=json.loads(before['state'])))==(120,4)
+                    buy=dict(order='lost-buy',revision=before['revision'],
+                             world=json.loads(before['state']),
+                             crewOrders=[dict(action='trade',args=['wood','buy',55,'p0'])])
+                    request('/api/sync',cookie,buy)  # discard committed response
+                else:
+                    paid=request('/api/sync',cookie,buy)
+                    assert_market(paid,'done',25,65,9,55)
+                    assert paid['world']['stats']['trades']==1
+                    # Another captain changes the common stock while this one is absent.
+                    assert_market(market_trade(other,other_first,'other-buy','buy',60),
+                                  'done',20,60,9,60)
+                    boot=request('/api/resume',cookie)
+                    again=request('/api/resume',cookie)
+                    assert boot['id']==again['id'] and boot['state']==again['state']
+                    assert market_stock(dict(world=json.loads(boot['state'])))==20
+                    assert wood_balance(dict(world=json.loads(boot['state'])))==(65,9)
+                    request('/api/sync',cookie,buy,expected=409)
+                    sale=dict(order='lost-sale',revision=again['revision'],
+                              world=json.loads(again['state']),
+                              crewOrders=[dict(action='trade',args=['wood','sell',45,'p0'])])
+                    request('/api/sync',cookie,sale)
+                    # Refresh is a new revision. Neither replay nor a different order
+                    # from the previous tab may debit or credit the captain again.
+                    resumed=request('/api/resume',cookie)
+                    state=json.loads(resumed['state'])
+                    assert wood_balance(dict(world=state))==(110,4)
+                    assert state['stats']['trades']==2
+                    request('/api/sync',cookie,sale,expected=409)
+                    request('/api/sync',cookie,{**sale,'order':'old-tab'},expected=409)
+                    assert json.loads(request('/api/resume',cookie)['state'])==state
+                    # Two tabs submit different orders at the same revision.
+                    latest=request('/api/resume',cookie)
+                    packet=dict(revision=latest['revision'],world=json.loads(latest['state']),
+                                crewOrders=[dict(action='trade',args=['wood','buy',60,'p0'])])
+                    with ThreadPoolExecutor(max_workers=2) as pool:
+                        results=list(pool.map(lambda order:request('/api/sync',cookie,
+                            dict(packet,order=order),expected=(200,409)),('tab-a','tab-b')))
+                    accepted,=[r for r in results if 'world' in r]
+                    assert_market(accepted,'done',20,50,9,60)
+                    assert accepted['world']['stats']['trades']==3
+                    assert sum('error' in r for r in results)==1
+                    print('Restart, lost receipts, shared stock and stale revisions PASS')
+            finally:
+                world.shutdown()
+                thread.join()

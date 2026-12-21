@@ -300,6 +300,12 @@ class Handler(BaseHTTPRequestHandler):
                 if state:
                     current=json.loads(state)
                     current['time']=hour
+                    # A new document must start from the live common market, not
+                    # the captain's last view. Keep the merge base identical to boot.
+                    common=dict(db.execute("SELECT name,quantity FROM supplies"))
+                    for key,obj,field in quantities(current):
+                        obj[field]=common.get(key,obj[field])
+                    current['npcs']=json.loads(db.execute("SELECT ships FROM ocean").fetchone()[0])
                     state=json.dumps(current,separators=(',',':'))
                     # New page claims the revision so an old tab cannot overwrite it.
                     db.execute("UPDATE voyagers SET state=?,revision=revision+1,response=?,last_order=NULL WHERE id=?",(state,json.dumps(dict(world=current)),player['id']))
@@ -312,11 +318,11 @@ class Handler(BaseHTTPRequestHandler):
                 body = body.replace(b"/*__PERF_COLLECTOR__*/",(ROOT / "multiplayer/perf-probe.js").read_bytes())
                 body = body.replace(b"/*__SAILING_RULES__*/",(ROOT / "multiplayer/sailing.js").read_bytes())
             else:
-                if not isinstance(data["order"],str):
+                if not isinstance(data["order"],str) or type(data["revision"]) is not int:
                     raise ValueError
-                if data["order"] == player["last_order"]:
+                if data["order"] == player["last_order"] and data["revision"] == player["revision"]-1:
                     body = json.loads(player["response"])
-                elif data["revision"] != player["revision"]:
+                elif data["revision"] != player["revision"] or data["order"] == player["last_order"]:
                     raise Conflict
                 else:
                     body = synchronize(db,player,data,now,self.server.simulator)

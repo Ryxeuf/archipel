@@ -3,7 +3,7 @@
 Audit du 21 décembre 2026 sur main `09bc8a1` (PR #122). Aucune observation de production.
 **Cible** — M2 multijoueur, client 0.13.2 dans `sailing.js`, statut M2.2.4c dans `play.html`.
 Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une version des ateliers.
-**Prochain changement conseillé** — après validation de MVP-07, [MVP-06, reprise](MVP_ROADMAP.md).
+**Prochain changement conseillé** — après validation de MVP-06, [MVP-08, premier contrat](MVP_ROADMAP.md).
 [Code](ARCHITECTURE.md) · [Commandes](DEVELOPMENT.md) · [Index par thème](INDEX.md)
 
 ## Ce qui fonctionne sur une base temporaire
@@ -20,9 +20,12 @@ Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une ver
   témoignage, fabrication/recyclage et amélioration de vigie testés dans `test_atlas.py`.
 - Offre entre joueurs de cinq vivres, deux acheteurs successifs pour le même lot,
   répétition de l'achat, crédit unique du vendeur et reprise testés par cette PR.
-- MVP-07 (correctif proposé) : prix des lots du marché calculé sur le stock réel dans la
+- MVP-07 (fusionné #124) : prix des lots du marché calculé sur le stock réel dans la
   transaction SQLite, confirmation de la variation, rupture sans conflit de session ;
   achats, ventes, concurrence et rejeu validés par les scénarios HTTP à horloge fixe.
+- MVP-06 (correctif proposé) : perte de connexion avant/après validation,
+  rejeu du paquet avant reprise, conflit d'onglet sans rechargement et reprise
+  explicite ; réouverture SQLite/Node et révisions concurrentes testées.
 - Diagnostic facultatif, mesures bornées du rendu et du réseau, progression en pourcentage.
 - Preuves et commandes reproductibles dans [Développement](DEVELOPMENT.md).
 
@@ -44,8 +47,6 @@ Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une ver
 
 ## Risques à reproduire en priorité
 
-2. Le dernier reçu protège une répétition immédiate. La reprise remplace le reçu et la
-   révision. Tester la perte de réponse suivie d'un retour d'arrière-plan et d'un autre onglet.
 3. Six lieux hors de `seen` dans le premier état de la fixture. Masquage visuel et envoi
    des secteurs coexistent. Les règles de génération sont aussi distribuées au navigateur.
 4. La référence Chromium du 16 décembre est locale, autour de 60 FPS. Elle ne reproduit
@@ -72,9 +73,9 @@ et les tests. La navigation locale M2.2.4c et le moteur partagé précèdent ces
 
 ## Trois priorités
 
-1. Valider le correctif MVP-07 et son scénario navigateur avant fusion.
-2. Reprendre une traversée ou un achat interrompu sans perte ni double application.
-3. Sécuriser le premier contrat de bout en bout, avec un résultat compréhensible.
+1. Valider le scénario navigateur MVP-06 avant fusion.
+2. Sécuriser le premier contrat de bout en bout, avec un résultat compréhensible.
+3. Qualifier la recette d'une heure à deux et la confidentialité des découvertes.
 
 La [roadmap active](MVP_ROADMAP.md) précise les cinq PR et la recette d'une heure.
 L'[ancien état](PROJECT_STATUS.md) conserve les validations et leur chronologie.
