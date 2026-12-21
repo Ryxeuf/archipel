@@ -1,8 +1,64 @@
-# Architecture du prototype
+# Architecture d'Archipel
+
+## M2, jeu partagé actuel
+
+Repère de lecture au 21 décembre 2026. Chemins relatifs à `archipel-m2/multiplayer/`
+sauf mention contraire. [État vérifié](PROJECT_STATE.md) · [Démarrage](DEVELOPMENT.md).
+
+| Besoin | Entrée | Responsabilité |
+|---|---|---|
+| Web | Racine, `compose.yaml` + `compose.override.yaml`, `archipel-m2/Caddyfile` | Traefik, FrankenPHP, redirection de `/` et `/index.html` vers `/play`, ancien `/m2` retiré |
+| Chargement | `backend/src/Controller/ArchipelPlayController.php` | Symfony 8.2 relaie `GET /play` vers `m2:8080/`, cookie et HTML privé |
+| Navigateur | `play.html` | État W, Canvas 2D, commandes et réconciliation. Chercher par nom de fonction dans ce grand fichier |
+| API | `server.py`, Handler | Caddy retire `/play` devant `/api/*`. HTTP JSON par interrogation périodique |
+| Calcul | `passage.py:Simulator`, `navigation.cjs` | Processus Node réutilisé sous verrou, une ligne JSON par demande |
+| Règles | `sailing.js`, `crew.js` | Navigation, génération, temps partagés avec le client pour le premier. Ordres serveur pour le second |
+| Monde | `ocean.py`, `passage.py` | Marchands et économie, puis trajets, entretien et rattrapage |
+| Diagnostic | `perf-probe.js`, `admin.html` | Mesures locales facultatives. Routes `/admin` et `/admin/state` séparées sous Basic |
+
+### Du clic à la sauvegarde
+
+1. `Handler.session` reconnaît `archipel_m1` (Secure, HttpOnly, chemin /play) ou crée
+   un profil. Le serveur injecte l'état initial, `sailing.js` et la sonde dans le HTML.
+2. `publishWorld` envoie à `POST /play/api/sync` un instantané compact, la révision,
+   un identifiant d'ordre, le cap, jusqu'à 32 ordres d'équipage et les échanges éventuels.
+   `retryPacket` conserve la requête en attente. Le serveur mémorise le dernier reçu.
+3. Dans une transaction SQLite, `synchronize` rattrape le temps et fusionne les états,
+   rétablit les champs contrôlés, valide atlas, ordres et cap puis applique les variations
+   de stocks et les échanges. Vérifier la fraîcheur des données **avant** de calculer un prix.
+4. `applyServerWorldCore` réconcilie la réponse, les cellules révélées et les actions locales.
+   `pollGame` interroge le serveur toutes les 600 ms quand disponible. En traversée,
+   `GET /play/api/positions` lit un échantillon léger entre deux synchronisations complètes.
+5. `frame`, `displayedShip`, `drawMapCore`, `drawChartWater` et `chartPoints` assurent le rendu.
+   Ne jamais persister la projection visuelle. `resumePassage` appelle `GET /play/api/resume`.
+   Une reprise avec état revendique la révision. Un ancien ordre concurrent peut recevoir 409.
+
+### Autorité et continuité
+
+- La position, le cap accepté, la génération, les découvertes et les ordres traités par
+  `perform` sont arbitrés côté serveur. `merge_changes` accepte encore une partie de l'état
+  client, notamment l'or hors ordres, des contrats et des actions de chantier, aventure et combat.
+  Tester le chemin entier, de la création du droit à son règlement.
+- Graine `premiers-vents`, géographie 2, origine `0,0`. `generate` crée les secteurs,
+  `reveal` découvre à portée. Le terrain est partagé, le relevé individuel. Une carte
+  achetée n'est pas un relevé vendable. Les secteurs transmis peuvent inclure des lieux cachés.
+- `WorldServer.service_actions` traite environ chaque seconde l'horloge commune
+  (4 s par heure de jeu, au plus 900 intervalles par appel), les quatre marchands
+  et les trajets. `catch_up` avance par blocs de 60 s au plus et peut les enchaîner au retour.
+  `maintain` traite l'arrêt selon l'escale, la construction et le temps écoulé.
+- SQLite en WAL sur `m2-world:/data/world.sqlite3`. `voyagers` conserve profil, état,
+  révision, présence et reçu. `passages` suit les traversées. `ocean` stocke horloge et flotte.
+  `supplies` conserve quantités communes, `offers` et `proceeds` le marché entre capitaines,
+  `radio` les messages. Préserver le volume et les identifiants. Tester sur copie isolée.
+
+## Variantes historiques
+
+`multiplayer/` à la racine contient M1, essai distinct de traversée partagée.
+La suite de ce document décrit le **solo** et ses règles de stockage. Le contrôleur
+`GameController` sert ce fichier dans la configuration de base sans la surcharge M2.
 
 `index.html` reste l’unité de distribution. Il contient les sprites incorporés, le moteur historique et les nouvelles sections injectées à partir de `src/`. `tools/embed.py` met ces sections à jour sans dépendance de construction externe.
 
-En ligne, Traefyx termine TLS et transmet les requêtes à FrankenPHP sur le port interne 8080. Le contrôleur Symfony de `backend/` sert le même fichier autonome sur `/` et `/index.html`. L’image embarque le jeu hors de la racine publique. Les sauvegardes restent locales. Le [déploiement HTTPS](specs/DEPLOIEMENT_HTTPS.md) est indépendant du prototype multijoueur Python.
 
 | Composant | Responsabilité |
 | --- | --- |

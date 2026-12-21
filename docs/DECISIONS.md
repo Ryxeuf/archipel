@@ -1,0 +1,21 @@
+# Décisions structurantes
+
+Synthèse du 21 décembre 2026. Les sources détaillées et leurs validations restent dans Git.
+Une décision de conception ne démontre ni sa réalisation ni son déploiement.
+
+| Portée et statut | Choix et raison | Référence |
+|---|---|---|
+| Direction confirmée | Livrer une boucle multijoueur agréable avant les systèmes avancés. L'heure de jeu à plusieurs est l'objectif de recette actuel. | [Cadrage](specs/MULTIPLAYER_MVP.md), [priorités](MVP_ROADMAP.md) |
+| Monde retenu | Archipel initial reconnaissable, déterminisme et carte individuelle pour partager le terrain sans partager automatiquement les découvertes. Protéger les sauvegardes v2. | [Monde maritime](design/MARITIME_WORLD.md), [audit](specs/MVP-GEO-SIM-AUDIT.md) |
+| Navigation en service dans le code | Conserver la carte et la réponse visuelle locale pour la fluidité. Le serveur décide positions, arrivée et exploration. | [M2.2.4c](../archipel-m2/INSTALLATION.md) |
+| Accès M2, #57 et #58 | Entrer directement sur /play avec un profil par cookie pour faciliter l'essai. Garder l'administration séparée et protégée. Ceci remplace l'invitation joueur de M2. | [DA07](specs/DA07.md) |
+| Déploiement actuel du dépôt | Symfony sert la page. Python, SQLite et Node font vivre le monde et réutilisent les règles. Préserver le stockage et séparer le solo. | [Architecture](ARCHITECTURE.md) |
+| Validation et publication | Branche, PR et contrôles obligatoires. Version du jeu inchangée pour cet audit. Les campagnes DevPilot sont suspendues dans les priorités, les acquis et tests sont conservés. | [Consignes](../AGENTS.md), demande du 21 décembre |
+| Traçabilité | Conserver ateliers et arbitrages, y compris les choix rejetés. Une synthèse courte oriente la reprise sans remplacer les preuves. | [Ateliers](workshops/README.md) |
+
+## Restent des propositions
+
+Les réglages chiffrés des [cinq ateliers](workshops/mvp-multiplayer/README.md), la densité
+expérimentale de #15, l'ordre détaillé des extensions et la capacité d'accueil ne sont pas
+des engagements de production. Les règles de confirmation de prix de la roadmap sont
+une recommandation à éprouver, sans modification métier dans cette PR.

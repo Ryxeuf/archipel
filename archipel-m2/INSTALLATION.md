@@ -1,12 +1,16 @@
 # Archipel · client v0.13.2 et monde partagé
 
+Pour le dépôt actuel, voir [le guide de développement](../docs/DEVELOPMENT.md).
+Les instructions d'extraction ci-dessous concernent les anciens packs. Pour la sauvegarde,
+choisir un emplacement privé hors du dépôt et éviter d'écraser une copie existante.
+
 Extraire à la racine du dépôt Symfony, au même niveau que compose.yaml. Le pack remplace le précédent compose.override.yaml et le dossier archipel-m2. Fusionner les éventuels ajustements locaux avant extraction. Le contrôleur sous backend/src/Controller est intégré à l’image lors du build.
 
     docker compose config --quiet
     docker compose up -d --build --force-recreate --wait app m2
     docker compose exec -T app php bin/console router:match /play
 
-Ouvrir / ou /play. Après livraison du #57, aucune invitation joueur ne sera nécessaire. Avant cette livraison, utiliser le compte capitaine et le secret existant du volume m2-world. Le nom interne m2 conserve le volume existant. Les profils navigateur sont distingués par cookie. Un nouvel appareil ou un cookie supprimé démarre un capitaine. Garder un seul onglet de jeu actif par profil. Une révision concurrente recharge la dernière sauvegarde validée.
+Ouvrir / ou /play. Depuis #57, les joueurs entrent sans invitation. L’administration reste protégée. Le nom interne m2 conserve le volume existant. Les profils navigateur sont distingués par cookie. Un nouvel appareil ou un cookie supprimé démarre un capitaine. Garder un seul onglet de jeu actif par profil. Une révision concurrente recharge la dernière sauvegarde validée.
 
 ## Serveur
 Symfony sert /play via ArchipelPlayController et le service interne. Caddy redirige la racine vers /play, redirige /index.html et transmet /play/api/sync au moteur Python. Le moteur crée ses tables dans /data/world.sqlite3 sur le volume m2-world. Il conserve les anciennes tables. Cette version démarre des parties v0.13.2 dans des tables dédiées. Elle ne convertit ni le format simplifié M2 ni les sauvegardes locales antérieures. Pour sauvegarder le monde avant mise à jour, depuis le projet déjà en marche :
