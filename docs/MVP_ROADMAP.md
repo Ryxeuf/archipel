@@ -21,15 +21,15 @@ pour M2. Ce sont des propositions locales. Aucune issue créée ou requalifiée.
 ## En cours de qualification
 
 Les récompenses et certaines dépenses hors marché ne sont pas entièrement déterminées par le serveur.
-La fluidité en conditions réelles et la session d’une heure à deux restent à éprouver. Aucun chantier distant en cours déduit des seules issues ouvertes.
+La session automatisée à deux a tenu une heure. Le téléphone physique et la recette humaine restent à éprouver. Aucun chantier distant en cours déduit des seules issues ouvertes.
 
 | Ordre | Référence | Priorité | Taille | Gain attendu | Dépendance |
 |---|---|---|---|---|---|
 | 1 | MVP-07 · marché commun | P0 | M | Fusionné (#124), marché atomique | Aucune |
 | 2 | MVP-06 · reprise | P0 | M | Fusionné (#125), reprise et rejeu | Scénarios du 1 |
 | 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Validé (#126), contrat serveur et parcours | 1 et 2 |
-| 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Validé localement le 22/12, carte individuelle | Repères du 3 conservés |
-| 5 | MVP-PERF-03 · #13 | P1 | M | Lire et corriger son cap sans saccade | Référence #12 et parcours stabilisé |
+| 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Fusionné (#130), carte individuelle | Repères du 3 conservés |
+| 5 | MVP-PERF-03 · #13 | P1 | M | Qualifié à deux sur Chromium (#131), tactile physique à confirmer | Référence #12 et parcours stabilisé |
 
 ## Cinq PR fonctionnelles proposées
 
@@ -158,18 +158,21 @@ pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complèten
   exactement la v2 ne peut empêcher une reconstruction hors ligne à partir de
   ces anciennes copies. Le client M2 actuel ne distribue plus ces éléments.
 
-### 5 · MVP-PERF-03 — Corriger un ralentissement mesuré
+### 5 · MVP-PERF-03 — Fluidité multijoueur
 
-- **Point de départ.** [Huit scénarios locaux](specs/MVP-PERF-02.md) proches de 60 FPS.
-  Aucune cause distante établie. Réutiliser #13, sans lancer de campagne DevPilot.
-- **Portée.** Reproduire sur la même route à deux, carte centrée puis globale, appareil
-  physique et bureau. Isoler dessin, application d'état ou attente réseau avant de modifier
-  un seul chemin de `play.html` avec `perf-probe.js`. Préserver cadence et autorité.
-- **Réception.** Sur le scénario affecté, améliorer le p95 du poste identifié sur plusieurs
-  passages comparables, sans saut à l'arrêt, perte de brouillard ni ordre supplémentaire.
-  Si l'incident ne se reproduit pas, consigner les conditions et s'abstenir de refactoriser.
-- **Tests.** `test_motion.cjs`, `test_navigation_http.py`, diagnostics activés et désactivés,
-  `test_perf_chromium.py --benchmark` avant/après et contrôle tactile sur appareil réel.
+- **Mesures du 22/12.** [Protocole, comparaison et commandes](specs/MVP-PERF-03.md).
+  Après la [référence #12](specs/MVP-PERF-02.md), deux profils sur un même serveur
+  reproduisent les saccades du voisin malgré 60 FPS. Sur deux passages de 64 s,
+  le p95 du pas non nul du voisin passe de 30,70–31,26 à 0,44–0,51 unité.
+- **Correction.** Lisser uniquement les coordonnées reçues des navires visibles,
+  retirer immédiatement les absents et conserver la limite de vue. Recaler les grands
+  écarts du joueur sans reculer au rejeu d’un reçu ancien. Même boucle Canvas,
+  même protocole et même autorité serveur. Aucun changement de sauvegarde.
+- **Réception.** Tests M2 et Chromium, dont deux capitaines simultanés. Une heure
+  automatisée à deux sur base temporaire, retour à Port-Libre et découvertes vérifiées.
+  P95 image au plus 16,8 ms par fenêtre. Quelques tâches longues isolées subsistent.
+  Mobile émulé uniquement. Contrôler gestes, chauffe et réseau réel sur téléphone
+  lors de MVP-12. Prochain chantier fonctionnel proposé, MVP-09.
 
 ## Reste du MVP et sortie
 
