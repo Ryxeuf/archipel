@@ -27,7 +27,8 @@ with patch('time.time', return_value=1800000000), tempfile.TemporaryDirectory() 
         initial = json.loads(subprocess.check_output(["node","test_spawn.cjs"],cwd=Path(__file__).parent))
         world = sync(db,sim,initial,now)
         hidden = [p for places in world["chunks"].values() for p in places if not world["seen"].get(p["id"])]
-        print("Unseen places in initial snapshot",len(hidden))
+        assert not hidden, hidden
+        assert "seed" not in world
         world["playerScene"] = None
         departure = sync(db,sim,world,now,dict(kind="course",x=110,y=126))
         assert departure["ship"]["target"]

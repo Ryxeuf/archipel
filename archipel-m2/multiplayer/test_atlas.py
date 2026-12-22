@@ -42,6 +42,9 @@ def check():
     a=sync(1,a,['sellCharts'],['buyChart','i2'],['buyChart','i0'])
     assert a['ship']['gold']==102 and a['ship']['inv']['wood']==4
     assert a['cartography']['purchased']=={'i0':True}
+    assert [p['id'] for p in a['chunks']['0,0']]==['p0','i0']
+    assert [p['id'] for p in b['chunks']['0,0']]==['p0']
+    assert a['cells']==b['cells'] and 'i0' not in a['local']
     assert 'i0' not in a['cartography']['surveyed'] and 'i0' not in b['seen']
     for pid,w in enumerate((a,b),1):
         w['playerScene']=None
