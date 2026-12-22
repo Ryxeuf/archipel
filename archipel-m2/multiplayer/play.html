@@ -1555,7 +1555,8 @@ function receiveTraffic(tracks,ships,now,duration){
   const present=new Set();
   for(const ship of ships){
     present.add(ship.id);
-    const previous=tracks.get(ship.id);
+    let previous=tracks.get(ship.id);
+    if(previous?.hiddenAt!==undefined && now-previous.hiddenAt>600)previous=null;
     if(previous && previous.to.x===ship.x && previous.to.y===ship.y)continue;
     const to={x:ship.x,y:ship.y};
     const from=previous?onTrack(previous,now):to;
@@ -1569,27 +1570,31 @@ function receiveCaptains(peers,now){
   receiveTraffic(captainTracks,peers,now,1200);
 }
 function visibleTraffic(tracks,ship,observer,sight,now){
-  const track=tracks.get(ship.id);
-  if(dist(ship,observer)>sight){
-    // Re-entry starts from a visible position, never across hidden waters.
-    tracks.delete(ship.id);
+  let track=tracks.get(ship.id);
+  const range=dist(ship,observer);
+  if(range>sight){
+    // A stale checkpoint can leave sight one frame before the next poll.
+    // Hide immediately. Only the last drawn point may bridge this brief gap.
+    if(track?.shown)tracks.set(ship.id,{to:track.shown,end:now,hiddenAt:now});
+    else if(track?.hiddenAt===undefined || now-track.hiddenAt>600)tracks.delete(ship.id);
     return null;
   }
-  if(!track){
-    // The observer can sail back into range before the next response.
-    tracks.set(ship.id,{to:{x:ship.x,y:ship.y},end:now});
-    return ship;
+  if(!track||track.hiddenAt!==undefined){
+    track={to:{x:ship.x,y:ship.y},end:now};
+    tracks.set(ship.id,track);
   }
-  if(now>=track.end)return ship;
-  trafficMoving=true;
-  const position=onTrack(track,now);
-  const radius=dist(position,observer);
-  if(radius<=sight)return position;
-  // The observer may outrun the interpolated marker during a delayed sample.
-  // Clip its trail to the visible disk instead of jumping to the endpoint.
-  const inside=sight-dist(ship,observer);
-  const f=inside/(inside+radius-sight);
-  return {x:ship.x+(position.x-ship.x)*f,y:ship.y+(position.y-ship.y)*f};
+  let position=onTrack(track,now);
+  if(now<track.end){
+    trafficMoving=true;
+    // Keep the segment inside the sight disk as the observer moves.
+    const radius=dist(position,observer);
+    if(radius>sight){
+      const f=(sight-range)/(radius-range);
+      position={x:ship.x+(position.x-ship.x)*f,y:ship.y+(position.y-ship.y)*f};
+    }
+  }
+  track.shown=position;
+  return position;
 }
 
 let mapCache=null;

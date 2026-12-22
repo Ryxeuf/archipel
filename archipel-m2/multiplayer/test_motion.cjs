@@ -133,6 +133,18 @@ if(!process.argv[2]){
     assert.equal(reentered,x+vision()+1);
     observe(20);
     assert.ok(Math.abs(boats['#64e5ff']-reentered)<.01,'re-entry loses the visible anchor');
+    // During a network outage the observer can move past the last stale
+    // checkpoint for a single frame, just before a fresh position arrives.
+    receiveCaptains([],now);
+    W.ship.x=x;
+    observe(vision()-.2);
+    W.ship.x=x-.5;
+    boats={};
+    drawMap();
+    assert.equal(boats['#64e5ff'],undefined);
+    now+=17;
+    observe(5);
+    assert.ok(boats['#64e5ff']>x+60 && boats['#64e5ff']<=W.ship.x+vision());
     W.ship.x=x;
     const fleet=offset=>{
       const world=structuredClone(W);
