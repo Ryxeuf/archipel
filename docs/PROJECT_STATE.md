@@ -3,7 +3,7 @@
 Audit du 21 décembre 2026 sur main `09bc8a1` (PR #122). Aucune observation de production.
 **Cible** — M2 multijoueur, client 0.13.2 dans `sailing.js`, statut M2.2.4c dans `play.html`.
 Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une version des ateliers.
-**Prochain changement conseillé** — [MVP-GEO-01](MVP_ROADMAP.md), puis la mesure de performance.
+**Prochain changement conseillé** — [MVP-PERF-03](MVP_ROADMAP.md), reproduire et mesurer les saccades à deux.
 [Code](ARCHITECTURE.md) · [Commandes](DEVELOPMENT.md) · [Index par thème](INDEX.md)
 
 ## Ce qui fonctionne sur une base temporaire
@@ -31,6 +31,9 @@ Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une ver
   reçu/rejeu et contrat historique testés sur SQLite temporaire. Journal, marché
   et repère guident le premier trajet sans LAB. CI #68 : quatre parcours Chromium
   réussis (bureau et 390 px, avec/sans diagnostic).
+- MVP-GEO-01 (22 décembre), 47 scripts et quatre parcours Chromium locaux.
+  Seuls les lieux connus et les repères actifs sont transmis. La génération v2
+  et la résolution des indices restent dans Node. Voir la limite historique dans la roadmap.
 - Diagnostic facultatif, mesures bornées du rendu et du réseau, progression en pourcentage.
 - Preuves et commandes reproductibles dans [Développement](DEVELOPMENT.md).
 
@@ -44,19 +47,17 @@ Les derniers correctifs n'ont pas changé ces libellés. Ne pas déduire une ver
 - Recrutement, affectations, formation, salaires et entretien. Vérifier la durée réelle
   d'une première sortie, les coûts en mer et la reprise à quai sur téléphone.
 - Les autres missions maritimes restent distinctes du contrat de transport MVP-08.
-- Combat, aventure et chantier conservent des transitions locales. L'or et les récompenses
-  ne sont pas entièrement sous autorité serveur. L'alpha publique reste à qualifier.
+- Les transitions de combat et d’aventure passent par les ordres serveur.
+  Les dépenses locales du chantier et l’économie complète restent à qualifier.
 - Horloge et trajets sans client, rattrapage au retour. Aucune preuve de restauration
   après panne en écriture ou de stabilité sur une heure avec plusieurs personnes.
 - Administration de consultation. Aucun laboratoire complet démontré sur M2.
 
 ## Risques à reproduire en priorité
 
-3. Six lieux hors de `seen` dans le premier état de la fixture. Masquage visuel et envoi
-   des secteurs coexistent. Les règles de génération sont aussi distribuées au navigateur.
-4. La référence Chromium du 16 décembre est locale, autour de 60 FPS. Elle ne reproduit
+1. La référence Chromium du 16 décembre est locale, autour de 60 FPS. Elle ne reproduit
    pas les ralentissements signalés à distance. Mesurer avant de changer le rendu.
-5. Cookie perdu ou appareil différent, nouveau capitaine. Aucun transfert M1 ou solo vers M2.
+2. Cookie perdu ou appareil différent, nouveau capitaine. Aucun transfert M1 ou solo vers M2.
 
 ## Contributions et travaux ouverts
 
@@ -78,9 +79,9 @@ et les tests. La navigation locale M2.2.4c et le moteur partagé précèdent ces
 
 ## Trois priorités
 
-1. Préserver les parcours MVP-06/07/08 lors de la réduction de la carte reçue (MVP-GEO-01).
-2. Qualifier la recette d’une heure à deux sur une base temporaire.
-3. Mesurer les ralentissements avant MVP-PERF-03.
+1. Mesurer les ralentissements en situation réelle pour MVP-PERF-03.
+2. Corriger le poste identifié et comparer la même traversée sur les deux appareils.
+3. Qualifier la recette d’une heure à deux sur une base temporaire.
 
 La [roadmap active](MVP_ROADMAP.md) précise les cinq PR et la recette d'une heure.
 L'[ancien état](PROJECT_STATUS.md) conserve les validations et leur chronologie.
