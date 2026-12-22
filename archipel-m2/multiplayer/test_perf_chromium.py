@@ -502,6 +502,18 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier):
         # Exercise the actual browser commands and the filtered reload, on both screens.
         js("$('mapHome').click()")
         wait_for("return !networkBusy && servicePort()?.id==='p0'", attempts=300)
+        if width<600:
+            cdp("Emulation.setTouchEmulationEnabled",dict(enabled=True))
+            point=js("""
+                const rect=map.getBoundingClientRect();
+                return {x:rect.left+.2*rect.width,y:rect.top+.2*rect.height};
+            """)
+            cdp("Input.dispatchTouchEvent",dict(type="touchStart",touchPoints=[point]))
+            cdp("Input.dispatchTouchEvent",dict(type="touchEnd",touchPoints=[]))
+            wait_for("return !networkBusy && !retryPacket && W.ship.target?.manual && displayedShip().x<52")
+            js("$('mapHome').click()")
+            wait_for("return !networkBusy && !retryPacket && servicePort()?.id==='p0' && !W.ship.target")
+            print("Emulated touch steering and home PASS",flush=True)
         js("$('openAdventures').click();$('adventureStart').click()")
         wait_for("return !networkBusy && adventureDestination()?.adventure==='wreck'")
         js("""
