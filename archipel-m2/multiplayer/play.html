@@ -630,7 +630,7 @@ body[data-mode="play"] #playShell {
     <div id="playSaveMount"></div>
   </dialog>
 </section>
-<header id="labHeader"><div><div class="tag">Mode laboratoire · <span id="version"></span></div><h1 id="projectName"></h1><div class="muted">Les cartes s'écrivent en naviguant.</div></div><div class="toolbar"><input id="seed" value="premiers-vents" aria-label="Seed"><button id="new" class="primary">Générer un monde</button><button id="pause">Pause</button><button id="step">+1 h</button><button id="save">Sauvegarder</button><button id="leaveLab" class="primary">Retour au jeu</button></div></header><main id="labMain"><div id="stats" class="stats" style="margin-bottom:12px"></div><div class="layout"><section><div class="panel" id="labSceneMount"><div id="sceneSurface"><div id="maritimeSlot">
+<header id="labHeader"><div><div class="tag">Mode laboratoire · <span id="version"></span></div><h1 id="projectName"></h1><div class="muted">Les cartes s'écrivent en naviguant.</div></div><div class="toolbar"><input id="seed" value="M2" aria-label="Seed"><button id="new" class="primary">Générer un monde</button><button id="pause">Pause</button><button id="step">+1 h</button><button id="save">Sauvegarder</button><button id="leaveLab" class="primary">Retour au jeu</button></div></header><main id="labMain"><div id="stats" class="stats" style="margin-bottom:12px"></div><div class="layout"><section><div class="panel" id="labSceneMount"><div id="sceneSurface"><div id="maritimeSlot">
   <section id="maritime" aria-labelledby="maritimeTitle">
     <div class="map-header">
       <h2 id="maritimeTitle">Carte maritime</h2>
@@ -718,6 +718,17 @@ body[data-mode="play"] #playShell {
 </details></div></div></aside></div></main><div id="labDialogs"><dialog id="marketDialog" aria-labelledby="marketTitle"><div class="row"><h2 id="marketTitle">Marché</h2><button data-close="marketDialog" aria-label="Fermer le marché">Fermer ×</button></div><p id="marketBalance" class="muted"></p>
         <details id="marketEconomy"><summary>Production, besoins et arrivages</summary><div id="marketEconomyBody"></div></details>
         <button id="marketTradeBook" type="button">Carnet des marchés</button><p id="marketContract" class="muted" hidden></p><p id="marketFeedback" role="status" aria-live="polite"></p><div id="marketConfirmation" class="row" hidden><button id="marketConfirm" type="button" class="primary">Confirmer</button><button id="marketCancel" type="button">Annuler</button></div><div id="market"></div><p class="muted" style="margin-top:12px">Transactions par lots de 5 unités. Les stocks et les prix évoluent avec le commerce.</p></dialog><dialog id="recruitDialog" aria-labelledby="recruitTitle"><div class="row"><h2 id="recruitTitle">Recrutement</h2><button data-close="recruitDialog" aria-label="Fermer le recrutement">Fermer ×</button></div><div id="recruitContent"></div></dialog><dialog id="yardDialog" aria-labelledby="yardTitle"><div class="row"><h2 id="yardTitle">Chantier naval</h2><button data-close="yardDialog">Fermer ×</button></div><button id="openConstruction" type="button">Construction navale</button><div id="yardContent"></div></dialog><dialog id="chartDialog" aria-labelledby="chartTitle"><div class="row"><h2 id="chartTitle">Cartographe</h2><button data-close="chartDialog">Fermer ×</button></div><div id="chartContent"></div></dialog><dialog id="crewDialog" aria-labelledby="crewTitle"><div class="row"><h2 id="crewTitle">Équipage — L’Éclaireur</h2><button data-close="crewDialog">Fermer ×</button></div><section id="crewCapabilities" aria-label="Compétences et capacités"></section><section id="crewTraining" aria-label="Formation à quai"></section><div id="crewContent"></div></dialog></div><script>
+// Chart and terrain updates are supplied by the simulator, including on arrival.
+function reveal(){}
+function localGrid(place){
+  if(W.local[place.id])return W.local[place.id];
+  if(!place.port)return [];
+  // A port's public street plan is also usable before the first sync.
+  const cells=Array.from({length:49},(_,i)=>({x:i%7,y:Math.floor(i/7),kind:i?'street':'landing',qty:0}));
+  W.local[place.id]=cells;
+  arrangePort(place,cells);
+  return cells;
+}
 const sharedSession = JSON.parse(atob('__ARCH_BOOT__'));
 const KEY='archipel-play-'+sharedSession.id, LEGACY_KEYS=['archipel-mvp-v9','archipel-mvp-v8','archipel-mvp-v7','archipel-mvp-v6','archipel-mvp-v5','archipel-mvp-v4','archipel-mvp-v3','archipel-mvp-v2','archipel-mvp-v1'];
 /*__PERF_COLLECTOR__*/
@@ -984,7 +995,20 @@ function normalize(){let s=W.ship;normalizeFittings(s);
  if(occupied)s.deckPosition={...occupied.access};
  if(!isDeckWalkable(s.deckPosition))s.deckPosition={...deckStart};s.upgrades={sails:0,cargo:0,quarters:0,lookout:0,...s.upgrades};W.cartography??={surveyed:{...W.seen},sold:{},purchased:{}};W.cartography.surveyed??={...W.seen};W.cartography.sold??={};W.cartography.purchased??={};W.contracts??={active:null,completed:{}};W.contracts.completed??={};pendingService=null;if(!Array.isArray(s.sailors)){s.sailors=Array.from({length:Math.max(0,Number(s.crew)||0)},(_,n)=>makeSailor('legacy-'+n,'legacy-'+n))}for(let m of s.sailors){m.skills.repair??=m.skills.maintenance??20;m.skills.harvest??=m.skills.gathering??20;m.role=Object.hasOwn(ROLES,m.role)?m.role:'rest';m.work??=0;m.wageHours??=0;m.debt??=0;normalizeSkillProgress(m);m.contribution={food:0,wood:0,harvest:0,repair:0,...m.contribution}}W.hirePools??={};syncCrew();}
 function crewLimit(){return fittingCrewLimit()}
-function init(seed){closeServices();const r=rng(seed+'|story'),story=motifs[Math.floor(r()*motifs.length)];W={seed,geography:2,time:0,chunks:{},seen:{},cells:{},local:{},log:[],story,quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();normalizeCaptain();normalize();normalizeTraining();showCourseNotice();rebuildChart();$('seed').value=seed;generate(0,0);normalizeMissions();normalizeVoyage();normalizeEconomy();normalizeAdventures();normalizeCombat();normalizeConstruction();const p=island(story.port);p.stock[story.good]=5;for(let k=0;k<4;k++){const a=pactPorts()[k%3];W.npcs.push({id:k,name:['La Mouette','Le Fortune','L’Alizé','La Sterne'][k],x:a.x,y:a.y,at:a.id,target:null,goods:null,qty:0,gold:220,wait:k*2})}reveal();msg(story.cause+' Une rumeur mène à l’île des Brumes.');msg('Vous prenez le commandement de L’Éclaireur.');save(false);render()}
+// Public starting berth only. The first sync supplies the live market and personal chart.
+function init(){
+  closeServices();
+  const home={id:'p0',name:'Port-Libre',x:52,y:85,port:true,prod:'food',shape:0,stock:{wood:30,food:95,iron:30}};
+  W={geography:2,time:0,chunks:{'0,0':[home]},seen:{p0:true},cells:{},local:{},log:[],story:motifs[2],
+    quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},
+    ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};
+  scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();
+  normalizeCaptain();normalize();normalizeTraining();showCourseNotice();rebuildChart();
+  normalizeMissions();normalizeVoyage();normalizeEconomy();normalizeAdventures();normalizeCombat();normalizeConstruction();
+  msg(W.story.cause+' Une rumeur mène à l’île des Brumes.');
+  msg('Vous prenez le commandement de L’Éclaireur.');
+  save(false);render();
+}
 // One coastal block in each region. Adjacent coastal sectors share an archipelago.
 
 
@@ -1103,7 +1127,11 @@ function finishWalk() {
 
 function visitService(kind){let v=SERVICES[kind];if(!servicePort())return;if(!scene){openService(v.dialog);return}walkTo(v.entry.x,v.entry.y,kind)}
 
-function buyChart(id){return crewOrder('buyChart',[id]);}
+function buyChart(){
+  if(!W.chartAvailable)return false;
+  W.chartAvailable=false;
+  return crewOrder('buyChart',[]);
+}
 function sellCharts(){return crewOrder('sellCharts',[]);}
 function harvest(){return crewOrder("harvest",[]);}
 function report(){return crewOrder('report',[]);}
@@ -1111,7 +1139,18 @@ function snapshot(compact=false) {
   W.playerScene = scene;
   W.playerDeck = deckVisible() || deckChartVisible();
   W.playerLocalPos = localPos;
-  return JSON.stringify(compact===true?{...W,cells:undefined}:W);
+  return JSON.stringify(compact===true?editableWorld(W):W);
+}
+
+function editableWorld(world){
+  // Only edits and personal notes need to travel upstream. Reconciliation
+  // compares the same compact representation before and after the request.
+  const packet={...world,economy:{observations:world.economy?.observations}};
+  for(const key of ['chunks','seen','cartography','cells','local','portLayouts','npcs','hirePools',
+      'missions','adventure','adventureTraffic','combat','forecast','chartAvailable','contracts']){
+    delete packet[key];
+  }
+  return packet;
 }
 
 let lastLocalSnapshot=null;
@@ -1149,7 +1188,7 @@ function loadWorld(raw) {
   const next = JSON.parse(raw);
   if (!next?.stats || !next.ship?.inv || !next.chunks?.['0,0'] || !next.cells || !next.seen ||
       !next.local || !Array.isArray(next.npcs) || !Array.isArray(next.log) || !next.story ||
-      typeof next.seed !== 'string' || !Number.isFinite(next.time) ||
+      !Number.isFinite(next.time) ||
       ![next.ship.x, next.ship.y, next.ship.gold, next.ship.hp, ...GOODS.map(g => next.ship.inv[g])].every(Number.isFinite)) {
     throw new Error('Sauvegarde Archipel invalide');
   }
@@ -1161,9 +1200,9 @@ function loadWorld(raw) {
   const ids = new Set(islands.map(i => i.id));
   const nextScene = next.playerScene || null;
   const nextPosition = next.playerLocalPos || {x:0, y:0};
-  const knownLocations = [nextScene, target?.portId, next.story.port, next.contracts?.active?.origin, next.contracts?.active?.destination,
+  const knownLocations = [nextScene, target?.portId, next.contracts?.active?.origin, next.contracts?.active?.destination,
     ...next.npcs.map(n => n.target || n.at)];
-  if (!starters.every(i => ids.has(i.id)) || knownLocations.some(id => id && !ids.has(id)) ||
+  if (!ids.has('p0') || knownLocations.some(id => id && !ids.has(id)) ||
       (nextScene && (!Number.isInteger(nextPosition.x) || !Number.isInteger(nextPosition.y) ||
         [nextPosition.x,nextPosition.y].some(n => n < 0 || n > 6)))) {
     throw new Error('Destinations de sauvegarde invalides');
@@ -1172,13 +1211,10 @@ function loadWorld(raw) {
   const previous = {world:W, scene, localPos, path, notice, pendingService, chartCamera, chartOnShore, deckView};
   try {
     W = next;
+    delete W.seed;
     W.ship.foodHours ??= 0;
     normalizeCaptain({legacy:!next.captain});
     normalize();
-    for (const [key, list] of Object.entries(W.chunks)) {
-      const [x,y] = key.split(',').map(Number);
-      appendOutpost(x, y, list);
-    }
     normalizeMissions();
     normalizeVoyage();
     normalizeEconomy();
@@ -1193,7 +1229,7 @@ function loadWorld(raw) {
     localPos = nextPosition;
     path = [];
     notice = '';
-    $('seed').value = W.seed;
+    $('seed').value = 'M2';
     showCourseNotice();
     render();
   } catch (error) {
@@ -1204,7 +1240,7 @@ function loadWorld(raw) {
       rebuildChart();
       syncChartMode();
       chartCamera = previous.chartCamera;
-      $('seed').value = W.seed;
+      $('seed').value = 'M2';
       render();
     }
     throw error;
@@ -1649,7 +1685,7 @@ function updateCoastalPassage() {
   const lines = [];
   if (dist(W.ship, home) >= 5) lines.push('Port-Libre · ' + adventureBearing(home));
   if (contract) {
-    const dest = island(contract.destination);
+    const dest = contractPort(contract.destination);
     const aboard = W.ship.inv[contract.good], ready = aboard >= contract.qty;
     lines.push((offer ? 'Livraison proposée' : 'Livraison en cours') + ' · ' + dest.name +
       ' · ' + contract.qty + ' ' + NAMES[contract.good].toLowerCase() + ' · ' + contract.reward + ' PO');
@@ -2163,7 +2199,7 @@ function renderScene(p,service) {
     if(game&&sailing)contextParent.prepend(context);
     else contextParent.append(context);
   }
-  const nextKey=JSON.stringify([W.seed,uiMode,scene,sailing,aboard,p?.id,service?.id,position?.kind,
+  const nextKey=JSON.stringify([uiMode,scene,sailing,aboard,p?.id,service?.id,position?.kind,
     Boolean(canHarvest),Boolean(path.length),bought,boughtCourse?.message,W.quest,atCache,W.adventure.stage,paused]);
   if (nextKey===contextKey)return;
   contextKey=nextKey;
@@ -2227,7 +2263,7 @@ $('playSave').onclick=()=>{
     :canWriteLocalGame()?'Stockage local indisponible.':'Sauvegarde illisible conservée. Vous pouvez exporter la partie en cours.';
 };
 $('playNew').onclick=()=>{
-  if(confirm('Commencer une nouvelle partie et remplacer la sauvegarde locale ?'))init('premiers-vents');
+  if(confirm('Commencer une nouvelle partie et remplacer la sauvegarde locale ?'))init();
 };
 $('enterLab').onclick=async()=>{
   if (document.fullscreenElement===playShell) {
@@ -3069,9 +3105,13 @@ function refreshYard(p) {
   }
   dialog.scrollTop=scroll;
 }
-function refreshChart(p){let c=$('chartContent'),offer=chartOffer(),s=W.ship,ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&island(id)&&!island(id).port);$('chartTitle').textContent='Cartographe — '+p.name;c.innerHTML=`<p>Votre trésorerie : ${s.gold} PO.</p><h3>Carte nautique</h3><p>${offer?'Une carte révèle une destination encore inconnue sur votre carte maritime. La visite reste à faire.':'Aucune nouvelle carte disponible.'}</p>`;if(offer)c.append(b('Acheter une carte (18 PO)',()=>buyChart(offer.id),s.gold<18));let div=document.createElement('div');div.className='upgrade';div.innerHTML=`<h3>Vendre ses relevés</h3><p>${ids.length} île(s) personnellement découverte(s), non vendue(s). Une seule vente par île.</p>`;div.append(b('Vendre les relevés ('+ids.length*12+' PO)',sellCharts,!ids.length));c.append(div);let known=Object.keys(W.cartography.purchased).filter(id=>island(id));if(known.length){let d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Destinations acquises</h3>';for(let id of known){let i=island(id),r=document.createElement('p');r.textContent=i.name+' — '+(W.cartography.surveyed[id]?'visitée':'à découvrir')+' · '+Math.round(dist(W.ship,i))+' unités';d.append(r);if(!scene){let result=courseDecision(i);let row=b('Naviguer vers '+i.name,()=>{if(setCourse(i))closeServices()},!result.allowed);d.append(row);if(!result.allowed){let note=document.createElement('small');note.textContent=result.message;d.append(note)}}}if(scene)d.append(document.createTextNode('Retournez à bord pour choisir le cap vers ces destinations.'));c.append(d)}}
+function refreshChart(p){let c=$('chartContent'),offer=W.chartAvailable,s=W.ship,ids=Object.keys(W.cartography.surveyed).filter(id=>!W.cartography.sold[id]&&island(id)&&!island(id).port);$('chartTitle').textContent='Cartographe — '+p.name;c.innerHTML=`<p>Votre trésorerie : ${s.gold} PO.</p><h3>Carte nautique</h3><p>${offer?'Une carte révèle une destination encore inconnue sur votre carte maritime. La visite reste à faire.':'Aucune nouvelle carte disponible.'}</p>`;if(offer)c.append(b('Acheter une carte (18 PO)',buyChart,s.gold<18));let div=document.createElement('div');div.className='upgrade';div.innerHTML=`<h3>Vendre ses relevés</h3><p>${ids.length} île(s) personnellement découverte(s), non vendue(s). Une seule vente par île.</p>`;div.append(b('Vendre les relevés ('+ids.length*12+' PO)',sellCharts,!ids.length));c.append(div);let known=Object.keys(W.cartography.purchased).filter(id=>island(id));if(known.length){let d=document.createElement('div');d.className='upgrade';d.innerHTML='<h3>Destinations acquises</h3>';for(let id of known){let i=island(id),r=document.createElement('p');r.textContent=i.name+' — '+(W.cartography.surveyed[id]?'visitée':'à découvrir')+' · '+Math.round(dist(W.ship,i))+' unités';d.append(r);if(!scene){let result=courseDecision(i);let row=b('Naviguer vers '+i.name,()=>{if(setCourse(i))closeServices()},!result.allowed);d.append(row);if(!result.allowed){let note=document.createElement('small');note.textContent=result.message;d.append(note)}}}if(scene)d.append(document.createTextNode('Retournez à bord pour choisir le cap vers ces destinations.'));c.append(d)}}
 // Offers and contract transitions are confirmed by the server, just like trades.
 let pendingContract=null,contractFeedback='';
+// Offers name a pact port. Only acceptance grants its coordinates.
+function contractPort(id){
+  return island(id) || {id,name:({p0:'Port-Libre',p1:'Boisvert',p2:'Rochefer'})[id]};
+}
 function offerContract(p){
   const offer=W.contracts.offer;
   return p && offer?.origin===p.id && !W.contracts.active ? offer : null;
@@ -3120,7 +3160,7 @@ function contractPanel(p){
   if(W.contracts.lastDelivery){
     const last=W.contracts.lastDelivery,t=document.createElement('p');
     t.className='good';
-    t.textContent='Dernière livraison à '+island(last.destination).name+' : +'+last.reward+' PO.';
+    t.textContent='Dernière livraison à '+contractPort(last.destination).name+' : +'+last.reward+' PO.';
     d.append(t);
   }
   if(!c){
@@ -3128,7 +3168,7 @@ function contractPanel(p){
     else if(p&&!p.outpost)d.append(document.createTextNode('Aucun contrat disponible pour le moment.'));
     return d;
   }
-  const dest=island(c.destination),missing=Math.max(0,c.qty-W.ship.inv[c.good]);
+  const dest=contractPort(c.destination),missing=Math.max(0,c.qty-W.ship.inv[c.good]);
   let t=document.createElement('p');
   t.textContent='Livrer '+c.qty+' '+NAMES[c.good].toLowerCase()+' à '+dest.name+' · Récompense : '+c.reward+' PO.';
   d.append(t);
@@ -3376,26 +3416,6 @@ function stopCourse() {
 
 
 
-const MARITIME_MISSION_ID = 'beyond-known-waters';
-const MARITIME_MISSION_OFFERS = [
-  {
-    id:MARITIME_MISSION_ID,
-    type:'delivery',
-    title:'Au-delà des eaux connues',
-    description:'Un comptoir isolé manque de bois pour consolider ses quais. Rassemblez la cargaison et livrez-la à ses habitants.',
-    issuer:'Capitainerie de Port-Libre',
-    originId:'p0',
-    destinationRange:{min:3000,max:3550},
-    objectives:[{good:'wood', quantity:20}],
-    conditions:{requiresDocking:true, expiresAt:null},
-    reward:{gold:240}
-  }
-];
-
-
-
-
-
 function maritimeMission(id) {
   return maritimeMissions().find(mission => mission.id === id);
 }
@@ -3406,109 +3426,12 @@ function maritimeMission(id) {
 
 
 
-function selectMissionOutpost(offer) {
-  const {min, max} = offer.destinationRange;
-  const origin = starters.find(port => port.id === offer.originId);
-  const candidates = [];
-
-  // Preview the same outposts the world generates, without populating the explored map.
-  for (let cx = Math.floor((origin.x - max) / SIZE); cx <= Math.floor((origin.x + max) / SIZE); cx++) {
-    for (let cy = Math.floor((origin.y - max) / SIZE); cy <= Math.floor((origin.y + max) / SIZE); cy++) {
-      const preview = [];
-      appendOutpost(cx, cy, preview);
-      if (!preview.length) continue;
-      const [{id, name, x, y, port, outpost}] = preview;
-      const distance = dist(origin, {x,y});
-      if (distance >= min && distance <= max) candidates.push({id, name, x, y, port, outpost, cx, cy});
-    }
-  }
-
-  const roll = rng(W.seed + '|mission-destination|' + offer.id);
-  return candidates[Math.floor(roll() * candidates.length)];
-}
-
-function prepareMissionDestination(mission) {
-  const destination = missionDestination(mission);
-  if (!destination) return false;
-  if (!island(destination.id) && Number.isInteger(destination.cx) && Number.isInteger(destination.cy)) {
-    generate(destination.cx, destination.cy);
-  }
-  return island(destination.id)?.port === true;
-}
-
-function normalizeMissions() {
-  if (!Array.isArray(W.missions)) W.missions = [];
-  const ids=new Set();
-  for(const mission of W.missions) {
-    if(!validMaritimeMission(mission)||ids.has(mission.id))throw Error('Mission de sauvegarde invalide');
-    ids.add(mission.id);
-  }
-
-  for (const offer of MARITIME_MISSION_OFFERS) {
-    if (maritimeMission(offer.id)) continue;
-    const destination = selectMissionOutpost(offer);
-    if (!destination) continue;
-    const {id, type, title, description, issuer, originId, objectives, conditions, reward} = offer;
-    W.missions.push({
-      id, type, title, description, issuer, originId, destination,
-      objectives:objectives.map(objective => ({...objective})),
-      conditions:{...conditions}, reward:{...reward}, status:'available'
-    });
-  }
-
-  for (const mission of maritimeMissions()) {
-    mission.acceptedAt ??= null;
-    mission.completedAt ??= null;
-    mission.progress = {departed:false, arrived:false, delivered:{}, rewardPaid:0, ...mission.progress};
-    mission.history ??= [];
-    if (ACTIVE_MARITIME_STATUSES.has(mission.status)) prepareMissionDestination(mission);
-  }
-}
-
-function validMaritimeMission(mission) {
-  if(!mission || typeof mission.id!=='string' || typeof mission.title!=='string' ||
-    typeof mission.type!=='string'||typeof mission.issuer!=='string'||typeof mission.originId!=='string')return false;
-  const {destination,objectives,reward,status,history}=mission;
-  return !!destination && typeof destination.id==='string' && typeof destination.name==='string' &&
-    Number.isFinite(destination.x) && Number.isFinite(destination.y) &&
-    Array.isArray(objectives) && objectives.length>0 && objectives.every(item=>
-      GOODS.includes(item?.good)&&Number.isInteger(item.quantity)&&item.quantity>0) &&
-    Number.isFinite(reward?.gold) && reward.gold>=0 &&
-    (ACTIVE_MARITIME_STATUSES.has(status) || ['available','completed','abandoned','failed'].includes(status)) &&
-    (history==null || Array.isArray(history)&&history.every(entry=>Number.isFinite(entry?.time)));
-}
-
-
-
-function acceptMaritimeMission(id) {
-  const mission = maritimeMission(id);
-  if (mission?.status !== 'available' || servicePort()?.id !== mission.originId || !prepareMissionDestination(mission)) {
-    return false;
-  }
-  mission.acceptedAt = W.time;
-  transitionMaritimeMission(mission, 'accepted');
-  msg('Mission acceptée : « ' + mission.title + ' ». Destination : ' + mission.destination.name + '.');
-  save(false);
-  render();
-  return true;
-}
-
-function abandonMaritimeMission(id) {
-  const mission = maritimeMission(id);
-  if (!ACTIVE_MARITIME_STATUSES.has(mission?.status)) return false;
-  transitionMaritimeMission(mission, 'abandoned');
-  withdrawMissionCourse(mission.destination.id);
-  msg('Mission abandonnée : « ' + mission.title + ' ».');
-  save(false);
-  render();
-  return true;
-}
-
-
-
-
-
-
+function acceptMaritimeMission(id){return crewOrder('acceptMaritimeMission',[id]);}
+function abandonMaritimeMission(id){return crewOrder('abandonMaritimeMission',[id]);}
+function startAdventure(){return adventureStartDecision().allowed && crewOrder('startAdventure',[]);}
+function recoverWreck(){return wreckDecision().allowed && crewOrder('recoverWreck',[]);}
+function claimTreasure(){return treasureDecision().allowed && crewOrder('claimTreasure',[]);}
+function takeCombatAction(action){return combatDecision(action).allowed && crewOrder('combat',[action]);}
 
 function markMissionVoyage(destinationId) {
   let changed = false;
@@ -3525,183 +3448,13 @@ function markMissionVoyage(destinationId) {
 function deliverMaritimeMission(id){return crewOrder("deliverMaritimeMission",[id]);}
 
 const ADVENTURE_TITLE = 'Le dernier fanal';
-const ADVENTURE_RULES = {wreckMinDistance: 560, wreckMaxDistance: 760, wreckRange: 10, reward: 90};
-const ADVENTURE_WRECK_ID = 'adventure:last-fanal:wreck';
 const ENCOUNTER_RANGE = 85;
 
 
 
-const ADVENTURE_STAGES = ['available', 'wreck', 'treasure', 'completed'];
-
-function normalizeAdventures() {
-  const saved = W.adventure;
-  let stage = ADVENTURE_STAGES.includes(saved?.stage) ? saved.stage : 'available';
-  const wreck = saved?.wreck?.id === ADVENTURE_WRECK_ID && [saved.wreck.x, saved.wreck.y].every(Number.isFinite)
-    ? saved.wreck : null;
-  const place = saved?.treasure?.id && island(saved.treasure.id);
-  const tile = saved?.treasure?.tile;
-  const validTile = [tile?.x, tile?.y].every(value => Number.isInteger(value) && value >= 0 && value <= 6);
-  const treasure = place && !place.port && validTile
-    ? {id: place.id, name: place.name, x: place.x, y: place.y, tile, status: stage === 'completed' ? 'opened' : 'buried'}
-    : null;
-
-  if (stage === 'treasure' && !treasure) stage = 'wreck';
-  if (stage === 'wreck' && !wreck) stage = 'available';
-  W.adventure = {
-    stage, wreck, treasure, reward: ADVENTURE_RULES.reward,
-    acceptedAt: saved?.acceptedAt ?? null, recoveredAt: saved?.recoveredAt ?? null, completedAt: saved?.completedAt ?? null,
-    history: Array.isArray(saved?.history) ? saved.history.filter(event =>
-      ADVENTURE_STAGES.includes(event?.stage) && Number.isFinite(event.time) && typeof event.message === 'string') : []
-  };
-
-  const traffic = W.adventureTraffic;
-  const entries = Array.isArray(traffic?.events) ? traffic.events : [];
-  const events = [];
-  for (const {id} of ADVENTURE_ENCOUNTERS) {
-    const records = entries.filter(event => event?.id === id && [event.x, event.y, event.encounteredAt].every(Number.isFinite));
-    const event = records.find(event => ['traded', 'passed', 'expired'].includes(event.status)) ||
-      records.find(event => event.status === 'active');
-    if (event) events.push(event);
-  }
-  W.adventureTraffic = {distance: Number.isFinite(traffic?.distance) ? Math.max(0, traffic.distance) : 0, events};
-}
-
 function adventureDestination() {
   return adventureMapMarkers()[0] || null;
 }
-
-function treasureTile() {
-  const treasure = W.adventure.treasure;
-  return treasure && scene === treasure.id ? {...treasure.tile} : null;
-}
-
-function adventureIslandsAround(point, radius) {
-  const islands = [];
-  for (let cx = Math.floor((point.x - radius) / SIZE); cx <= Math.floor((point.x + radius) / SIZE); cx++) {
-    for (let cy = Math.floor((point.y - radius) / SIZE); cy <= Math.floor((point.y + radius) / SIZE); cy++) {
-      generate(cx, cy);
-      islands.push(...W.chunks[cx + ',' + cy]);
-    }
-  }
-  return islands;
-}
-
-function selectAdventureWreck(origin) {
-  const roll = rng(W.seed + '|adventure|last-fanal|wreck');
-  const {wreckMinDistance, wreckMaxDistance} = ADVENTURE_RULES;
-  const clearance = 32;
-  for (let attempt = 0; attempt < 24; attempt++) {
-    const angle = roll() * Math.PI * 2;
-    const distance = wreckMinDistance + roll() * (wreckMaxDistance - wreckMinDistance);
-    const point = {x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance};
-    if (adventureIslandsAround(point, clearance).every(place => dist(point, place) >= clearance)) return point;
-  }
-  // The procedural islands are inset from sector edges, leaving this intersection in open water.
-  return {x: 3 * SIZE, y: 0};
-}
-
-function selectTreasureIsland(wreck) {
-  const nearby = adventureIslandsAround(wreck, SIZE).filter(place => !place.port)
-    .map(place => ({place, distance: dist(wreck, place)}))
-    .sort((a, b) => a.distance - b.distance || a.place.id.localeCompare(b.place.id, 'fr'));
-  const target = nearby.find(item => item.distance >= 85 && item.distance <= SIZE) || nearby[0];
-  // In open ocean the nearest treasure island may lie beyond the wreck's sector.
-  if (target) return target.place;
-  return adventureIslandsAround(wreck, 4 * SIZE).filter(place => !place.port)
-    .sort((a,b) => dist(wreck,a) - dist(wreck,b) || a.id.localeCompare(b.id))[0];
-}
-
-function selectTreasureTile(place) {
-  const cells = new Map(localGrid(place).map(cell => [cell.x + ',' + cell.y, cell]));
-  const landing = {x: 0, y: 0};
-  const reachable = [cells.get('0,0') || landing];
-  const visited = new Set(['0,0']);
-  for (let index = 0; index < reachable.length; index++) {
-    const {x, y} = reachable[index];
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const key = (x + dx) + ',' + (y + dy);
-      const neighbor = cells.get(key);
-      if (!neighbor || visited.has(key) || neighbor.kind === 'rock' || SERVICES[neighbor.kind]) continue;
-      visited.add(key);
-      reachable.push(neighbor);
-    }
-  }
-  const grass = reachable.filter(cell => cell.kind === 'grass');
-  if (!grass.length) return landing;
-  const roll = rng(W.seed + '|adventure|last-fanal|treasure|' + place.id);
-  const {x, y} = grass[Math.floor(roll() * grass.length)];
-  return {x, y};
-}
-
-function adventureDecision(message = '') {
-  return {allowed: !message, message};
-}
-
-function adventureStartDecision() {
-  if (W.adventure.stage !== 'available') return adventureDecision('Cette aventure a déjà été ouverte.');
-  if (servicePort()?.id !== 'p0') return adventureDecision('Cette rumeur se recueille à Port-Libre.');
-  return adventureDecision();
-}
-
-function wreckDecision() {
-  const {stage, wreck} = W.adventure;
-  if (stage !== 'wreck' || !wreck) return adventureDecision('Aucune épave à fouiller pour cette aventure.');
-  if (scene || W.ship.target) return adventureDecision('Restez à bord et arrêtez le navire pour fouiller l’épave.');
-  if (dist(W.ship, wreck) > ADVENTURE_RULES.wreckRange) {
-    return adventureDecision('Approchez-vous à ' + ADVENTURE_RULES.wreckRange + ' unités de l’épave.');
-  }
-  return adventureDecision();
-}
-
-function treasureDecision() {
-  if (W.adventure.stage !== 'treasure') return adventureDecision('Aucun coffre à ouvrir pour cette aventure.');
-  const tile = treasureTile();
-  if (!tile) return adventureDecision('Débarquez sur l’île indiquée par la carte du trésor.');
-  if (path.length || localPos.x !== tile.x || localPos.y !== tile.y) {
-    return adventureDecision('Rejoignez la case du coffre à pied.');
-  }
-  return adventureDecision();
-}
-
-function advanceAdventure(stage, message) {
-  W.adventure.stage = stage;
-  W.adventure.history.push({stage, time: W.time, message});
-  msg(message);
-  save(false);
-  render();
-  return true;
-}
-
-function startAdventure() {
-  if (!adventureStartDecision().allowed) return false;
-  W.adventure.wreck = {
-    id: ADVENTURE_WRECK_ID, name: 'Épave du Dernier Fanal', port: false,
-    ...selectAdventureWreck(island('p0'))
-  };
-  W.adventure.acceptedAt = W.time;
-  return advanceAdventure('wreck', 'Une rumeur de Port-Libre indique l’emplacement de l’épave du Dernier Fanal.');
-}
-
-function recoverWreck() {
-  if (!wreckDecision().allowed) return false;
-  const place = selectTreasureIsland(W.adventure.wreck);
-  if (!place) return false;
-  const {id, name, x, y} = place;
-  W.adventure.treasure = {id, name, x, y, tile: selectTreasureTile(place), status: 'buried'};
-  W.adventure.recoveredAt = W.time;
-  return advanceAdventure('treasure', 'La carte repêchée dans l’épave situe un coffre sur ' + name + '.');
-}
-
-function claimTreasure() {
-  if (!treasureDecision().allowed) return false;
-  const adventure = W.adventure;
-  W.ship.gold += adventure.reward;
-  adventure.treasure.status = 'opened';
-  adventure.completedAt = W.time;
-  return advanceAdventure('completed', 'Le coffre du Dernier Fanal est ouvert. Vous emportez ' + adventure.reward + ' PO.');
-}
-
-
 
 function activeEncounter() {
   if (scene || W.combat?.stage==='engaged') return null;
@@ -3731,69 +3484,6 @@ function encounterDecision(action) {
 function resolveEncounter(action){return crewOrder("resolveEncounter",[action]);}
 
 const COMBAT_TITLE = 'La Patrouille des Brisants';
-const COMBAT_RULES = {
-  minDistance: 310,
-  maxDistance: 410,
-  engageRange: 12,
-  minHull: 15,
-  enemyHull: 84,
-  reward: 85,
-  defeatGold: 20,
-  press: {enemyDamage: 28, counterDamage: 14},
-  guard: {enemyDamage: 14, counterDamage: 5}
-};
-
-const COMBAT_TARGET_ID = 'combat:brisants';
-const COMBAT_TARGET_NAME = 'Le Guetteur des Brisants';
-const COMBAT_STAGES = ['available', 'tracking', 'engaged', 'victory', 'retreated', 'defeat'];
-
-function makeCombatTarget({x, y}) {
-  return {id: COMBAT_TARGET_ID, name: COMBAT_TARGET_NAME, x, y, combat: true, port: false};
-}
-
-function normalizeCombat() {
-  const saved = W.combat;
-  let stage = COMBAT_STAGES.includes(saved?.stage) ? saved.stage : 'available';
-  let target = saved?.target?.id === COMBAT_TARGET_ID && [saved.target.x, saved.target.y].every(Number.isFinite)
-    ? makeCombatTarget(saved.target) : null;
-  const started = stage !== 'available' && stage !== 'tracking';
-  const round = started && Number.isSafeInteger(saved?.round) && saved.round > 0 ? saved.round : 0;
-  let enemyHull = started && Number.isFinite(saved?.enemyHull)
-    ? clamp(saved.enemyHull, 0, COMBAT_RULES.enemyHull) : COMBAT_RULES.enemyHull;
-
-  if (stage === 'tracking' && !target) stage = 'available';
-  if (stage === 'engaged') {
-    if (enemyHull === 0) stage = 'victory';
-    else if (W.ship.hp <= COMBAT_RULES.minHull) stage = 'defeat';
-    else if (!target || W.playerScene || W.ship.target || dist(W.ship, target) > COMBAT_RULES.engageRange) stage = 'retreated';
-  }
-  if (stage === 'available') target = null;
-  if (stage === 'victory') enemyHull = 0;
-
-  W.combat = {
-    stage, target, enemyHull, round, reward: COMBAT_RULES.reward,
-    history: Array.isArray(saved?.history) ? saved.history.filter(event =>
-      COMBAT_STAGES.includes(event?.stage) && Number.isFinite(event.time) && typeof event.message === 'string') : []
-  };
-}
-
-function selectCombatTarget() {
-  const origin = island('p0');
-  const {minDistance, maxDistance} = COMBAT_RULES;
-  const roll = rng(W.seed + '|combat|brisants');
-  const clearance = 32;
-  for (let attempt = 0; attempt < 24; attempt++) {
-    const angle = roll() * Math.PI * 2;
-    const distance = minDistance + roll() * (maxDistance - minDistance);
-    const point = {x: origin.x + Math.cos(angle) * distance, y: origin.y + Math.sin(angle) * distance};
-    if (adventureIslandsAround(point, clearance).every(place => dist(point, place) >= clearance)) {
-      return makeCombatTarget(point);
-    }
-  }
-  // The sector intersection lies in open water within the contract's radius.
-  return makeCombatTarget({x: SIZE, y: -SIZE});
-}
-
 function combatDestination() {
   const combat = W.combat;
   return combat.stage === 'tracking' || combat.stage === 'engaged' ? combat.target : null;
@@ -3803,82 +3493,6 @@ function combatPlace(id) {
   const place = combatDestination();
   return place?.id === id ? place : null;
 }
-
-function combatDecision(action) {
-  const {stage, target} = W.combat;
-  const decision = (message = '') => ({allowed: !message, message});
-  if (action === 'accept') {
-    if (stage !== 'available') return decision('Le contrat de patrouille a déjà été pris.');
-    return servicePort()?.id === 'p0' ? decision() : decision('Ce contrat se prend à Port-Libre.');
-  }
-  if (action === 'retreat') {
-    return stage === 'engaged' ? decision() : decision('Aucun affrontement en cours.');
-  }
-  if (action !== 'engage' && action !== 'press' && action !== 'guard') {
-    return decision('Cette action de patrouille est inconnue.');
-  }
-  const needed = action === 'engage' ? 'tracking' : 'engaged';
-  if (stage !== needed || !target) return decision('Aucun adversaire disponible pour cette action.');
-  if (scene || W.ship.target) return decision('Restez à bord et arrêtez le navire pour engager la patrouille.');
-  if (dist(W.ship, target) > COMBAT_RULES.engageRange) {
-    return decision('Approchez-vous à ' + COMBAT_RULES.engageRange + ' unités de la patrouille.');
-  }
-  if (W.ship.hp <= COMBAT_RULES.minHull) return decision('Votre coque doit dépasser ' + COMBAT_RULES.minHull + ' %.');
-  return decision();
-}
-
-function finishCombatAction(action, stage, message) {
-  const combat = W.combat;
-  combat.stage = stage;
-  combat.history.push({action, stage, time: W.time, round: combat.round, message});
-  msg(message);
-  save(false);
-  render();
-  return true;
-}
-
-function takeCombatAction(action) {
-  if (!combatDecision(action).allowed) return false;
-  const combat = W.combat;
-
-  if (action === 'accept') {
-    combat.target = selectCombatTarget();
-    return finishCombatAction(action, 'tracking', 'La capitainerie signale la Patrouille des Brisants en mer.');
-  }
-  if (action === 'engage') {
-    return finishCombatAction(action, 'engaged', 'Vous engagez ' + combat.target.name + '.');
-  }
-  if (action === 'retreat') {
-    return finishCombatAction(action, 'retreated', 'Vous rompez l’affrontement et reprenez le contrôle du navire.');
-  }
-
-  const {enemyDamage, counterDamage} = COMBAT_RULES[action];
-  combat.round++;
-  combat.enemyHull = Math.max(0, combat.enemyHull - enemyDamage);
-  if (combat.enemyHull === 0) {
-    W.ship.gold += combat.reward;
-    return finishCombatAction(action, 'victory', 'Victoire contre la Patrouille des Brisants. Vous recevez ' + combat.reward + ' PO.');
-  }
-
-  const previousHull = W.ship.hp;
-  W.ship.hp = Math.max(COMBAT_RULES.minHull, previousHull - counterDamage);
-  if (W.ship.hp === COMBAT_RULES.minHull) {
-    const lost = Math.min(COMBAT_RULES.defeatGold, W.ship.gold);
-    W.ship.gold -= lost;
-    return finishCombatAction(action, 'defeat', 'Votre coque atteint ' + COMBAT_RULES.minHull + ' %. Vous perdez ' + lost + ' PO et le combat prend fin.');
-  }
-
-  const message = 'Tour ' + combat.round + ' · Coque adverse −' + enemyDamage + '\u00a0pts · Votre coque −' + (previousHull - W.ship.hp) + '\u00a0%.';
-  return finishCombatAction(action, 'engaged', message);
-}
-
-
-
-
-
-
-
-
 
 function normalizeConstruction() {
   const ship = W.ship;
@@ -4333,7 +3947,7 @@ function missionCard(mission) {
   const facts=document.createElement('p');
   const distance=destination?(mission.status==='completed'?0:dist(W.ship,destination)):0;
   facts.className='mission-target';
-  facts.textContent=(destination?.name||'Destination à établir')+' · '+seaDistance(distance)+' restantes · '+mission.reward.gold+' PO';
+  facts.textContent=(destination?destination.name+' · '+seaDistance(distance)+' restantes':'Position révélée à l’acceptation')+' · '+mission.reward.gold+' PO';
   const issuer=document.createElement('p');
   issuer.className='muted';
   issuer.textContent=mission.issuer+(mission.acceptedAt==null?'':' · Acceptée '+timeInLog(mission.acceptedAt))
@@ -4702,16 +4316,13 @@ function normalizeEconomy() {
       return [item?.stock,item?.buy,item?.sell].every(value=>Number.isSafeInteger(value)&&value>=0);
     }));
   const merchants=new Map();
-  for(const ship of ships)if(validRegionalMerchant(ship,knownIds))merchants.set(ship.id,ship);
+  for(const ship of ships)if(ship.visible || validRegionalMerchant(ship,knownIds))merchants.set(ship.id,ship);
   W.economy = {
     ships: [...merchants.values()],
     ledger: Object.fromEntries(ledger),
     observations: Object.fromEntries(observations),
     activated: economyRecord(previous?.activated)
   };
-  for (const port of availablePorts) {
-    if (port.outpost && W.seen[port.id]) activateRegionalTrade(port);
-  }
 }
 
 function validRegionalMerchant(ship, knownIds) {
@@ -5782,14 +5393,14 @@ function restoreLocalGame() {
   if (restoredKey) {
     if (localGameWritable) save(false);
   } else {
-    init('premiers-vents');
+    init();
   }
   return restoredKey;
 }
 /* END maritime-script */
 for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(d.id!=='sessionConflict'&&e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
-function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<p><b>${hullModel(s).label}</b></p><div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p>${s.inv.planks||s.inv.fasteners?'<p>Planches · '+s.inv.planks+' · Ferrures · '+s.inv.fasteners+'</p>':''}<p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene||W.combat.stage==='engaged'),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if($('tradeBookDialog').open)renderTradeBook();if(uiMode==='play')renderGameHud();else{renderTradeTraffic();$('debug').innerHTML=`<p>Seed : ${esc(W.seed)}<br>Secteurs générés : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
-$('return').onclick=goBack;$('new').onclick=()=>{if(confirm('Créer un nouveau monde et remplacer la sauvegarde locale ?'))init($('seed').value.trim()||'premiers-vents')};$('pause').onclick=()=>{paused=!paused;render()};$('step').onclick=()=>{advanceNavigation(CONFIG.tickMs/1000);tick();if(paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}};$('save').onclick=()=>save();window.addEventListener('beforeunload',saveWhenLeaving);setMode('play');
+function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<p><b>${hullModel(s).label}</b></p><div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p>${s.inv.planks||s.inv.fasteners?'<p>Planches · '+s.inv.planks+' · Ferrures · '+s.inv.fasteners+'</p>':''}<p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene||W.combat.stage==='engaged'),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if($('tradeBookDialog').open)renderTradeBook();if(uiMode==='play')renderGameHud();else{renderTradeTraffic();$('debug').innerHTML=`<p>Secteurs connus : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
+$('return').onclick=goBack;$('new').onclick=()=>{if(confirm('Créer un nouveau monde et remplacer la sauvegarde locale ?'))init()};$('pause').onclick=()=>{paused=!paused;render()};$('step').onclick=()=>{advanceNavigation(CONFIG.tickMs/1000);tick();if(paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}};$('save').onclick=()=>save();window.addEventListener('beforeunload',saveWhenLeaving);setMode('play');
 let exchangeOrder=null;
 function sendDeal(order){
   if(staleSession||exchangeOrder||(retryPacket&&JSON.parse(retryPacket).exchange))return;
@@ -5921,8 +5532,7 @@ function applyServerWorldCore(sent,result){
     }
   }
   delete result.world.cells;
-  delete sent.cells;
-  W=reconcile(sent,JSON.parse(snapshot(true)),result.world);
+  W={...W,...reconcile(editableWorld(sent),JSON.parse(snapshot(true)),result.world)};
   if(contracts)W.contracts=contracts;
   W.cells=cells;
   Object.assign(W.ship,{x,y,target});
@@ -6086,7 +5696,7 @@ $('transmit').onsubmit=event=>{
 };
 if(sharedSession.state){loadWorld(sharedSession.state);confirmedTarget=W.ship.target;}
 else {
-  init('premiers-vents');
+  init();
   W.time=sharedSession.hour;
   render();
 }

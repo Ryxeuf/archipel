@@ -1,9 +1,10 @@
 'use strict';
-// Compile the same rules injected into the game, once per simulation process.
+// Compile shared sailing rules and private atlas/crew actions once per process.
 const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const rules = fs.readFileSync(path.join(__dirname,'sailing.js'),'utf8');
+const atlas = fs.readFileSync(path.join(__dirname,'atlas.cjs'),'utf8');
 const crew = fs.readFileSync(path.join(__dirname,'crew.js'),'utf8');
 const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   'use strict';
@@ -13,6 +14,7 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   function save(){}
   function indexChartCell(){}
   ${rules}
+  ${atlas}
   ${crew}
   if(command?.kind==='atlas'){
     generate(0,0);
@@ -20,8 +22,22 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
       W.story=motifs[Math.floor(rng(W.seed+'|story')()*motifs.length)];
       island(W.story.port).stock[W.story.good]=5;
     }
+    if(command.balances){
+      const {gold,order}=command.balances;
+      const pending=W.ship.construction.order;
+      const port=servicePort();
+      const cost=id=>Object.hasOwn(SHIP_HULLS,id)?SHIP_HULLS[id].gold||0:0;
+      const refund=order&&!pending&&port?.id===order.portId?cost(order.hullId):0;
+      const purchase=pending&&pending.hullId!==order?.hullId?cost(pending.hullId):0;
+      if(purchase>gold)return {invalid:true};
+      W.ship.gold=Math.min(W.ship.gold,gold+refund-purchase);
+    }
+    normalizeMissions();
+    issueMissions();
+    normalizeAdventures();
+    normalizeCombat();
     reveal();
-    // Mission and treasure previews may request nearby sectors, never their contents.
+    // Internal simulation fixtures only. HTTP packets never supply this list.
     const requests = Array.isArray(command.requests) ? command.requests : [];
     for(const key of requests){
       if (typeof key !== 'string') continue;
@@ -64,7 +80,22 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
       if(contractActions.includes(order.action)&&result)
         contracts.push({action:order.action,...result});
     }
-    if(manageContracts)refreshContractOffer();
+    if(manageContracts){
+      refreshContractOffer();
+      refreshMissionStates();
+      const berth=docked();
+      if(berth?.port)candidates(berth);
+      if(berth&&!berth.port)localGrid(berth);
+      if(berth?.outpost)berth.profile=marketProfile(berth);
+      W.chartAvailable=!!berth?.port && hasChartOffer();
+      W.sight=vision();
+      const start=Math.floor(W.time/SEA_WEATHER_HOURS);
+      if(W.forecast?.start!==start){
+        const ids=Object.keys(SEA_WEATHER);
+        const codes=Array.from({length:32},(_,i)=>ids.indexOf(seaWeather(W.seed,(start+i)*SEA_WEATHER_HOURS).id)).join('');
+        W.forecast={start,codes};
+      }
+    }
     return {world:W,phase,market,contracts};
   }
   const hour = CONFIG.tickMs/1000;
@@ -82,8 +113,9 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
       if(id){
         // Active adventure markers can reveal a destination before the coast is surveyed.
         const adventure=adventurePlace(id);
-        const marker=adventure||[W.combat.target,...missionMapDestinations()].find(p=>p&&p.id===id);
-        const place=starters.find(p=>p.id===id)||marker||island(id);
+        const patrol=W.combat.stage==='tracking' && W.combat.target?.id===id ? W.combat.target : null;
+        const marker=adventure||patrol||missionMapDestinations().some(p=>p.id===id);
+        const place=patrol||adventure||island(id);
         if(!place||!Number.isFinite(place.x)||!Number.isFinite(place.y)||(!marker&&id!=='p0'&&!W.seen[id]&&id!==W.contracts?.active?.destination))return reject('Destination inconnue.');
         target={x:place.x,y:place.y};
         // Store initial distance for named destinations

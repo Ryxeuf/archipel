@@ -2,7 +2,8 @@
 // Offline experiment only. Never feed geography 3 to the live server.
 const assert = require('node:assert/strict');
 const rules = require('node:fs').readFileSync(__dirname+'/sailing.js','utf8');
-const simulate = new Function('W','keys',rules+`
+const generator = require('node:fs').readFileSync(__dirname+'/atlas.cjs','utf8');
+const simulate = new Function('W','keys',rules+generator+`
   const v2 = coastalBlock;
   coastalBlock = (x,y) => {
     if (!W.experiment || (!x && !y)) return v2(x,y);

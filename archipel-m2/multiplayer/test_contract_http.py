@@ -62,8 +62,13 @@ def fixture(result,captain,edit):
     # Only for legacy save and low cargo. Never rely on client-side credit creation.
     edit(result['world'])
     with server.connect(world.database) as db:
+        # A player response is no longer a complete SQLite save.
+        saved,receipt=map(json.loads, db.execute(
+            'SELECT state,response FROM voyagers WHERE id=?',(captain,)).fetchone())
+        edit(saved)
+        edit(receipt['world'])
         db.execute('UPDATE voyagers SET state=?,response=? WHERE id=?',
-                   (json.dumps(result['world']),json.dumps(result),captain))
+                   (json.dumps(saved),json.dumps(receipt),captain))
 
 
 def boot(cookie):

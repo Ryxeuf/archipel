@@ -2,7 +2,8 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const rules = fs.readFileSync(__dirname + '/sailing.js', 'utf8');
-const build = new Function('W', 'keys', rules + `
+const generator = require('node:fs').readFileSync(__dirname+'/atlas.cjs','utf8');
+const build = new Function('W', 'keys', rules + generator + `
   for (const [x,y] of keys) generate(x,y);
   return W.chunks;
 `);
