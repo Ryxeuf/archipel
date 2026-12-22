@@ -11,4 +11,14 @@ global.document=mock();document.body=mock();document.documentElement=mock();docu
 global.fetch=async()=>{throw Error()};
 let boot={id:1,revision:0,state:null,hour:0};
 const js=fs.readFileSync('play.html','utf8').split('<script>')[1].split('</script>')[0].replace('/*__PERF_COLLECTOR__*/',()=>fs.readFileSync('perf-probe.js','utf8')).replace('/*__SAILING_RULES__*/',()=>fs.readFileSync('sailing.js','utf8')).replace('__ARCH_BOOT__',btoa(JSON.stringify(boot)));
-eval(js+'; land();process.stdout.write(snapshot());loadWorld(snapshot());')
+// Rebuild the legacy, complete server fixture from the real v2 atlas.
+const initial=JSON.parse(eval(js+'; land(); loadWorld(snapshot()); snapshot()'));
+initial.seed='premiers-vents';
+initial.chunks={};
+initial.seen={};
+initial.cartography={surveyed:{},sold:{},purchased:{}};
+const packet={world:initial,seconds:0,phase:0,command:{kind:'atlas',fresh:true}};
+const response=require('node:child_process').execFileSync(process.execPath,['navigation.cjs'],{input:JSON.stringify(packet)+'\n'});
+const result=JSON.parse(response);
+if(!result.world)throw Error(result.error||'invalid spawn');
+process.stdout.write(JSON.stringify(result.world));

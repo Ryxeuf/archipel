@@ -216,10 +216,6 @@ function deliverMaritimeMission(id) {
   return true;
 }
 
-function adventureDecision(message = '') {
-  return {allowed: !message, message};
-}
-
 function activeEncounter() {
   if (scene || W.combat?.stage==='engaged') return null;
   const event = W.adventureTraffic.events.find(item => item.status === 'active');
@@ -271,6 +267,12 @@ function perform({action,args}){
   if(action==='trade'&&(!GOODS.includes(args[0])||!['buy','sell'].includes(args[1])))return false;
   switch(action){
     case "resolveEncounter": return resolveEncounter(...args);
+    case "acceptMaritimeMission": return acceptMaritimeMission(args[0]);
+    case "abandonMaritimeMission": return abandonMaritimeMission(args[0]);
+    case "startAdventure": return startAdventure();
+    case "recoverWreck": return recoverWreck();
+    case "claimTreasure": return claimTreasure();
+    case "combat": return takeCombatAction(args[0]);
     case "deliverMaritimeMission": return deliverMaritimeMission(...args);
     case "cancelTraining": return cancelTraining(...args);
     case "startTraining": return startTraining(...args);
@@ -281,7 +283,11 @@ function perform({action,args}){
     case "recyclePart": return recyclePart(args[0]);
     case "report": return report();
     case "upgrade": if(typeof args[0]==='string'&&Object.hasOwn(UPGRADES,args[0]))return upgrade(args[0]);return false;
-    case "buyChart": if(typeof args[0]==='string'&&chartOffer()?.id===args[0])return buyChart(args[0]);return false;
+    case "buyChart": {
+      const offer=chartOffer();
+      if(offer && (!args.length || args[0]===offer.id))return buyChart(offer.id);
+      return false;
+    }
     case "sellCharts": return sellCharts();
     case "harvest": return harvest(...args);
     case "dismiss": return dismiss(...args);
@@ -318,4 +324,111 @@ function recyclePart(id) {
   W.ship.inv[id]--;
   W.ship.inv[good]++;
   return saveConstructionAction('Pièce recyclée · 1 unité de ' + NAMES[good].toLowerCase() + ' récupérée.');
+}
+
+function acceptMaritimeMission(id) {
+  const mission = maritimeMission(id);
+  if (mission?.status !== 'available' || servicePort()?.id !== mission.originId || !prepareMissionDestination(mission)) {
+    return false;
+  }
+  mission.acceptedAt = W.time;
+  transitionMaritimeMission(mission, 'accepted');
+  msg('Mission acceptée : « ' + mission.title + ' ». Destination : ' + mission.destination.name + '.');
+  save(false);
+  render();
+  return true;
+}
+
+function abandonMaritimeMission(id) {
+  const mission = maritimeMission(id);
+  if (!ACTIVE_MARITIME_STATUSES.has(mission?.status)) return false;
+  transitionMaritimeMission(mission, 'abandoned');
+  withdrawMissionCourse(mission.destination.id);
+  msg('Mission abandonnée : « ' + mission.title + ' ».');
+  save(false);
+  render();
+  return true;
+}
+
+function advanceAdventure(stage, message) {
+  W.adventure.stage = stage;
+  W.adventure.history.push({stage, time: W.time, message});
+  msg(message);
+  save(false);
+  render();
+  return true;
+}
+
+function startAdventure() {
+  if (!adventureStartDecision().allowed) return false;
+  W.adventure.wreck = {
+    id: ADVENTURE_WRECK_ID, name: 'Épave du Dernier Fanal', port: false,
+    ...selectAdventureWreck(island('p0'))
+  };
+  W.adventure.acceptedAt = W.time;
+  return advanceAdventure('wreck', 'Une rumeur de Port-Libre indique l’emplacement de l’épave du Dernier Fanal.');
+}
+
+function recoverWreck() {
+  if (!wreckDecision().allowed) return false;
+  const place = selectTreasureIsland(W.adventure.wreck);
+  if (!place) return false;
+  const {id, name, x, y} = place;
+  W.adventure.treasure = {id, name, x, y, tile: selectTreasureTile(place), status: 'buried'};
+  W.adventure.recoveredAt = W.time;
+  return advanceAdventure('treasure', 'La carte repêchée dans l’épave situe un coffre sur ' + name + '.');
+}
+
+function claimTreasure() {
+  if (!treasureDecision().allowed) return false;
+  const adventure = W.adventure;
+  W.ship.gold += adventure.reward;
+  adventure.treasure.status = 'opened';
+  adventure.completedAt = W.time;
+  return advanceAdventure('completed', 'Le coffre du Dernier Fanal est ouvert. Vous emportez ' + adventure.reward + ' PO.');
+}
+
+function finishCombatAction(action, stage, message) {
+  const combat = W.combat;
+  combat.stage = stage;
+  combat.history.push({action, stage, time: W.time, round: combat.round, message});
+  msg(message);
+  save(false);
+  render();
+  return true;
+}
+
+function takeCombatAction(action) {
+  if (!combatDecision(action).allowed) return false;
+  const combat = W.combat;
+
+  if (action === 'accept') {
+    combat.target = selectCombatTarget();
+    return finishCombatAction(action, 'tracking', 'La capitainerie signale la Patrouille des Brisants en mer.');
+  }
+  if (action === 'engage') {
+    return finishCombatAction(action, 'engaged', 'Vous engagez ' + combat.target.name + '.');
+  }
+  if (action === 'retreat') {
+    return finishCombatAction(action, 'retreated', 'Vous rompez l’affrontement et reprenez le contrôle du navire.');
+  }
+
+  const {enemyDamage, counterDamage} = COMBAT_RULES[action];
+  combat.round++;
+  combat.enemyHull = Math.max(0, combat.enemyHull - enemyDamage);
+  if (combat.enemyHull === 0) {
+    W.ship.gold += combat.reward;
+    return finishCombatAction(action, 'victory', 'Victoire contre la Patrouille des Brisants. Vous recevez ' + combat.reward + ' PO.');
+  }
+
+  const previousHull = W.ship.hp;
+  W.ship.hp = Math.max(COMBAT_RULES.minHull, previousHull - counterDamage);
+  if (W.ship.hp === COMBAT_RULES.minHull) {
+    const lost = Math.min(COMBAT_RULES.defeatGold, W.ship.gold);
+    W.ship.gold -= lost;
+    return finishCombatAction(action, 'defeat', 'Votre coque atteint ' + COMBAT_RULES.minHull + ' %. Vous perdez ' + lost + ' PO et le combat prend fin.');
+  }
+
+  const message = 'Tour ' + combat.round + ' · Coque adverse −' + enemyDamage + '\u00a0pts · Votre coque −' + (previousHull - W.ship.hp) + '\u00a0%.';
+  return finishCombatAction(action, 'engaged', message);
 }

@@ -28,6 +28,8 @@ with tempfile.TemporaryDirectory() as tmp:
         first=send('/api/sync',dict(world=world,order='one',revision=0,fogDelta=True,
                                      helm=dict(kind='course',x=245,y=85)))
         assert first['world']['ship']['target']
+        assert 'seed' not in first['world']
+        assert set(first['world']['chunks']) == {'0,0'}
         time.sleep(1.7)
         pos=send('/api/positions')
         assert pos['revision']==1 and pos['x']>52 and pos['age'] is not None
@@ -39,6 +41,10 @@ with tempfile.TemporaryDirectory() as tmp:
         assert second['newCells'] and 'cells' not in second['world']
         replay=send('/api/sync',packet)
         assert replay['revision']==2 and set(replay['world']['cells'])==set(cells)|set(second['newCells'])
+        for receipt in (second, replay):
+            w = receipt['world']
+            assert 'seed' not in w
+            assert all(w['seen'].get(place['id']) for group in w['chunks'].values() for place in group)
         stop=send('/api/sync',dict(world=second['world'],order='stop',revision=2,helm=dict(kind='stop')))
         assert not stop['world']['ship']['target'] and send('/api/positions')['age'] is None
         print('HTTP positions, fog, retry and stop OK')

@@ -147,8 +147,11 @@ with patch('time.time', return_value=1800000000), tempfile.TemporaryDirectory() 
                 ship['gold']=gold
                 ship['inv']['iron']=iron
                 with server.connect(world.database) as db:
-                    db.execute('UPDATE voyagers SET state=?,response=? WHERE id=?',
-                        (json.dumps(state['world']),json.dumps(state),captain))
+                    # Change only the test balances, preserving the private atlas.
+                    db.execute('''UPDATE voyagers SET
+                        state=json_set(state,'$.ship.gold',?,'$.ship.inv.iron',?),
+                        response=json_set(response,'$.world.ship.gold',?,'$.world.ship.inv.iron',?)
+                        WHERE id=?''',(gold,iron,gold,iron,captain))
                 return state
 
             full=fixture(b,poor,2,250,65)

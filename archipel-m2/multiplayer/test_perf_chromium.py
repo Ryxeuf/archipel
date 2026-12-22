@@ -100,6 +100,12 @@ def smoke(world,port,width,height,enabled,benchmark):
                 time.sleep(.1)
             raise AssertionError(script)
 
+        assert js("""
+            return !('seed' in W) && typeof generate==='undefined' &&
+                all().length===1 && island('p0') && W.missions.length===1 &&
+                !W.missions[0].destination && !W.adventure.wreck &&
+                !('chunks' in JSON.parse(snapshot(true))) && !JSON.parse(snapshot()).seed;
+        """)
         with market_test_lock:
             if width<600:
                 # Keep the displayed market fixed while another transaction changes stock.
@@ -369,6 +375,29 @@ def smoke(world,port,width,height,enabled,benchmark):
         js("$('mapStop').click();")
         wait_for("return !networkBusy && !retryPacket && !W.ship.target")
         assert js(chart_geometry)==before_stop, "chart resized when stopping the voyage"
+        # Exercise the actual browser commands and the filtered reload, on both screens.
+        js("$('mapHome').click()")
+        wait_for("return !networkBusy && servicePort()?.id==='p0'", attempts=300)
+        js("$('openAdventures').click();$('adventureStart').click()")
+        wait_for("return !networkBusy && adventureDestination()?.adventure==='wreck'")
+        js("""
+            $('adventuresClose').click();
+            $('playMissions').click();
+            $('missionCards').querySelector('[data-mission-action=accept]').click();
+        """)
+        wait_for("return !networkBusy && !!activeMaritimeMissions()[0]?.destination")
+        check = """
+            const d=activeMaritimeMissions()[0].destination;
+            return !W.seen[d.id] && !W.cartography.surveyed[d.id] && !island(d.id).stock &&
+                chartPoints().some(p=>p.id===d.id&&p.mission) &&
+                chartPoints().some(p=>p.adventure==='wreck') &&
+                !W.adventure.treasure && !('seed' in JSON.parse(snapshot()));
+        """
+        assert js(check)
+        request(sid+"/refresh",{})
+        wait_for("return typeof W!=='undefined' && !networkBusy && !retryPacket && !!W.missions.length")
+        assert js(check)
+        print("Personal chart, home, mission and adventure "+str(width)+"px PASS",flush=True)
         print(json.dumps(result),flush=True)
     finally:
         request(sid,method="DELETE")

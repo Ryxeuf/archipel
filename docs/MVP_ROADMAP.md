@@ -21,15 +21,14 @@ pour M2. Ce sont des propositions locales. Aucune issue créée ou requalifiée.
 ## En cours de qualification
 
 Les récompenses et certaines dépenses hors marché ne sont pas entièrement déterminées par le serveur.
-Les interruptions, la confidentialité des découvertes et la fluidité en conditions réelles
-restent à éprouver. Aucun chantier distant en cours déduit des seules issues ouvertes.
+La fluidité en conditions réelles et la session d’une heure à deux restent à éprouver. Aucun chantier distant en cours déduit des seules issues ouvertes.
 
 | Ordre | Référence | Priorité | Taille | Gain attendu | Dépendance |
 |---|---|---|---|---|---|
 | 1 | MVP-07 · marché commun | P0 | M | Fusionné (#124), marché atomique | Aucune |
 | 2 | MVP-06 · reprise | P0 | M | Fusionné (#125), reprise et rejeu | Scénarios du 1 |
 | 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Validé (#126), contrat serveur et parcours | 1 et 2 |
-| 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Garder la surprise de la découverte | Préserver les repères du 3 |
+| 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Validé localement le 22/12, carte individuelle | Repères du 3 conservés |
 | 5 | MVP-PERF-03 · #13 | P1 | M | Lire et corriger son cap sans saccade | Référence #12 et parcours stabilisé |
 
 ## Cinq PR fonctionnelles proposées
@@ -132,16 +131,32 @@ pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complèten
 
 ### 4 · MVP-GEO-01 — Limiter la carte reçue à ce que connaît le capitaine
 
-- **Point de départ.** Le test de reprise compte six lieux non vus dans l'état initial.
-  Le brouillard et les découvertes individuelles fonctionnent déjà.
-- **Portée.** Définir les repères publics et filtrer les réponses de démarrage, reprise,
-  synchronisation et rejeu dans `server.py`. Adapter `play.html:chartPoints` et les
-  aperçus de `sailing.js`. Conserver l'atlas complet en base, v2, identifiants et stocks.
-  Exclure migration, nouvelle densité et secret absolu avec un générateur public.
-- **Réception.** Deux cartes restent distinctes. Seuls les repères permis sont transmis.
-  Acheter une carte ne vaut pas exploration. Contrat, retour, récolte et revente restent possibles.
-- **Tests.** Inspecter les réponses de deux profils avant/après découverte, achat et reprise.
-  Étendre `test_atlas.py` et `test_positions.py`, rejouer les deux tests de géographie.
+- **Reproduction sur `c8dd0d4` (22 décembre 2026).** Six lieux hors de `seen` dès
+  le premier état, graine et générateur livrés, comptoir de mission avant acceptation,
+  quatre PNJ même hors de vue. Une clé de secteur ajoutée au paquet révélait deux
+  îles de plus, dont le récif. Un faux indice restait dans l’état synchronisé.
+- **Correction.** Port-Libre est public. Une offre de transport nomme le port,
+  son acceptation en donne la position. La mission maritime, l’épave, le coffre et
+  la patrouille sont résolus dans Node. Le cartographe propose une carte sans
+  indiquer sa cible. Une carte achetée accorde un cap, seule la visite vaut relevé.
+  Les indices n’ouvrent ni le terrain, ni les stocks, ni le secteur entier.
+  Les états, reprises et anciens reçus passent par `knowledge.py`. Le serveur
+  conserve son atlas complet et ignore les secteurs et découvertes soumis.
+  Aucun changement de schéma, d’identifiants, de graine ou de génération v2.
+- **Validation locale.** 47 scripts M2, dont les deux contrôles du générateur.
+  `test_knowledge_http.py` couvre deux cookies, la falsification, le marché des
+  cartes, les caps, le terrain commun, les PNJ, les anciens reçus et le redémarrage
+  en route vers le Récif des Sables 150 (#129). Chromium 159, 390 et 1 280 px avec
+  puis sans diagnostic, valide aussi le retour, les menus et le rechargement.
+- **Mesure locale.** À quai, base temporaire et horloge fixe, le corps JSON de la
+  première réponse passe de 8 479 à 8 226 octets, puis de 7 090 à 6 837 avec
+  delta de brouillard. État compact renvoyé au serveur hors enveloppe, 5 973
+  puis 1 448 octets. Cadence inchangée. Sur 100 synchronisations après chauffe,
+  médiane voisine de 1,6 ms. P95 des intervalles entre images de 16,7 ms aux
+  deux tailles. Ces mesures ne qualifient ni un téléphone physique ni la charge.
+- **Limite.** La graine et le générateur historiques ont déjà circulé. Conserver
+  exactement la v2 ne peut empêcher une reconstruction hors ligne à partir de
+  ces anciennes copies. Le client M2 actuel ne distribue plus ces éléments.
 
 ### 5 · MVP-PERF-03 — Corriger un ralentissement mesuré
 

@@ -2,6 +2,7 @@
 import base64
 import copy
 import ocean
+from knowledge import captain_view, peer_view, receipt_view
 import passage
 import argparse
 import hashlib
@@ -133,8 +134,8 @@ def restore_crew(world,previous):
 
 
 def synchronize(db, player, data, now, simulator):
-    incoming = data['world']
-    if incoming['seed'] != 'premiers-vents' or incoming['geography'] != 2:
+    incoming = data['world'].copy()
+    if incoming['geography'] != 2:
         raise ValueError
     captain=player['id']
     hour,phase=passage.clock(db,now)
@@ -142,17 +143,37 @@ def synchronize(db, player, data, now, simulator):
     passage.maintain(db,captain,now,simulator)
     saved=db.execute("SELECT state FROM voyagers WHERE id=?",(captain,)).fetchone()[0]
     previous=json.loads(saved) if saved else None
+    # Never merge a partial public chart into the private simulation. This also
+    # discards legacy chunk requests and forged clues before the three-way diff.
+    source=previous or {}
+    private=dict(chunks={}, local={}, seen={}, cells={}, portLayouts={}, npcs=[],
+                 cartography=dict(surveyed={},sold={},purchased={}),
+                 missions=[], adventure=None, adventureTraffic=None, combat=None,
+                 economy=dict(ships=[],activated={},ledger={},observations={}),
+                 contracts={}, seed='premiers-vents')
+    notes=incoming.get('economy',{}).get('observations',{})
+    for key in (*private,'forecast','chartAvailable','sight'):
+        incoming.pop(key,None)
     if previous:
-        base=json.loads(player['response'] or '{}').get('world',previous)
-        # Never diff the fog grid, including for older clients that still upload it.
-        known_cells=base.pop('cells',{})
-        incoming.pop('cells',None)
-        world=copy.deepcopy(merge_changes(base,incoming,{k:v for k,v in previous.items() if k!='cells'}))
+        base=json.loads(player['response'] or '{}').get('world',previous.copy())
+        known_cells=base.get('cells',{})
+        for key in private:
+            base.pop(key,None)
+        live={k:v for k,v in previous.items() if k not in private}
+        world=merge_changes(base,incoming,live)
         position=previous['ship']
-
     else:
         world=incoming
         position={'x':52,'y':85,'target':None}
+    for key,default in private.items():
+        world[key]=source.get(key,default)
+    # Keep personal market notes, without letting them create a port or lane.
+    for pid,quote in notes.items():
+        if world['seen'].get(pid) and isinstance(quote,dict):
+            world['economy']['observations'][pid]=quote
+    for key in ('forecast','chartAvailable','sight'):
+        if key in source:
+            world[key]=source[key]
     ship=world['ship']
     for key in ('x','y','target'):
         ship[key]=position.get(key)
@@ -160,9 +181,6 @@ def synchronize(db, player, data, now, simulator):
         world['playerScene']=None
     ship['upgrades']=copy.deepcopy(previous['ship']['upgrades']) if previous else dict(sails=0,cargo=0,quarters=0,lookout=0)
     world['quest']=previous['quest'] if previous else 0
-    # Contracts, including completed origins and the last quoted offer, are
-    # server state. Never merge browser edits (including initial snapshots).
-    world['contracts']=copy.deepcopy(previous.get('contracts',{})) if previous else {}
     # Client-side shipyard actions still consume materials. Only server orders create raw goods.
     for good,part,initial in [('wood','planks',4),('iron','fasteners',0)]:
         inv=ship['inv']
@@ -178,17 +196,20 @@ def synchronize(db, player, data, now, simulator):
     if previous and (travelling or not previous.get('playerScene') and not world.get('playerScene')):
         ship['construction']['hull']=previous['ship']['construction']['hull']
     restore_crew(world,previous)
-    # A browser snapshot may describe an action, never the atlas or resource balances.
-    source=previous or {}
-    requests=[k for k in incoming['chunks'] if k not in source.get('chunks',{})][:100]
-    for key in ('chunks','local','seen','cells','portLayouts'):
-        world[key]=copy.deepcopy(source.get(key,{}))
-    world['cartography']=copy.deepcopy(source.get('cartography',dict(surveyed={},sold={},purchased={})))
     for key in ('discoveries','harvest'):
         world['stats'][key]=source.get('stats',{}).get(key,0)
     if previous:
         world['story']=previous['story']
-    atlas=simulator.advance(world,0,phase,command=dict(kind='atlas',fresh=not previous,requests=requests))
+    world['time']=hour
+    # A browser cannot grant itself purchase funds. The existing shipyard
+    # cancellation is the only local credit and requires a paid, saved order.
+    balances=None
+    if not previous:
+        ship['construction']['order']=None
+    else:
+        paid=previous['ship']['construction'].get('order')
+        balances=dict(gold=previous['ship']['gold'],order=paid)
+    atlas=simulator.advance(world,0,phase,command=dict(kind='atlas',fresh=not previous,balances=balances))
     if atlas.get('invalid'):
         raise Conflict
     world=atlas['world']
@@ -207,7 +228,6 @@ def synchronize(db, player, data, now, simulator):
     world=decision['world']
     market=decision['market']
     contracts=decision['contracts']
-    world['time']=hour
     command=data.get('helm')
     notice=None
     if command:
@@ -250,10 +270,11 @@ def synchronize(db, player, data, now, simulator):
 
 
     db.execute("UPDATE voyagers SET response=? WHERE id=?",(json.dumps(result),captain))
+    result=receipt_view(result)
     # Store a complete receipt for recovery. On the wire only send newly revealed cells.
     if previous and data.get('fogDelta') is True:
         delta=[key for key in world['cells'] if key not in known_cells]
-        result['world']={k:v for k,v in world.items() if k!='cells'}
+        result['world']={k:v for k,v in result['world'].items() if k!='cells'}
         result['newCells']=delta
     return result
 
@@ -313,6 +334,7 @@ class Handler(BaseHTTPRequestHandler):
                     state=json.dumps(current,separators=(',',':'))
                     # New page claims the revision so an old tab cannot overwrite it.
                     db.execute("UPDATE voyagers SET state=?,revision=revision+1,response=?,last_order=NULL WHERE id=?",(state,json.dumps(dict(world=current)),player['id']))
+                    state=json.dumps(captain_view(current),separators=(',',':'))
                 boot = dict(phase=phase,hour=hour,id=player["id"],revision=player["revision"]+int(bool(state)),state=state)
                 if resume:
                     db.commit()
@@ -325,7 +347,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(data["order"],str) or type(data["revision"]) is not int:
                     raise ValueError
                 if data["order"] == player["last_order"] and data["revision"] == player["revision"]-1:
-                    body = json.loads(player["response"])
+                    body = receipt_view(json.loads(player["response"]))
                 elif data["revision"] != player["revision"] or data["order"] == player["last_order"]:
                     raise Conflict
                 else:
@@ -375,7 +397,7 @@ class Handler(BaseHTTPRequestHandler):
                     (seen>? OR id IN (SELECT captain FROM passages))""",(row['id'],now-7)):
                 other=json.loads(item[0])
                 if math.hypot(me['x']-other['x'],me['y']-other['y'])<=160:
-                    peers.append(other)
+                    peers.append(peer_view(other,me))
             age=None if row['checkpoint'] is None else max(0,now-row['checkpoint'])
             sample=dict(revision=row['revision'],x=me['x'],y=me['y'],age=age,peers=peers)
         finally:

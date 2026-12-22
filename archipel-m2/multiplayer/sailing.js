@@ -8,8 +8,6 @@ function rng(s){let a=hash(s);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a
 
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
-const starters=[{id:'p0',name:'Port-Libre',x:52,y:85,port:true,prod:'food'},{id:'p1',name:'Boisvert',x:153,y:49,port:true,prod:'wood'},{id:'p2',name:'Rochefer',x:180,y:170,port:true,prod:'iron'},{id:'i0',name:'Île des Brumes',x:110,y:126},{id:'i1',name:'Récif des Lanternes',x:58,y:187},{id:'i2',name:'Anse du Silence',x:209,y:90}];
-
 function all(){return Object.values(W.chunks).flat()}
 
 function island(id){return all().find(i=>i.id===id)}
@@ -50,42 +48,6 @@ function level(k,ship=W.ship){return ship.upgrades?.[k]||0}
 
 function vision(){return VISION+15*level('lookout')+lookoutBonus()}
 
-function coastalBlock(cx, cy) {
-  if (W.geography !== 2) return true;
-  const rx = Math.floor(cx / 4), ry = Math.floor(cy / 4);
-  const roll = rng(W.seed + '|archipelago|' + rx + ',' + ry);
-  const bx = 2 * rx + Math.floor(roll() * 2);
-  const by = 2 * ry + Math.floor(roll() * 2);
-  return Math.floor(cx / 2) === bx && Math.floor(cy / 2) === by;
-}
-
-function appendOutpost(cx, cy, islands) {
-  if (!coastalBlock(cx, cy)) return;
-  const blockX = Math.floor(cx / 2), blockY = Math.floor(cy / 2);
-  const candidates = [
-    [blockX * 2, blockY * 2], [blockX * 2 + 1, blockY * 2],
-    [blockX * 2, blockY * 2 + 1], [blockX * 2 + 1, blockY * 2 + 1]
-  ].filter(([x, y]) => Math.max(Math.abs(x), Math.abs(y)) > 1);
-  if (!candidates.length) return;
-
-  // Separate random streams preserve the original islands and make the result independent of visit order.
-  const roll = rng(W.seed + '|outpost-block|' + blockX + ',' + blockY);
-  const [x, y] = candidates[Math.floor(roll() * candidates.length)];
-  if (cx !== x || cy !== y) return;
-
-  const key = cx + ',' + cy, id = 'harbor:' + key;
-  if (islands.some(i => i.id === id)) return;
-  const r = rng(W.seed + '|outpost|' + key);
-  const prod = GOODS[Math.floor(r() * GOODS.length)];
-  const names = {wood:['des Pins', 'des Cèdres'], food:['des Pêcheurs', 'des Marées'], iron:['de la Forge', 'des Forges']};
-  const name = 'Comptoir ' + names[prod][Math.floor(r() * 2)] + ' (' + cx + ', ' + cy + ')';
-  islands.push({
-    id, name, x:cx * SIZE + 161 + r() * 22, y:cy * SIZE + 177 + r() * 23, shape:r(),
-    port:true, outpost:true, prod,
-    stock:Object.fromEntries(GOODS.map(g => [g, g === prod ? 62 : 30]))
-  });
-}
-
 function updatePortStocks(port) {
   if(port.outpost) {
     updateOutpostStocks(port);
@@ -94,12 +56,6 @@ function updatePortStocks(port) {
   for(const good of GOODS)port.stock[good]=Math.max(0,port.stock[good]-(good===port.prod?0:3));
   port.stock[port.prod]=Math.min(180,port.stock[port.prod]+12);
 }
-
-function generate(cx,cy){let key=cx+','+cy;if(W.chunks[key])return;
-  if ((cx || cy) && !coastalBlock(cx, cy)) { W.chunks[key]=[]; return; }
-  const r=rng(W.seed+'|chunk|'+key);let a=[];if(cx===0&&cy===0){a=starters.map(p=>({...p,shape:r(),stock:p.port?Object.fromEntries(GOODS.map(g=>[g,g===p.prod?95:30])):null}));}else{const count=1+Math.floor(r()*3);for(let n=0;n<count;n++){let id=`${key}:${n}`;a.push({id,name:['Anse','Îlot','Île','Récif'][Math.floor(r()*4)]+' '+['du Vent','des Goélands','de Corail','des Sables','du Levant','des Roches'][Math.floor(r()*6)]+' '+Math.abs(hash(id)%997),x:cx*SIZE+35+(n%2)*100+r()*45,y:cy*SIZE+35+Math.floor(n/2)*100+r()*55,shape:r(),port:false,stock:null})}}appendOutpost(cx,cy,a);W.chunks[key]=a}
-
-function reveal(){let p=W.ship,cx=Math.floor(p.x/SIZE),cy=Math.floor(p.y/SIZE);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){let nearX=clamp(p.x,x*SIZE,(x+1)*SIZE),nearY=clamp(p.y,y*SIZE,(y+1)*SIZE);if(Math.hypot(p.x-nearX,p.y-nearY)<=vision()+20)generate(x,y)}for(let i of all())if(dist(i,p)<=vision()&&!W.cartography.surveyed[i.id]){W.seen[i.id]=true;W.cartography.surveyed[i.id]=true;W.stats.discoveries++;msg('Découverte : '+i.name);if(i.outpost)activateRegionalTrade(i)}for(let x=Math.floor((p.x-vision())/10);x<=Math.floor((p.x+vision())/10);x++)for(let y=Math.floor((p.y-vision())/10);y<=Math.floor((p.y+vision())/10);y++)if(!W.cells[x+','+y]&&dist(p,{x:x*10+5,y:y*10+5})<=vision()){W.cells[x+','+y]=1;indexChartCell(x,y)}}
 
 function price(p,g,side){let v=BASE[g]*Math.sqrt(40/Math.max(1,p.stock[g]));return Math.max(1,side==='buy'?Math.ceil(clamp(v,BASE[g]*.45,BASE[g]*3)*1.12):Math.floor(clamp(v,BASE[g]*.45,BASE[g]*3)*.88))}
 
@@ -323,6 +279,10 @@ const SEA_WEATHER = {
 
 function seaWeather(seed=W.seed, hour=W.time) {
   const period = Math.floor(Math.max(0, hour) / SEA_WEATHER_HOURS);
+  if(!seed && W.forecast && period>=2) {
+    const index=W.forecast.codes[period-W.forecast.start];
+    if(index!==undefined)return {...Object.values(SEA_WEATHER)[index],nextChange:(period+1)*SEA_WEATHER_HOURS};
+  }
   if (period < 2) return {...SEA_WEATHER.fair, nextChange:2*SEA_WEATHER_HOURS};
 
   const roll = rng(seed + '|sea-weather|' + period)();
@@ -760,6 +720,7 @@ const ECONOMY = {
 };
 
 function marketProfile(port) {
+  if(port.profile)return port.profile;
   const production = port.prod;
   const targets = {}, floors = {}, demand = {};
   const roll = rng(W.seed + '|market|' + port.id);
@@ -810,49 +771,6 @@ function recordMarketFlow(portId, event) {
   if(!W.economy||!island(portId)?.port||!validMarketFlow(event))return false;
   W.economy.ledger[portId] = [{...event, t: W.time}, ...marketHistory(portId)].slice(0, ECONOMY.ledgerLimit);
   return true;
-}
-
-function regionalNeighbors(port) {
-  const candidates = [...pactPorts()];
-  const cx = Math.floor(port.x / SIZE), cy = Math.floor(port.y / SIZE);
-  const maxDistance = W.geography === 2 ? 8 * SIZE : ECONOMY.maxLaneDistance;
-  const radius = Math.ceil(maxDistance / SIZE);
-  for (let x = cx - radius; x <= cx + radius; x++) {
-    for (let y = cy - radius; y <= cy + radius; y++) appendOutpost(x, y, candidates);
-  }
-  const neighbors = candidates.map(candidate => ({candidate, distance: dist(port, candidate)}))
-    .filter(({candidate, distance}) => candidate.prod !== port.prod &&
-      distance >= ECONOMY.minLaneDistance && distance <= maxDistance)
-    .sort((a, b) => a.distance - b.distance || a.candidate.id.localeCompare(b.candidate.id, 'fr'));
-  return GOODS.filter(good => good !== port.prod)
-    .map(good => neighbors.find(({candidate}) => candidate.prod === good)?.candidate)
-    .filter(Boolean);
-}
-
-function activateRegionalTrade(port) {
-  if (!port?.outpost || !W.economy || !W.seen[port.id] || W.economy.activated[port.id]) return false;
-  const ships = regionalMerchants();
-  const lanes = new Set(ships.map(ship => ship.id));
-  const shipNames = ['L’Hirondelle', 'Le Caboteur', 'La Clémence', 'La Gabare',
-    'L’Écume', 'Le Passe-Marée', 'Le Corail', 'La Sittelle'];
-  let created = false;
-  for (const neighbor of regionalNeighbors(port)) {
-    const ends = [port.id, neighbor.id].sort();
-    const id = 'regional:' + ends.join('|');
-    if (lanes.has(id)) continue;
-    generate(Math.floor(neighbor.x / SIZE), Math.floor(neighbor.y / SIZE));
-    const key = hash(W.seed + '|' + id);
-    const berth = island(ends[key % ends.length]);
-    ships.push({
-      id, ends, name: shipNames[(key >>> 8) % shipNames.length],
-      x: berth.x, y: berth.y, at: berth.id, origin: null, target: null,
-      goods: null, qty: 0, gold: ECONOMY.merchantFunds, wait: 0
-    });
-    lanes.add(id);
-    created = true;
-  }
-  W.economy.activated[port.id] = true;
-  return created;
 }
 
 function regionalShipment(ship, source, destination, inbound) {
@@ -942,30 +860,6 @@ const SERVICES={
   cartographer:{label:'Cartographe',dialog:'chartDialog',x:4,y:4,entry:{x:4,y:5}}
 };
 const PORT_LAYOUT = 1;
-function localGrid(i) {
-  if (!W.local[i.id]) {
-    const roll = rng(W.seed + '|local|' + i.id);
-    const cells = [];
-    for (let y=0;y<7;y++) {
-      for (let x=0;x<7;x++) {
-        const v=roll();
-        const kind=x===0&&y===0?'landing':i.port?'street':v<.18?'tree':v<.28?'rock':v<.38?'food':'grass';
-        cells.push({x,y,kind,qty:kind==='tree'?3:kind==='food'?2:0});
-      }
-    }
-    if (i.id === 'i0') {
-      for (const cell of cells) {
-        if (((cell.y===0&&cell.x<=5)||(cell.x===5&&cell.y<=4)) && cell.kind==='rock') cell.kind='grass';
-      }
-      Object.assign(cells.find(c=>c.x===5&&c.y===4),{kind:'clue',qty:1});
-    }
-    W.local[i.id]=cells;
-  }
-  const cells = W.local[i.id];
-  if (i.port) arrangePort(i, cells);
-  return cells;
-}
-
 function arrangePort(port, cells) {
   W.portLayouts ??= {};
   if (W.portLayouts[port.id] === PORT_LAYOUT) return;
@@ -986,7 +880,171 @@ function arrangePort(port, cells) {
 }
 
 const motifs=[{name:'La tempête des Cendres',past:'Une tempête a détruit plusieurs pontons à Port-Libre.',cause:'Le bois de construction manque à Port-Libre.',good:'wood',port:'p0',clue:'Un journal de charpentier abandonné sur l’île des Brumes décrit la tempête et les réparations nécessaires.'},{name:'Le convoi disparu',past:'Un convoi de minerai n’est jamais arrivé à Boisvert.',cause:'Le fer se raréfie à Boisvert.',good:'iron',port:'p1',clue:'Un registre retrouvé sur l’île des Brumes révèle que le convoi a été détourné par une tempête.'},{name:'La mauvaise récolte',past:'Des pluies exceptionnelles ont détruit les récoltes de Rochefer.',cause:'Rochefer manque de vivres.',good:'food',port:'p2',clue:'Une lettre abandonnée sur l’île des Brumes confirme les pertes agricoles et appelle à l’aide.'}];
-function chartOffer(){let p=servicePort();if(!p)return null;let unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b)||a.id.localeCompare(b.id));if(!unknown.length){generate(1,0);unknown=all().filter(i=>!i.port&&!W.seen[i.id]).sort((a,b)=>dist(p,a)-dist(p,b))}return unknown[0]||null}
+
+function normalizeMissions() {
+  if (!Array.isArray(W.missions)) W.missions = [];
+  const ids=new Set();
+  for(const mission of W.missions) {
+    if(!validMaritimeMission(mission)||ids.has(mission.id))throw Error('Mission de sauvegarde invalide');
+    ids.add(mission.id);
+  }
+
+}
+
+function validMaritimeMission(mission) {
+  if(!mission || typeof mission.id!=='string' || typeof mission.title!=='string' ||
+    typeof mission.type!=='string'||typeof mission.issuer!=='string'||typeof mission.originId!=='string')return false;
+  const {destination,objectives,reward,status,history}=mission;
+  return (status==='available' && !destination || !!destination && typeof destination.id==='string' && typeof destination.name==='string' &&
+    Number.isFinite(destination.x) && Number.isFinite(destination.y)) &&
+    Array.isArray(objectives) && objectives.length>0 && objectives.every(item=>
+      GOODS.includes(item?.good)&&Number.isInteger(item.quantity)&&item.quantity>0) &&
+    Number.isFinite(reward?.gold) && reward.gold>=0 &&
+    (ACTIVE_MARITIME_STATUSES.has(status) || ['available','completed','abandoned','failed'].includes(status)) &&
+    (history==null || Array.isArray(history)&&history.every(entry=>Number.isFinite(entry?.time)));
+}
+
+const ADVENTURE_RULES = {wreckMinDistance: 560, wreckMaxDistance: 760, wreckRange: 10, reward: 90};
+const ADVENTURE_WRECK_ID = 'adventure:last-fanal:wreck';
+
+const ADVENTURE_STAGES = ['available', 'wreck', 'treasure', 'completed'];
+
+function normalizeAdventures() {
+  const saved = W.adventure;
+  let stage = ADVENTURE_STAGES.includes(saved?.stage) ? saved.stage : 'available';
+  const wreck = saved?.wreck?.id === ADVENTURE_WRECK_ID && [saved.wreck.x, saved.wreck.y].every(Number.isFinite)
+    ? saved.wreck : null;
+  const place = saved?.treasure?.id && island(saved.treasure.id);
+  const tile = saved?.treasure?.tile;
+  const validTile = [tile?.x, tile?.y].every(value => Number.isInteger(value) && value >= 0 && value <= 6);
+  const treasure = place && !place.port && validTile
+    ? {id: place.id, name: place.name, x: place.x, y: place.y, tile, status: stage === 'completed' ? 'opened' : 'buried'}
+    : null;
+
+  if (stage === 'treasure' && !treasure) stage = 'wreck';
+  if (stage === 'wreck' && !wreck) stage = 'available';
+  W.adventure = {
+    stage, wreck, treasure, reward: ADVENTURE_RULES.reward,
+    acceptedAt: saved?.acceptedAt ?? null, recoveredAt: saved?.recoveredAt ?? null, completedAt: saved?.completedAt ?? null,
+    history: Array.isArray(saved?.history) ? saved.history.filter(event =>
+      ADVENTURE_STAGES.includes(event?.stage) && Number.isFinite(event.time) && typeof event.message === 'string') : []
+  };
+
+  const traffic = W.adventureTraffic;
+  const entries = Array.isArray(traffic?.events) ? traffic.events : [];
+  const events = [];
+  for (const {id} of ADVENTURE_ENCOUNTERS) {
+    const records = entries.filter(event => event?.id === id && [event.x, event.y, event.encounteredAt].every(Number.isFinite));
+    const event = records.find(event => ['traded', 'passed', 'expired'].includes(event.status)) ||
+      records.find(event => event.status === 'active');
+    if (event) events.push(event);
+  }
+  W.adventureTraffic = {distance: Number.isFinite(traffic?.distance) ? Math.max(0, traffic.distance) : 0, events};
+}
+
+function treasureTile() {
+  const treasure = W.adventure.treasure;
+  return treasure && scene === treasure.id ? {...treasure.tile} : null;
+}
+
+function adventureDecision(message = '') {
+  return {allowed: !message, message};
+}
+
+function adventureStartDecision() {
+  if (W.adventure.stage !== 'available') return adventureDecision('Cette aventure a déjà été ouverte.');
+  if (servicePort()?.id !== 'p0') return adventureDecision('Cette rumeur se recueille à Port-Libre.');
+  return adventureDecision();
+}
+
+function wreckDecision() {
+  const {stage, wreck} = W.adventure;
+  if (stage !== 'wreck' || !wreck) return adventureDecision('Aucune épave à fouiller pour cette aventure.');
+  if (scene || W.ship.target) return adventureDecision('Restez à bord et arrêtez le navire pour fouiller l’épave.');
+  if (dist(W.ship, wreck) > ADVENTURE_RULES.wreckRange) {
+    return adventureDecision('Approchez-vous à ' + ADVENTURE_RULES.wreckRange + ' unités de l’épave.');
+  }
+  return adventureDecision();
+}
+
+function treasureDecision() {
+  if (W.adventure.stage !== 'treasure') return adventureDecision('Aucun coffre à ouvrir pour cette aventure.');
+  const tile = treasureTile();
+  if (!tile) return adventureDecision('Débarquez sur l’île indiquée par la carte du trésor.');
+  if (path.length || localPos.x !== tile.x || localPos.y !== tile.y) {
+    return adventureDecision('Rejoignez la case du coffre à pied.');
+  }
+  return adventureDecision();
+}
+
+const COMBAT_RULES = {
+  minDistance: 310,
+  maxDistance: 410,
+  engageRange: 12,
+  minHull: 15,
+  enemyHull: 84,
+  reward: 85,
+  defeatGold: 20,
+  press: {enemyDamage: 28, counterDamage: 14},
+  guard: {enemyDamage: 14, counterDamage: 5}
+};
+
+const COMBAT_TARGET_ID = 'combat:brisants';
+const COMBAT_TARGET_NAME = 'Le Guetteur des Brisants';
+const COMBAT_STAGES = ['available', 'tracking', 'engaged', 'victory', 'retreated', 'defeat'];
+
+function makeCombatTarget({x, y}) {
+  return {id: COMBAT_TARGET_ID, name: COMBAT_TARGET_NAME, x, y, combat: true, port: false};
+}
+
+function normalizeCombat() {
+  const saved = W.combat;
+  let stage = COMBAT_STAGES.includes(saved?.stage) ? saved.stage : 'available';
+  let target = saved?.target?.id === COMBAT_TARGET_ID && [saved.target.x, saved.target.y].every(Number.isFinite)
+    ? makeCombatTarget(saved.target) : null;
+  const started = stage !== 'available' && stage !== 'tracking';
+  const round = started && Number.isSafeInteger(saved?.round) && saved.round > 0 ? saved.round : 0;
+  let enemyHull = started && Number.isFinite(saved?.enemyHull)
+    ? clamp(saved.enemyHull, 0, COMBAT_RULES.enemyHull) : COMBAT_RULES.enemyHull;
+
+  if (stage === 'tracking' && !target) stage = 'available';
+  if (stage === 'engaged') {
+    if (enemyHull === 0) stage = 'victory';
+    else if (W.ship.hp <= COMBAT_RULES.minHull) stage = 'defeat';
+    else if (!target || W.playerScene || W.ship.target || dist(W.ship, target) > COMBAT_RULES.engageRange) stage = 'retreated';
+  }
+  if (stage === 'available') target = null;
+  if (stage === 'victory') enemyHull = 0;
+
+  W.combat = {
+    stage, target, enemyHull, round, reward: COMBAT_RULES.reward,
+    history: Array.isArray(saved?.history) ? saved.history.filter(event =>
+      COMBAT_STAGES.includes(event?.stage) && Number.isFinite(event.time) && typeof event.message === 'string') : []
+  };
+}
+
+function combatDecision(action) {
+  const {stage, target} = W.combat;
+  const decision = (message = '') => ({allowed: !message, message});
+  if (action === 'accept') {
+    if (stage !== 'available') return decision('Le contrat de patrouille a déjà été pris.');
+    return servicePort()?.id === 'p0' ? decision() : decision('Ce contrat se prend à Port-Libre.');
+  }
+  if (action === 'retreat') {
+    return stage === 'engaged' ? decision() : decision('Aucun affrontement en cours.');
+  }
+  if (action !== 'engage' && action !== 'press' && action !== 'guard') {
+    return decision('Cette action de patrouille est inconnue.');
+  }
+  const needed = action === 'engage' ? 'tracking' : 'engaged';
+  if (stage !== needed || !target) return decision('Aucun adversaire disponible pour cette action.');
+  if (scene || W.ship.target) return decision('Restez à bord et arrêtez le navire pour engager la patrouille.');
+  if (dist(W.ship, target) > COMBAT_RULES.engageRange) {
+    return decision('Approchez-vous à ' + COMBAT_RULES.engageRange + ' unités de la patrouille.');
+  }
+  if (W.ship.hp <= COMBAT_RULES.minHull) return decision('Votre coque doit dépasser ' + COMBAT_RULES.minHull + ' %.');
+  return decision();
+}
 
 const UPGRADES={sails:{label:'Voiles',cost:65,wood:3,iron:0,desc:'Vitesse +20 % par niveau'},cargo:{label:'Cale',cost:45,wood:5,iron:0,desc:'Capacité +20 unités par niveau'},quarters:{label:'Quartiers d’équipage',cost:60,wood:4,iron:0,desc:'+2 places de marin par niveau'},lookout:{label:'Vigie',cost:40,wood:3,iron:0,desc:'Portée de découverte +15 unités par niveau'}};
 

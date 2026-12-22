@@ -12,7 +12,8 @@ sauf mention contraire. [État vérifié](PROJECT_STATE.md) · [Démarrage](DEVE
 | Navigateur | `play.html` | État W, Canvas 2D, commandes et réconciliation. Chercher par nom de fonction dans ce grand fichier |
 | API | `server.py`, Handler | Caddy retire `/play` devant `/api/*`. HTTP JSON par interrogation périodique |
 | Calcul | `passage.py:Simulator`, `navigation.cjs` | Processus Node réutilisé sous verrou, une ligne JSON par demande |
-| Règles | `sailing.js`, `crew.js` | Navigation, génération, temps partagés avec le client pour le premier. Ordres serveur pour le second |
+| Règles | `sailing.js`, `crew.js` | Navigation et temps partagés, ordres serveur dans le second |
+| Carte | `atlas.cjs`, `knowledge.py` | Génération et indices privés dans Node, projection par capitaine avant toute réponse joueur |
 | Monde | `ocean.py`, `passage.py` | Marchands et économie, puis trajets, entretien et rattrapage |
 | Diagnostic | `perf-probe.js`, `admin.html` | Mesures locales facultatives. Routes `/admin` et `/admin/state` séparées sous Basic |
 
@@ -35,13 +36,17 @@ sauf mention contraire. [État vérifié](PROJECT_STATE.md) · [Démarrage](DEVE
 
 ### Autorité et continuité
 
-- La position, le cap accepté, la génération, les découvertes et les ordres traités par
-  `perform` sont arbitrés côté serveur. `merge_changes` accepte encore une partie de l'état
-  client, notamment l'or hors ordres, des contrats et des actions de chantier, aventure et combat.
-  Tester le chemin entier, de la création du droit à son règlement.
-- Graine `premiers-vents`, géographie 2, origine `0,0`. `generate` crée les secteurs,
-  `reveal` découvre à portée. Le terrain est partagé, le relevé individuel. Une carte
-  achetée n'est pas un relevé vendable. Les secteurs transmis peuvent inclure des lieux cachés.
+- Le serveur arbitre les caps, les découvertes, les contrats et les ordres de mission,
+  d’aventure et de combat. Les champs privés sont exclus de `merge_changes` avant le
+  rapprochement des modifications locales (par exemple le chantier).
+- L’atlas v2, son origine `0,0` et la graine historique restent inchangés. Dans Node,
+  `generate` crée les secteurs et `reveal` valide la portée. L’état SQLite et son reçu
+  complet restent privés. `captain_view` projette les lieux connus et les seuls points
+  d’objectif autorisés, sans transmettre les autres lieux du secteur. Le terrain local
+  exige un relevé. Un achat ou un indice ne dévoile aucune cellule de brouillard.
+  Les marchands visibles ne divulguent pas d’identifiants de routes vers des ports inconnus.
+  Les positions des autres joueurs gardent le rayon de 160 unités, les détails à terre
+  sont limités à une scène commune.
 - `WorldServer.service_actions` traite environ chaque seconde l'horloge commune
   (4 s par heure de jeu, au plus 900 intervalles par appel), les quatre marchands
   et les trajets. `catch_up` avance par blocs de 60 s au plus et peut les enchaîner au retour.

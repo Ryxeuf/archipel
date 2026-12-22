@@ -12,6 +12,7 @@ Une décision de conception ne démontre ni sa réalisation ni son déploiement.
 | Déploiement actuel du dépôt | Symfony sert la page. Python, SQLite et Node font vivre le monde et réutilisent les règles. Préserver le stockage et séparer le solo. | [Architecture](ARCHITECTURE.md) |
 | Validation et publication | Branche, PR et contrôles obligatoires. Version du jeu inchangée pour cet audit. Les campagnes DevPilot sont suspendues dans les priorités, les acquis et tests sont conservés. | [Consignes](../AGENTS.md), demande du 21 décembre |
 | Routage Codex natif (21 décembre 2026) | Sol/medium par défaut ; sélection explicite du modèle principal, agents de projet seulement pour délégation utile ; aucun orchestrateur ni API additionnelle. | [Audit et politique](AI_ROUTING.md) |
+| Cartographie M2 (22 décembre 2026) | Conserver la géographie v2 en SQLite. Générer et résoudre les indices côté serveur. Projeter les réponses par capitaine, y compris au rejeu. La graine historique déjà diffusée reste une limite. | [MVP-GEO-01](MVP_ROADMAP.md) |
 | Traçabilité | Conserver ateliers et arbitrages, y compris les choix rejetés. Une synthèse courte oriente la reprise sans remplacer les preuves. | [Ateliers](workshops/README.md) |
 
 ## Restent des propositions
