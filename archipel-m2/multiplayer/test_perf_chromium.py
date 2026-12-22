@@ -22,7 +22,37 @@ class QuietHandler(PlayHandler):
         pass
 
 
-def voyage(js,cdp,width,seconds,barrier):
+def quay_stop(js, barrier, width, turn):
+    """Meet at home and alternate seller/buyer without minting goods."""
+    def wait(condition):
+        for _ in range(300):
+            if js("return "+condition):
+                return
+            time.sleep(.1)
+        raise AssertionError(condition)
+    js("setCourse(island('p0'))")
+    wait("!networkBusy&&!retryPacket&&!W.ship.target&&servicePort()?.id==='p0'")
+    js("land();$('playRadio').click();requestCommit()")
+    wait("!$('quay').hidden&&!networkBusy")
+    barrier.wait(timeout=45)
+    gold, wood=js("return [W.ship.gold,W.ship.inv.wood]")
+    selling=(turn%2==1)==(width>600)
+    if selling:
+        js("$('lotGood').value='wood';$('lotQty').value=1;$('lotPrice').value=8;"
+           "$('lotForm').requestSubmit();$('approveDeal').click()")
+    else:
+        wait("$('book').children.length===1")
+        js("$('book').firstChild.click();$('approveDeal').click()")
+    wait("!networkBusy&&W.ship.gold!=="+str(gold))
+    delta=1 if selling else -1
+    assert js("return [W.ship.gold,W.ship.inv.wood]")==[gold+8*delta,wood-delta]
+    barrier.wait(timeout=45)
+    js("$('closeRadio').click();goBack();requestCommit()")
+    wait("!scene&&!networkBusy")
+    print("Quay",turn,width,"PASS",flush=True)
+
+
+def voyage(js,cdp,width,seconds,barrier,social=False):
     """Same course, separation and return, then alternate headings on a shared ocean."""
     cdp("Performance.enable",{})
     def resources():
@@ -72,6 +102,8 @@ def voyage(js,cdp,width,seconds,barrier):
     initial=resources()
     previous=js("return {revision:sharedSession.revision,cells:Object.keys(W.cells).length}")
     for leg in range((seconds+7)//8):
+        if social and leg and leg%8==0:
+            quay_stop(js,barrier,width,leg//8)
         if leg in (2,4,6,7):
             js("resetDeck('"+("chart" if leg in (2,6) else "closed")+"');render();syncChartMode()")
         if leg==4:
@@ -90,6 +122,8 @@ def voyage(js,cdp,width,seconds,barrier):
         else:
             x=-155 if width<600 and leg==2 else 260
             assert js("return setManualBearing({x:clamp("+str(x)+",W.ship.x-210,W.ship.x+210),y:85})")
+        if social:
+            js("$('broadcast').value='Salut "+str(width)+" / "+str(leg)+"';$('transmit').requestSubmit()")
         if leg==5:
             time.sleep(1)
             network(40)
@@ -144,7 +178,7 @@ def voyage(js,cdp,width,seconds,barrier):
     return data['id'],js("return Object.keys(W.seen)")
 
 
-def smoke(world,port,width,height,enabled,benchmark,seconds,barrier):
+def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False,encounters=False):
     base=f"http://127.0.0.1:{port}"
     opener=build_opener(ProxyHandler({}))
     def request(path,data=None,method="POST"):
@@ -182,8 +216,15 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier):
         if enabled:
             js("window.archipelPerf.reset()")
         assert js("return !!document.getElementById('perf-panel')")==enabled
+        if encounters:
+            from test_encounters_chromium import encounter
+            try:
+                return encounter(js,cdp,width,barrier)
+            except Exception:
+                barrier.abort()
+                raise
         if seconds:
-            return voyage(js,cdp,width,seconds,barrier)
+            return voyage(js,cdp,width,seconds,barrier,social)
         if benchmark:
             js("""
                 const water=drawChartWater;
@@ -545,10 +586,18 @@ def main():
     parser.add_argument("--benchmark",action="store_true")
     parser.add_argument("--voyage",type=int,default=0,metavar="SECONDS")
     parser.add_argument("--solo",choices=("desktop","mobile"))
+    parser.add_argument("--social",action="store_true",help="radio each leg and alternate quay trades every 64 s")
+    parser.add_argument("--encounters",action="store_true")
     args=parser.parse_args()
+    if args.social and (args.solo or not args.voyage):
+        parser.error("--social requires a two-player --voyage")
     if args.voyage<0 or (args.voyage and args.benchmark):
         parser.error("choose --benchmark or --voyage with a positive duration")
     sizes=[(1280,800),(390,844)]
+    if args.encounters:
+        if args.benchmark or args.voyage:
+            parser.error("encounters is a separate scenario")
+        sizes.append((960,720))
     if args.solo:
         if not args.voyage:
             parser.error("--solo requires --voyage")
@@ -591,11 +640,23 @@ def main():
                     else:
                         raise TimeoutError("ChromeDriver startup")
                     from concurrent.futures import ThreadPoolExecutor
-                    with ThreadPoolExecutor(max_workers=2) as pool:
+                    with ThreadPoolExecutor(max_workers=len(sizes)) as pool:
                         clients=[pool.submit(smoke,world,port,w,h,args.enabled or args.benchmark or bool(args.voyage),
-                                             args.benchmark,args.voyage,barrier)
+                                             args.benchmark,args.voyage,barrier,args.social,args.encounters)
                                  for w,h in sizes]
+                        if args.encounters:
+                            from concurrent.futures import wait
+                            wait(clients)
+                            for job in clients:
+                                if not isinstance(job.exception(),threading.BrokenBarrierError):
+                                    job.result()
                         ids=[client.result() for client in clients]
+                        if args.encounters:
+                            assert len({key for key,_ in ids})==3
+                            assert [sum(col) for col in zip(*(values for _,values in ids))]==[360,12,54,66,195],ids
+                            assert ids[0][1][:2]==[154,0],ids
+                            assert ids[1][1][0] in (86,103) and ids[2][1][0] in (103,120)
+                            print("Three captains, one sale, conserved resources PASS",ids)
                         if args.voyage:
                             assert len({key for key,_ in ids})==len(sizes)
                             with server.connect(world.database) as db:
