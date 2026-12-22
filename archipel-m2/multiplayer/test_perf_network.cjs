@@ -56,5 +56,26 @@ eval(js+`; (async()=>{
     probe.reset();
     for(const metric of Object.values(probe.report().metrics))assert.equal(metric.count,0);
   }
-  console.log('Network timings PASS',enabled);
+  // A read started before an order must never overwrite that order's newer view.
+  let finish;
+  global.fetch=()=>new Promise(resolve=>{finish=resolve});
+  const pending=samplePassage();
+  const revision=sharedSession.revision;
+  const oldX=W.ship.x;
+  global.fetch=async (url,options)=>{
+    const world=JSON.parse(options.body).world;
+    world.ship.x=oldX+10;
+    return {ok:true,json:async()=>({world,revision:revision+1,hour:W.time,
+      settlement:{book:[]},peers:[{id:2,x:oldX+20,y:85}],messages:[]})};
+  };
+  await publishWorld();
+  const accepted=animation;
+  finish({ok:true,json:async()=>({revision,age:0,x:oldX,y:85,peers:[]})});
+  await pending;
+  assert.equal(animation,accepted);
+  assert.equal(sharedSession.revision,revision+1);
+  assert.equal(W.ship.x,oldX+10);
+  assert.equal(nearbyCaptains[0].id,2);
+  assert.equal(networkBusy||sampling,false);
+  console.log('Network timings and out-of-order positions PASS',enabled);
 })()`).catch(error=>{console.error(error);process.exitCode=1});

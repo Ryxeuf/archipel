@@ -55,7 +55,24 @@ with patch('time.time', return_value=1800000000), tempfile.TemporaryDirectory() 
         assert not db.execute("SELECT 1 FROM passages").fetchone()
         assert not passage.catch_up(db,1,now+12,sim,reconnect=True)
         assert db.execute("SELECT state FROM voyagers WHERE id=1").fetchone()[0] == arrival
-        print("Offline restart and reconnect PASS")
+        # Multiple sectors, then one automatic return across several catch-up steps.
+        now+=12
+        world=arrived
+        for _ in range(10):
+            world=sync(db,sim,world,now,dict(kind="course",x=world["ship"]["x"]+220,y=126))
+            now+=30
+            world=sync(db,sim,world,now)
+            assert world["ship"]["target"] is None
+        assert world["ship"]["x"]>2200
+        home=sync(db,sim,world,now,dict(kind="course",id="p0"))
+        assert home["ship"]["target"]["portId"]=="p0"
+        with db:
+            passage.catch_up(db,1,now+600,sim,reconnect=True)
+        final=json.loads(db.execute("SELECT state FROM voyagers WHERE id=1").fetchone()[0])
+        assert (final["ship"]["x"],final["ship"]["y"],final["ship"]["target"])==(52,85,None)
+        assert set(home["seen"])<=set(final["seen"]) and set(home["cells"])<=set(final["cells"])
+        assert not db.execute("SELECT 1 FROM passages").fetchone()
+        print("Offline restart and long automatic return PASS")
     finally:
         db.close()
         sim.close()
