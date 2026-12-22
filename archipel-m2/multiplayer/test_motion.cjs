@@ -41,3 +41,117 @@ const result=eval(js+`;(()=>{
   })()`);
 console.log(result);
 if(!process.argv[2]&&(result.stalls||!result.capped||!result.stop))process.exitCode=1;
+
+// Exercise the actual frame loop and Canvas coordinates at a fixed clock.
+if(!process.argv[2]){
+  const assert=require('node:assert/strict');
+  const scheduled=[];
+  let timers=0,listeners=0;
+  global.requestAnimationFrame=callback=>scheduled.push(callback);
+  global.setInterval=()=>++timers;
+  global.addEventListener=document.addEventListener=()=>++listeners;
+  eval(js+`;(()=>{
+    let now=1000;
+    Object.defineProperty(performance,'now',{value:()=>now,configurable:true});
+    const startX=W.ship.x,y=W.ship.y;
+    W.ship.target={x:startX+500,y,portId:'p0'};
+    trackPassage(W.ship,now);
+    const speed=navigationSpeed();
+    for(let i=1;i<=12;i++){
+      now+=500;
+      const before=displayedShip();
+      const position=startX+speed*(i*.5-(i%2?.2:0));
+      const sent=JSON.parse(snapshot()),world=structuredClone(sent);
+      world.ship.x=position;
+      applyServerWorld(sent,{world,hour:W.time,settlement:{}});
+      assert.equal(W.ship.x,position);
+      assert.equal(displayedShip().x,before.x);
+      assert.ok(displayedShip(now+500).x>before.x);
+    }
+    const before=displayedShip();
+    const update=structuredClone(W);
+    update.ship.x=before.x+speed*8;
+    applyServerWorld(JSON.parse(snapshot()),{world:update,hour:W.time,settlement:{}});
+    assert.equal(displayedShip().x,W.ship.x,'major authoritative correction');
+    W.ship.target={x:W.ship.x+10,y,portId:'p0'};
+    trackPassage(W.ship,now);
+    now+=10000;
+    assert.equal(displayedShip().x,W.ship.target.x,'never sail past a port');
+    const arrival=structuredClone(W);
+    arrival.ship.x=W.ship.target.x;
+    arrival.ship.target=null;
+    applyServerWorld(JSON.parse(snapshot()),{world:arrival,hour:W.time,settlement:{}});
+    assert.equal(displayedShip(),W.ship);
+    const x=W.ship.x;
+    const original=drawBoat;
+    let boats={};
+    drawBoat=(px,py,color,...args)=>{
+      boats[color]=mapView().worldX(px);
+      original(px,py,color,...args);
+    };
+    const counts=[timers,listeners];
+    const step=ms=>{
+      boats={};
+      now+=ms;
+      assert.equal(scheduled.length,1);
+      scheduled.shift()(now);
+      assert.equal(scheduled.length,1);
+      return boats['#64e5ff'];
+    };
+    const observe=(offset,id=2)=>{receiveCaptains([{id,x:x+offset,y}],now);drawMap()};
+    observe(0);
+    now+=1000;
+    observe(20);
+    const mid=step(500);
+    assert.ok(mid>x && mid<x+20,'peer must move even while observer is stopped');
+    assert.equal(nearbyCaptains[0].x,x+20);
+    observe(20); // repeated checkpoint cannot restart interpolation
+    const end=step(700);
+    assert.equal(end,x+20);
+    now+=430;
+    observe(0);
+    const turn=step(200);
+    assert.ok(turn>x && turn<end);
+    observe(30);
+    assert.ok(Math.abs(step(1)-turn)<.1,'turn from displayed position');
+    assert.equal(step(5000),x+30);
+    boats={};
+    receiveCaptains([],now);
+    drawMap();
+    assert.equal(boats['#64e5ff'],undefined);
+    observe(15);
+    drawMap();
+    assert.equal(boats['#64e5ff'],x+15);
+    observe(vision()+1);
+    boats={};
+    drawMap();
+    assert.equal(boats['#64e5ff'],undefined,'visibility uses actual received coordinates');
+    // The observer sails back into sight of the same (unchanged) sample.
+    W.ship.x+=10;
+    drawMap();
+    const reentered=boats['#64e5ff'];
+    assert.equal(reentered,x+vision()+1);
+    observe(20);
+    assert.ok(Math.abs(boats['#64e5ff']-reentered)<.01,'re-entry loses the visible anchor');
+    W.ship.x=x;
+    const fleet=offset=>{
+      const world=structuredClone(W);
+      world.npcs=[{id:2,x:x+offset,y,name:'Marchand'}];
+      applyServerWorld(JSON.parse(snapshot()),{world,hour:W.time,settlement:{}});
+    };
+    fleet(0);
+    now+=4000;
+    fleet(5);
+    drawMap();
+    step(2000);
+    assert.ok(boats['#d2ded2']>x && boats['#d2ded2']<x+5);
+    assert.equal(W.npcs[0].x,x+5);
+    for(let i=0;i<3600;i++){
+      observe(i%30,100+i);
+      step(1000);
+      assert.ok(captainTracks.size<=1);
+    }
+    assert.deepEqual([timers,listeners],counts);
+    console.log('Reconciliation, remote traffic, visibility and bounded frame loop PASS');
+  })()`);
+}
