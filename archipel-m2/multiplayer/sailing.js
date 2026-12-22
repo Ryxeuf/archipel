@@ -558,6 +558,20 @@ function missionDestination(mission) {
   return mission?.destination ?? null;
 }
 
+function adventureMapMarkers() {
+  const adventure = W.adventure;
+  if (adventure.stage === 'wreck' && adventure.wreck) return [{...adventure.wreck, adventure: 'wreck'}];
+  if (adventure.stage === 'treasure' && adventure.treasure) {
+    const place = island(adventure.treasure.id);
+    if (place && !place.port) return [{...place, adventure: 'treasure'}];
+  }
+  return [];
+}
+
+function adventurePlace(id) {
+  return adventureMapMarkers().find(place => place.id === id) || null;
+}
+
 function missionMapDestinations() {
   const destinations = new Map();
   for (const mission of activeMaritimeMissions()) {

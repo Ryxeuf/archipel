@@ -3566,20 +3566,6 @@ function normalizeAdventures() {
   W.adventureTraffic = {distance: Number.isFinite(traffic?.distance) ? Math.max(0, traffic.distance) : 0, events};
 }
 
-function adventureMapMarkers() {
-  const adventure = W.adventure;
-  if (adventure.stage === 'wreck' && adventure.wreck) return [{...adventure.wreck, adventure: 'wreck'}];
-  if (adventure.stage === 'treasure' && adventure.treasure) {
-    const place = island(adventure.treasure.id);
-    if (place) return [{...place, adventure: 'treasure'}];
-  }
-  return [];
-}
-
-function adventurePlace(id) {
-  return adventureMapMarkers().find(place => place.id === id) || null;
-}
-
 function adventureDestination() {
   return adventureMapMarkers()[0] || null;
 }
