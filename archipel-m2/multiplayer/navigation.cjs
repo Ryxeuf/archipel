@@ -80,7 +80,9 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
       if(id !== null && id !== undefined && typeof id !== 'string') return reject('Identifiants non textuels refusés.');
       let target;
       if(id){
-        const marker=[W.adventure.wreck,W.combat.target,...missionMapDestinations()].find(p=>p&&p.id===id);
+        // Active adventure markers can reveal a destination before the coast is surveyed.
+        const adventure=adventurePlace(id);
+        const marker=adventure||[W.combat.target,...missionMapDestinations()].find(p=>p&&p.id===id);
         const place=starters.find(p=>p.id===id)||marker||island(id);
         if(!place||!Number.isFinite(place.x)||!Number.isFinite(place.y)||(!marker&&id!=='p0'&&!W.seen[id]&&id!==W.contracts?.active?.destination))return reject('Destination inconnue.');
         target={x:place.x,y:place.y};
@@ -88,7 +90,7 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
         const distance=dist(ship,target);
         target.initialDistance = distance;
         if(place.port)target.portId=id;
-        if(place===W.adventure.wreck)target.adventureId=id;
+        if(adventure)target.adventureId=id;
         if(place===W.combat.target)target.combatId=id;
         if(command.route){
           if(!place.port||W.voyage.stops[0]!==id)return reject('Étape inconnue.');
