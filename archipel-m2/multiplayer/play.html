@@ -391,7 +391,30 @@ body[data-mode="play"] #playShell {
 #activityOverviewList strong { color:#f4dfb8; font-size:13px; }
 #activityOverviewList button { flex:none; margin:0; min-height:40px; font-size:12px; }
 /* END maritime-style */
-</style><style>#playPause,#mapResume,#playNew,#enterLab,#importSaveButton{display:none!important}</style></head><body data-mode="play"><noscript>Activez JavaScript pour jouer, puis rechargez cette page.</noscript>
+</style><style>#playPause,#mapResume,#playNew,#enterLab,#importSaveButton{display:none!important}#playRadio { min-height:44px; width:86px; flex:none; padding:4px; color:#95efff; }
+#playRadio.unread { color:#102530; background:#ffdb91; }
+#airwaves { position:absolute; z-index:12; right:10px; top:max(64px,env(safe-area-inset-top));
+  width:min(372px,calc(100% - 20px)); max-height:calc(100% - 132px); overflow:auto;
+  padding:12px; border:1px solid #618589; border-radius:12px; background:#102732fa;
+  box-shadow:0 10px 36px #0007; font-size:14px; overscroll-behavior:contain; }
+#airwaves strong { color:#ffda99; font: bold 18px Georgia,serif; }
+#airwaves small { display:block; line-height:1.4; color:#bdd7d7; }
+#airwaves :is(button,input,select) { min-height:42px; max-width:100%; min-width:0; font-size:14px; }
+#contacts,#transmit,#book { display:flex; flex-wrap:wrap; gap:5px; margin:7px 0; align-items:center; }
+#contacts button[aria-pressed=true] { border-color:#95efff; color:#95efff; }
+#broadcasts { max-height:19dvh; overflow:auto; overflow-wrap:anywhere; background:#091d27; border-radius:6px; }
+#broadcasts div { padding:7px; border-bottom:1px solid #29424b; }
+#broadcasts b { color:#95efff; }
+#broadcasts button { display:block; font-size:12px; }
+#broadcast { flex:1; }
+#quay { border-top:1px solid #44616c; padding-top:10px; margin-top:10px; }
+#lotForm:not([hidden]) { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:6px; margin:9px 0; }
+#lotForm label { min-width:0; font-size:12px; }
+#lotForm :is(select,input) { width:100%; display:block; margin-top:4px; }
+#lotForm button { grid-column:1/-1; }
+#dealSummary { display:block; margin-bottom:6px; }
+#saleFeedback,#radioStatus { color:#ffdb91; }
+</style></head><body data-mode="play"><noscript>Activez JavaScript pour jouer, puis rechargez cette page.</noscript>
 <section id="playShell" aria-label="Archipel">
   <div class="game-top">
     <div class="game-brand">
@@ -399,6 +422,7 @@ body[data-mode="play"] #playShell {
       <span><strong>Archipel</strong><small> L’Éclaireur</small></span>
     </div>
     <div class="game-hud" id="playHud" role="region" aria-label="Informations du navire" tabindex="0"></div>
+    <button id="playRadio" type="button" aria-expanded="false" aria-controls="airwaves">Radio · 0</button>
     <button id="playFullscreen" type="button" aria-label="Plein écran" title="Plein écran" aria-pressed="false">⛶</button>
     <p id="playFeedback" role="status" hidden></p>
     <p id="reconnectStatus" role="status" hidden></p>
@@ -413,6 +437,30 @@ body[data-mode="play"] #playShell {
     <button id="playMenu" type="button" aria-label="Ouvrir le menu du jeu"><span aria-hidden="true">☰</span>Menu</button>
   </nav>
 
+  <aside id="airwaves" hidden aria-label="Radio et échanges">
+    <div class="row"><strong id="myCall"></strong><button id="closeRadio">Fermer ×</button></div>
+    <small>Radio locale · tous les capitaines en vue réciproque, mer et terre. Historique de 5 min.</small>
+    <div id="contacts"></div>
+    <div id="broadcasts" role="log"></div>
+    <form id="transmit"><input id="broadcast" maxlength="200" required aria-label="Message" placeholder="Message local…"><button>Envoyer</button></form>
+    <small id="radioStatus" role="status"></small>
+    <p id="quayHint">Pour échanger, débarquez à Port-Libre, Boisvert ou Rochefer.</p>
+    <section id="quay" hidden>
+      <strong>Échanges au quai</strong>
+      <small>Lot public au port, réservé jusqu’au retrait ou au départ.</small>
+      <form id="lotForm">
+        <label>Cargaison<select id="lotGood"><option value="food">Vivres</option><option value="wood">Bois</option><option value="iron">Fer</option></select></label>
+        <label>Quantité<input type="number" id="lotQty" required min="1" max="99" value="5"></label>
+        <label>Total PO<input type="number" id="lotPrice" required min="1" max="999" value="30"></label>
+        <button>Déposer le lot</button>
+      </form>
+      <div id="book"></div>
+      <div id="dealCheck" hidden><span id="dealSummary"></span>
+        <button id="approveDeal">Confirmer</button><button id="rejectDeal">Refuser</button>
+      </div>
+    </section>
+    <div id="saleFeedback" role="status"></div>
+  </aside>
   <!-- BEGIN maritime-dialogs -->
 <dialog id="missionsDialog" aria-labelledby="missionsTitle">
   <div class="row"><h2 id="missionsTitle">Missions maritimes</h2><button data-close="missionsDialog">Fermer ×</button></div>
@@ -619,13 +667,6 @@ body[data-mode="play"] #playShell {
     </div>
     <a href="/">Accueil</a>
     <p id="connection" role="status">Connexion au monde…</p>
-    <details id="quay" hidden><summary>Échanges au quai</summary>
-      <form id="lotForm"><label>5 vivres · prix en PO <input type="number" id="lotPrice" required min="1" max="999" value="30"></label>
-      <button>Déposer le lot</button></form>
-      <div id="book"></div><p id="saleFeedback" role="status"></p>
-    </details>
-    <details><summary>Radio des capitaines</summary><div id="broadcasts" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
-    <form id="transmit"><input id="broadcast" maxlength="200" required aria-label="Message"><button>Envoyer</button></form></details>
     <p id="playSaveStatus" role="status"></p>
     <div id="playSaveMount"></div>
   </dialog>
@@ -1303,6 +1344,7 @@ let chartCamera = null;
 let chartDrag = null;
 let portRows = [];
 let mapLabels = [];
+const captainHits=[];
 
 function includePoint(bounds, x, y) {
   if (!bounds) return {minX:x, minY:y, maxX:x, maxY:y};
@@ -1566,6 +1608,7 @@ function receiveTraffic(tracks,ships,now,duration){
 }
 function receiveCaptains(peers,now){
   nearbyCaptains=peers;
+  refreshRadio();
   // A one-second server tick is normally observed every two 600 ms polls.
   receiveTraffic(captainTracks,peers,now,1200);
 }
@@ -1682,10 +1725,12 @@ function drawMapCore(frameOnly=false) {
     }
   }
 
+  captainHits.length=0;
   for(const peer of nearbyCaptains){
     const p=visibleTraffic(captainTracks,peer,ship,sight,now);
     if(!p)continue;
     const px=X(p.x),py=Y(p.y);
+    captainHits.push({id:peer.id,x:px,y:py});
     drawBoat(px,py,'#64e5ff',.88);
     mapLabel('Cap. '+peer.id,px,py-35,width,{size:11,color:'#95efff'});
   }
@@ -1917,6 +1962,9 @@ map.addEventListener('click', e => {
   const rect = map.getBoundingClientRect();
   const x = e.clientX - rect.left, y = e.clientY - rect.top;
   const view = mapView();
+  const hit=captainHits.findLast(p=>Math.hypot(p.x-x,p.y-35-y)<=22||
+    (Math.hypot(p.x-x,p.y-y)<=20&&Math.hypot(p.x-view.X(displayedShip().x),p.y-view.Y(displayedShip().y))>12));
+  if(hit&&nearbyCaptains.some(p=>p.id===hit.id)){toggleRadio(true,hit.id);return}
   const target = {x:view.worldX(x), y:view.worldY(y)};
   let nearest = null, best = chartMode === 'global' ? 18 : 24;
   for (const i of chartPoints()) {
@@ -5453,28 +5501,129 @@ function restoreLocalGame() {
 for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(d.id!=='sessionConflict'&&e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<p><b>${hullModel(s).label}</b></p><div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p>${s.inv.planks||s.inv.fasteners?'<p>Planches · '+s.inv.planks+' · Ferrures · '+s.inv.fasteners+'</p>':''}<p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene||W.combat.stage==='engaged'),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if($('tradeBookDialog').open)renderTradeBook();if(uiMode==='play')renderGameHud();else{renderTradeTraffic();$('debug').innerHTML=`<p>Secteurs connus : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
 $('return').onclick=goBack;$('new').onclick=()=>{if(confirm('Créer un nouveau monde et remplacer la sauvegarde locale ?'))init()};$('pause').onclick=()=>{paused=!paused;render()};$('step').onclick=()=>{advanceNavigation(CONFIG.tickMs/1000);tick();if(paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}};$('save').onclick=()=>save();window.addEventListener('beforeunload',saveWhenLeaving);setMode('play');
-let exchangeOrder=null;
-function sendDeal(order){
-  if(staleSession||exchangeOrder||(retryPacket&&JSON.parse(retryPacket).exchange))return;
-  exchangeOrder=order;
-  publishWorld();
+let exchangeOrder=null, proposed=null, reportMessage=null, contact=null;
+let lastContacts='',lastMessages='',lastBook='',lastRead=0;
+let broadcasts=[],muted=[],quayAlert=false,lastOffer=0;
+const muteKey='archipel.muted.'+sharedSession.id;
+try{muted=JSON.parse(localStorage.getItem(muteKey)||'[]').slice(-100)}catch{}
+$('myCall').textContent='Capitaine '+sharedSession.id;
+function toggleRadio(show,id=null){
+  $('airwaves').hidden=!show;
+  $('playRadio').setAttribute('aria-expanded',String(show));
+  contact=id;
+  proposed=null;
+  $('dealCheck').hidden=true;
+  refreshRadio();
+  if(show&&id)$('broadcast').focus({preventScroll:true});
+  if(show)$('broadcasts').scrollTop=$('broadcasts').scrollHeight;
+  if(!show)$('playRadio').focus({preventScroll:true});
 }
+$('playRadio').onclick=()=>toggleRadio($('airwaves').hidden);
+$('closeRadio').onclick=()=>toggleRadio(false);
+$('airwaves').onkeydown=e=>{if(e.key==='Escape')toggleRadio(false)};
+function mute(id){
+  muted=muted.includes(id)?muted.filter(n=>n!==id):[...muted,id].slice(-100);
+  try{localStorage.setItem(muteKey,JSON.stringify(muted))}catch{}
+  refreshRadio();
+}
+function refreshRadio(){
+  const audience=nearbyCaptains.filter(p=>p.radio).map(p=>p.id);
+  if(!nearbyCaptains.some(p=>p.id===contact))contact=null;
+  const messages=broadcasts.filter(m=>m.captain===sharedSession.id||
+      audience.includes(m.captain)&&!muted.includes(m.captain));
+  const open=!$('airwaves').hidden;
+  if(open)quayAlert=false;
+  if(open)lastRead=Math.max(lastRead,messages.at(-1)?.id||0);
+  const unread=messages.filter(m=>m.id>lastRead&&m.captain!==sharedSession.id).length;
+  const label=unread?'Radio • '+unread:quayAlert?'Quai •':'Radio · '+Math.min(99,nearbyCaptains.length);
+  if($('playRadio').textContent!==label){
+    $('playRadio').textContent=label;
+    $('playRadio').classList.toggle('unread',!!unread||quayAlert);
+  }
+  const key=JSON.stringify([nearbyCaptains.map(p=>[p.id,p.radio,p.scene]),contact,muted,scene]);
+  if(key!==lastContacts){
+    lastContacts=key;
+    const contacts=nearbyCaptains.map(p=>{
+      const button=b('Cap. '+p.id+(scene&&scene===p.scene?' · à terre':''),()=>toggleRadio(true,p.id));
+      button.setAttribute('aria-pressed',String(contact===p.id));
+      return button;
+    });
+    if(!contacts.length)contacts.push('Aucun capitaine en vue.');
+    if(contact){
+      contacts.push(b(muted.includes(contact)?'Réécouter':'Masquer',()=>mute(contact)));
+      if(!audience.includes(contact))contacts.push('Hors de portée de sa vigie.');
+    }
+    $('contacts').replaceChildren(...contacts);
+    $('broadcast').placeholder=contact?'À tous · Cap. '+contact+' en vue':'Message local…';
+    $('broadcast').disabled=!audience.length;
+    $('transmit').querySelector('button').disabled=!audience.length;
+  }
+  const stamp=messages.map(m=>m.id).join(',');
+  if(stamp===lastMessages)return;
+  lastMessages=stamp;
+  $('broadcasts').replaceChildren(...messages.map(m=>{
+    const row=document.createElement('div'),author=document.createElement('b');
+    author.textContent='Cap. '+m.captain+' · ';
+    row.append(author,m.body);
+    if(m.captain!==sharedSession.id)row.append(b('Signaler',()=>{
+      reportMessage=m.id;
+      requestCommit();
+    }));
+    return row;
+  }));
+  $('broadcasts').scrollTop=$('broadcasts').scrollHeight;
+}
+function propose(order,summary){
+  proposed=order;
+  $('dealSummary').textContent=summary;
+  $('dealCheck').hidden=false;
+  $('approveDeal').focus();
+}
+$('rejectDeal').onclick=()=>{
+  proposed=null;
+  $('dealCheck').hidden=true;
+  $('saleFeedback').textContent='Aucun échange effectué.';
+};
+$('approveDeal').onclick=()=>{
+  if(!proposed||staleSession||exchangeOrder||(retryPacket&&JSON.parse(retryPacket).exchange))return;
+  exchangeOrder=proposed;
+  proposed=null;
+  $('dealCheck').hidden=true;
+  $('saleFeedback').textContent='Confirmation du quai en attente…';
+  requestCommit();
+};
+const describeLot=item=>item.qty+' '+NAMES[item.good].toLowerCase()+' · '+item.price+' PO';
 $('lotForm').onsubmit=event=>{
   event.preventDefault();
-  sendDeal({action:'list',price:Number($('lotPrice').value)});
+  const order={action:'list',good:$('lotGood').value,qty:Number($('lotQty').value),price:Number($('lotPrice').value)};
+  propose(order,'Déposer '+describeLot(order)+' ?');
 };
 function receiveDeal(deal){
-
-  $('quay').hidden=!['p0','p1','p2'].includes(scene);
-  $('lotForm').hidden=deal.book.some(item=>item.seller===sharedSession.id);
-  $('book').replaceChildren(...deal.book.map(item=>{
-    if(item.seller===sharedSession.id)return b('Retirer mon lot · '+item.price+' PO',()=>sendDeal({action:'cancel'}));
-    return b('Cap. '+item.seller+' · Acheter 5 vivres pour '+item.price+' PO',()=>sendDeal({action:'buy',id:item.id}));
-  }));
-  if(deal.notice)$('saleFeedback').textContent=deal.notice;
-  if(deal.gold||deal.food){
-    $('saleFeedback').textContent='Variation : '+deal.gold+' PO · '+deal.food+' vivres';
-    render();
+  const atQuay=['p0','p1','p2'].includes(scene);
+  $('quay').hidden=!atQuay;
+  $('quayHint').hidden=atQuay;
+  const stamp=JSON.stringify([scene,deal.book]);
+  if(stamp!==lastBook){
+    lastBook=stamp;
+    if(!atQuay||proposed?.id&&!deal.book.some(item=>item.id===proposed.id)){
+      if(proposed)$('saleFeedback').textContent='Offre indisponible.';
+      proposed=null;
+      $('dealCheck').hidden=true;
+    }
+    $('lotForm').hidden=deal.book.some(item=>item.seller===sharedSession.id);
+    $('book').replaceChildren(...deal.book.map(item=>{
+      const own=item.seller===sharedSession.id;
+      const title=(own?'Retirer mon lot':'Cap. '+item.seller+' · Acheter')+' · '+describeLot(item);
+      return b(title,()=>propose({action:own?'cancel':'buy',id:item.id},title+' ?'));
+    }));
+  }
+  const latest=deal.book.filter(item=>item.seller!==sharedSession.id).at(-1)?.id||0;
+  if($('airwaves').hidden&&(latest>lastOffer||deal.gold>0))quayAlert=true;
+  lastOffer=Math.max(lastOffer,latest);
+  if(deal.notice){
+    const changes=Object.entries(deal.changes||{}).map(([key,n])=>
+      (n>0?'+':'')+n+' '+NAMES[key].toLowerCase());
+    $('saleFeedback').textContent=[deal.notice,...changes].join(' · ');
   }
 }
 const crewQueue=[];
@@ -5518,7 +5667,7 @@ function pollGame(){
   if(away){resumePassage();return}
   if(networkBusy||staleSession)return;
   if(W.ship.target&&confirmedTarget===W.ship.target&&!scene&&!retryPacket&&!helm&&
-     !crewQueue.length&&!exchangeOrder&&!radioText&&performance.now()-lastFull<4500&&
+     !crewQueue.length&&!exchangeOrder&&!radioText&&!reportMessage&&performance.now()-lastFull<4500&&
      dist(displayedShip(),W.ship.target)>navigationSpeed()*.65){
     samplePassage();return;
   }
@@ -5606,7 +5755,7 @@ function applyServerWorldCore(sent,result,replaying){
     if(!knownCells[key])indexChartCell(...key.split(',').map(Number));
   }
   if(result.notice)showCourseNotice(result.notice);
-  if(result.crewUpdated||arrived||changedHour||changedContract||result.settlement.gold||result.settlement.food)render();
+  if(result.crewUpdated||arrived||changedHour||changedContract||result.settlement.gold||result.settlement.food||Object.keys(result.settlement.changes||{}).length)render();
   else if($('marketDialog').open)refreshServices();
   if(arrived)save(false);
 }
@@ -5643,6 +5792,9 @@ function stopStaleSession(){
   crewQueue.length=0;
   helm=null;
   radioText='';
+  reportMessage=null;
+  proposed=null;
+  $('dealCheck').hidden=true;
   exchangeOrder=null;
   animation=null;
   pendingStop=null;
@@ -5659,6 +5811,8 @@ $('takeOverSession').onclick=async()=>{
     if(!reply.ok)throw Error('HTTP '+reply.status);
     const boot=await reply.json();
     if(!boot.state||boot.id!==sharedSession.id)throw Error('Capitaine indisponible');
+    quayCargo=null;
+    broadcasts=[];
     receiveCaptains([],performance.now());
     merchantTracks.clear();
     loadWorld(boot.state);
@@ -5691,9 +5845,10 @@ async function publishWorld(){
     if(!retryPacket){
       retryPacket=JSON.stringify({order:crypto.getRandomValues(new Uint32Array(4)).join("-"),revision:sharedSession.revision,
         detached:document.hidden,helm,crewOrders:crewQueue.splice(0,32),
-        fogDelta:true,world:JSON.parse(snapshot(true)),message:radioText,exchange:exchangeOrder,space:canStow("food",5)});
+        fogDelta:true,world:JSON.parse(snapshot(true)),message:radioText,report:reportMessage||undefined,exchange:exchangeOrder});
       helm=null;
       radioText='';
+      reportMessage=null;
       exchangeOrder=null;
     }
     const sentAt=performance.now();
@@ -5712,14 +5867,17 @@ async function publishWorld(){
     retryPacket=null;
     for(const market of result.market||[])receiveMarket(market);
     for(const contract of result.contracts||[])receiveContract(contract);
-    receiveCaptains(result.peers,performance.now());
+    const previousLot=quayCargo;
+    quayCargo=result.settlement.book?.find(item=>item.seller===sharedSession.id)||null;
     applyServerWorld(sent,result,replaying);
+    if(previousLot?.id!==quayCargo?.id&&uiMode==='play')renderGameHud();
+    broadcasts=result.messages;
     lastFull=performance.now();
     netMs=Math.round(lastFull-sentAt);
     receiveDeal(result.settlement);
+    receiveCaptains(result.peers,performance.now());
 
-
-    $('broadcasts').textContent=result.messages.map(m=>'Cap. '+m.captain+' · '+m.body).join('\n');
+    if(result.radioNotice)$('radioStatus').textContent=result.radioNotice;
     status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue · M2.2.4c · '+Math.round(performance.now()-sentAt)+' ms';
     if(!W.ship.target||scene)drawMap();
     if(scene)drawLocal();
@@ -5756,6 +5914,7 @@ $('transmit').onsubmit=event=>{
   event.preventDefault();
   if(staleSession||radioText)return;
   radioText=$('broadcast').value.trim();
+  if(!radioText)return;
   $('broadcast').value='';
   publishWorld();
 };

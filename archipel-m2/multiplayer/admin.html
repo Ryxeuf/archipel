@@ -38,7 +38,7 @@ button{color:#f9ecd4;background:transparent;border:1px solid #61797d;border-radi
 <div class="scroll"><table><thead><tr><th>Session</th><th>Présence</th><th>Position</th><th>Destination</th><th>Marins</th><th>Vivres</th><th>Soldes dues</th></tr></thead><tbody id="players"></tbody></table></div></article>
 <article><h2>Flotte marchande</h2><div class="scroll"><table><thead><tr><th>Navire</th><th>Cap ou quai</th><th>Cargaison</th><th>Or</th></tr></thead><tbody id="fleet"></tbody></table></div></article>
 <article><h2>Stocks des ports</h2><div class="scroll"><table><thead><tr><th>Port</th><th>Vivres</th><th>Bois</th><th>Fer</th></tr></thead><tbody id="markets"></tbody></table></div></article>
-</div></main>
+</div><article><h2>Radio · messages récents</h2><div id="moderation"></div></article></main>
 <script>
 const byId=id=>document.getElementById(id);
 const goods={food:'vivres',wood:'bois',iron:'fer'};
@@ -99,6 +99,20 @@ async function refresh(){
     fill('players',data.captains.map(p=>['#'+p.id,p.online?'En ligne':'Absent',point(p),p.target?name(p.target.portId)||point(p.target):p.shore?'À terre':'À l’arrêt',p.crew,p.food,p.debt+' PO']));
     fill('fleet',data.ships.map(p=>[p.name,(p.target?'→ ':'')+name(p.target||p.at),p.qty?p.qty+' '+goods[p.goods]:'Vide',p.gold]));
     fill('markets',Object.entries(data.stocks).map(([id,s])=>[name(id),s.food,s.wood,s.iron]));
+    byId('moderation').replaceChildren(...data.messages.map(m=>{
+      const row=document.createElement('p'),remove=document.createElement('button');
+      row.style.overflowWrap='anywhere';
+      row.textContent=(m.reported?'Signalé · ':'')+'Cap. '+m.captain+' · '+m.body+' ';
+      remove.textContent='Retirer';
+      remove.onclick=async()=>{
+        const result=await fetch('/admin/state',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({remove:m.id})});
+        if(result.ok)row.remove();
+        else byId('status').textContent='Retrait refusé';
+      };
+      row.append(remove);
+      return row;
+    }));
     draw(data);
     byId('status').className='';
     byId('status').textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR');
