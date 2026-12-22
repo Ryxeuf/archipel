@@ -56,5 +56,59 @@ eval(js+`; (async()=>{
     probe.reset();
     for(const metric of Object.values(probe.report().metrics))assert.equal(metric.count,0);
   }
-  console.log('Network timings PASS',enabled);
+  // A read started before an order must never overwrite that order's newer view.
+  let finish;
+  global.fetch=()=>new Promise(resolve=>{finish=resolve});
+  const pending=samplePassage();
+  const revision=sharedSession.revision;
+  const oldX=W.ship.x;
+  global.fetch=async (url,options)=>{
+    const world=JSON.parse(options.body).world;
+    world.ship.x=oldX+10;
+    return {ok:true,json:async()=>({world,revision:revision+1,hour:W.time,
+      settlement:{book:[]},peers:[{id:2,x:oldX+20,y:85}],messages:[]})};
+  };
+  await publishWorld();
+  const accepted=animation;
+  finish({ok:true,json:async()=>({revision,age:0,x:oldX,y:85,peers:[]})});
+  await pending;
+  assert.equal(animation,accepted);
+  assert.equal(sharedSession.revision,revision+1);
+  assert.equal(W.ship.x,oldX+10);
+  assert.equal(nearbyCaptains[0].id,2);
+  assert.equal(networkBusy||sampling,false);
+  // A stale full receipt must not replace the current revision, even on a retry.
+  await publishWorld();
+  assert.ok(retryPacket);
+  assert.equal(nearbyCaptains[0].id,2);
+  assert.equal(sharedSession.revision,revision+1);
+  assert.equal(animation,accepted);
+  const packet=retryPacket;
+  global.fetch=async (url,options)=>{
+    assert.equal(options.body,packet);
+    const world=JSON.parse(packet).world;
+    return {ok:true,json:async()=>({world,revision:revision+2,hour:W.time,
+      settlement:{book:[]},peers:[],messages:[]})};
+  };
+  await publishWorld();
+  assert.equal(retryPacket,null);
+  assert.equal(sharedSession.revision,revision+2);
+  assert.equal(nearbyCaptains.length,0);
+  // A lost response can return an old but valid receipt on retry. Do not
+  // jump back to its checkpoint while waiting for the next live sample.
+  W.ship.target={x:W.ship.x+210,y:W.ship.y,manual:true};
+  trackPassage(W.ship,time);
+  global.fetch=async()=>{throw Error('response lost')};
+  await publishWorld();
+  time+=3000;
+  const progressed=displayedShip().x;
+  global.fetch=async(url,options)=>{
+    const world=JSON.parse(options.body).world;
+    return {ok:true,json:async()=>({world,revision:revision+3,hour:W.time,
+      settlement:{book:[]},peers:[],messages:[]})};
+  };
+  await publishWorld();
+  assert.ok(progressed>W.ship.x+30);
+  assert.equal(displayedShip().x,progressed,'old receipt rewound the ship');
+  console.log('Network timings, stale receipts and out-of-order positions PASS',enabled);
 })()`).catch(error=>{console.error(error);process.exitCode=1});

@@ -1542,6 +1542,61 @@ function drawAdventureMarker(x,y,kind,known) {
   ctx.restore();
 }
 
+// Presentation only. Keep at most one segment per ship in the latest public
+// response. Repeated samples of a server tick must not restart that segment.
+const captainTracks=new Map(),merchantTracks=new Map();
+let trafficMoving=false;
+function onTrack(track,now){
+  if(now>=track.end)return track.to;
+  const f=clamp((now-track.start)/(track.end-track.start),0,1);
+  return {x:track.from.x+(track.to.x-track.from.x)*f,y:track.from.y+(track.to.y-track.from.y)*f};
+}
+function receiveTraffic(tracks,ships,now,duration){
+  const present=new Set();
+  for(const ship of ships){
+    present.add(ship.id);
+    let previous=tracks.get(ship.id);
+    if(previous?.hiddenAt!==undefined && now-previous.hiddenAt>600)previous=null;
+    if(previous && previous.to.x===ship.x && previous.to.y===ship.y)continue;
+    const to={x:ship.x,y:ship.y};
+    const from=previous?onTrack(previous,now):to;
+    tracks.set(ship.id,{from,to,start:now,end:previous?now+duration:now});
+  }
+  for(const id of tracks.keys())if(!present.has(id))tracks.delete(id);
+}
+function receiveCaptains(peers,now){
+  nearbyCaptains=peers;
+  // A one-second server tick is normally observed every two 600 ms polls.
+  receiveTraffic(captainTracks,peers,now,1200);
+}
+function visibleTraffic(tracks,ship,observer,sight,now){
+  let track=tracks.get(ship.id);
+  const range=dist(ship,observer);
+  if(range>sight){
+    // A stale checkpoint can leave sight one frame before the next poll.
+    // Hide immediately. Only the last drawn point may bridge this brief gap.
+    if(track?.shown)tracks.set(ship.id,{to:track.shown,end:now,hiddenAt:now});
+    else if(track?.hiddenAt===undefined || now-track.hiddenAt>600)tracks.delete(ship.id);
+    return null;
+  }
+  if(!track||track.hiddenAt!==undefined){
+    track={to:{x:ship.x,y:ship.y},end:now};
+    tracks.set(ship.id,track);
+  }
+  let position=onTrack(track,now);
+  if(now<track.end){
+    trafficMoving=true;
+    // Keep the segment inside the sight disk as the observer moves.
+    const radius=dist(position,observer);
+    if(radius>sight){
+      const f=(sight-range)/(radius-range);
+      position={x:ship.x+(position.x-ship.x)*f,y:ship.y+(position.y-ship.y)*f};
+    }
+  }
+  track.shown=position;
+  return position;
+}
+
 let mapCache=null;
 function drawMap(frameOnly=false) {
   if (!perfProbe) {
@@ -1615,19 +1670,22 @@ function drawMapCore(frameOnly=false) {
     mapLabels.push({...bounds,island:i});
   }
 
+  trafficMoving=false;
   if (!global) {
     const encounter=activeEncounter();
     if(encounter)drawBoat(X(encounter.x),Y(encounter.y),'#f4af83',.72);
     for (const n of mapCache.traffic) {
-      if (dist(n, ship) > sight) continue;
-      drawBoat(X(n.x), Y(n.y), typeof n.id==='number'?'#d2ded2':'#91d2c8',.85);
-      if (dist(n, ship) > 5) mapLabel(n.name, X(n.x), Y(n.y) - 16, width, {size:10});
+      const p=visibleTraffic(merchantTracks,n,ship,sight,now);
+      if(!p)continue;
+      drawBoat(X(p.x), Y(p.y), typeof n.id==='number'?'#d2ded2':'#91d2c8',.85);
+      if (dist(n, ship) > 5) mapLabel(n.name, X(p.x), Y(p.y) - 16, width, {size:10});
     }
   }
 
   for(const peer of nearbyCaptains){
-    if(dist(peer,ship)>sight)continue;
-    const px=X(peer.x),py=Y(peer.y);
+    const p=visibleTraffic(captainTracks,peer,ship,sight,now);
+    if(!p)continue;
+    const px=X(p.x),py=Y(p.y);
     drawBoat(px,py,'#64e5ff',.88);
     mapLabel('Cap. '+peer.id,px,py-35,width,{size:11,color:'#95efff'});
   }
@@ -5451,7 +5509,7 @@ async function samplePassage(){
     if(data.revision!==sharedSession.revision||data.age===null||data.age>2.5){
       requestCommit();return;
     }
-    nearbyCaptains=data.peers;
+    receiveCaptains(data.peers,now);
     netMs=Math.round(now-start);
     const remaining=dist(data,target);
     const dt=data.age+Math.min(.5,netMs/2000);
@@ -5477,7 +5535,10 @@ function trackPassage(before,now,reference=W.ship){
   const ship=W.ship,t=ship.target;
   if(!t||scene||W.combat.stage==='engaged'){animation=null;return}
   // Correct progress along the course without reversing when a packet is late.
-  const distance=dist(before,t),speed=navigationSpeed();
+  const speed=navigationSpeed();
+  // A large discontinuity cannot be reconciled by small speed adjustments.
+  if(!helm && dist(before,reference)>speed*1.5)before=reference;
+  const distance=dist(before,t);
   const error=distance-dist(reference,t);
   const correction=clamp(error/1.2,-speed*.20,speed*.25);
   animation={start:now,x:before.x,y:before.y,tx:t.x,ty:t.y,
@@ -5508,14 +5569,14 @@ function reconcile(sent,current,accepted){
   }
   return current;
 }
-function applyServerWorld(sent,result){
-  if(!perfProbe)return applyServerWorldCore(sent,result);
+function applyServerWorld(sent,result,replaying=false){
+  if(!perfProbe)return applyServerWorldCore(sent,result,replaying);
   const t=performance.now();
-  const out=applyServerWorldCore(sent,result);
+  const out=applyServerWorldCore(sent,result,replaying);
   perfProbe.record('apply_snapshot_ms',performance.now()-t);
   return out;
 }
-function applyServerWorldCore(sent,result){
+function applyServerWorldCore(sent,result,replaying){
   const before=displayedShip();
   const arrived=!!W.ship.target&&!result.world.ship.target&&!helm;
   const changedHour=W.time!==result.hour;
@@ -5539,7 +5600,14 @@ function applyServerWorldCore(sent,result){
   W.time=result.hour;
   if(!helm)pendingStop=null;
   confirmedTarget=helm?null:target;
-  trackPassage(before,performance.now());
+  const now=performance.now();
+  // NPCs advance on the four-second ocean clock, sampled by full snapshots.
+  receiveTraffic(merchantTracks,maritimeTraffic(),now,CONFIG.tickMs);
+  // An idempotent retry may acknowledge a checkpoint from before the outage.
+  // Keep the visual course until the next live sample, but apply stops and arrivals.
+  const behind=replaying && target && target.x===before.target?.x && target.y===before.target?.y &&
+    dist(W.ship,target)>dist(before,target);
+  trackPassage(before,now,behind?before:W.ship);
   if(!result.newCells)for(const key of Object.keys(W.cells)){
     if(!knownCells[key])indexChartCell(...key.split(',').map(Number));
   }
@@ -5597,6 +5665,8 @@ $('takeOverSession').onclick=async()=>{
     if(!reply.ok)throw Error('HTTP '+reply.status);
     const boot=await reply.json();
     if(!boot.state||boot.id!==sharedSession.id)throw Error('Capitaine indisponible');
+    receiveCaptains([],performance.now());
+    merchantTracks.clear();
     loadWorld(boot.state);
     sharedSession.revision=boot.revision;
     confirmedTarget=W.ship.target;
@@ -5642,18 +5712,19 @@ async function publishWorld(){
     if(!reply.ok)throw Error('HTTP '+reply.status);
     const result=await reply.json();
     if(perfProbe) perfProbe.record('sync_ms',performance.now()-sentAt);
+    if(result.revision!==sharedSession.revision+1)throw Error('Révision inattendue');
     sharedSession.revision=result.revision;
     const sent=JSON.parse(retryPacket).world;
     retryPacket=null;
     for(const market of result.market||[])receiveMarket(market);
     for(const contract of result.contracts||[])receiveContract(contract);
-    applyServerWorld(sent,result);
+    receiveCaptains(result.peers,performance.now());
+    applyServerWorld(sent,result,replaying);
     lastFull=performance.now();
     netMs=Math.round(lastFull-sentAt);
     receiveDeal(result.settlement);
 
 
-    nearbyCaptains=result.peers;
     $('broadcasts').textContent=result.messages.map(m=>'Cap. '+m.captain+' · '+m.body).join('\n');
     status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue · M2.2.4c · '+Math.round(performance.now()-sentAt)+' ms';
     if(!W.ship.target||scene)drawMap();
@@ -5773,6 +5844,7 @@ function frame(now) {
   lastFrame=now;
   if (!away) {
     const moving = !!W.ship.target && !scene;
+    if(!moving&&trafficMoving&&chartVisible())drawMap(true);
     if(!moving||!chartVisible()){hudStart=now;hudFrames=0;hudFPS=0}
     else {
       if(now-hudStart>=1000){

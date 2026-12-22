@@ -22,7 +22,129 @@ class QuietHandler(PlayHandler):
         pass
 
 
-def smoke(world,port,width,height,enabled,benchmark):
+def voyage(js,cdp,width,seconds,barrier):
+    """Same course, separation and return, then alternate headings on a shared ocean."""
+    cdp("Performance.enable",{})
+    def resources():
+        metrics=cdp("Performance.getMetrics",{})["metrics"]
+        return {m["name"]:m["value"] for m in metrics if m["name"] in
+                ("TaskDuration","JSHeapUsedSize","JSEventListeners","Nodes","LayoutCount")}
+    def network(delay=0,offline=False):
+        cdp("Network.emulateNetworkConditions",dict(offline=offline,latency=delay,
+            downloadThroughput=-1,uploadThroughput=-1))
+    js("""
+        window.errors=[];
+        addEventListener('error',e=>errors.push(e.message));
+        addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+        window.samples={};
+        const record=perfProbe.record;
+        perfProbe.record=(key,value)=>{
+            (samples[key]??=[]).push(value);
+            record(key,value);
+        };
+        new PerformanceObserver(list=>{
+            for(const task of list.getEntries())(samples.long??=[]).push(task.duration);
+        }).observe({type:'longtask'});
+        const track=trackPassage, draw=drawBoat, view=mapView, send=fetch;
+        let camera,previous;
+        mapView=(...args)=>camera=view(...args);
+        drawBoat=(x,y,color,...args)=>{
+            if(color==='#64e5ff'){
+                const p={x:camera.worldX(x),y:camera.worldY(y),time:performance.now()};
+                if(previous && p.time-previous.time<100)
+                    (samples.peerStep??=[]).push(dist(p,previous));
+                previous=p;
+            }
+            return draw(x,y,color,...args);
+        };
+        trackPassage=(before,now,reference=W.ship)=>{
+            if(W.ship.target)(samples.error??=[]).push(dist(before,reference));
+            return track(before,now,reference);
+        };
+        window.fetch=(url,options)=>{
+            samples.sent=(samples.sent||0)+new Blob([options?.body||'']).size;
+            return send(url,options);
+        };
+        performance.clearResourceTimings();
+    """)
+    barrier.wait(timeout=30)
+    start=time.monotonic()
+    initial=resources()
+    previous=js("return {revision:sharedSession.revision,cells:Object.keys(W.cells).length}")
+    for leg in range((seconds+7)//8):
+        if leg in (2,4,6,7):
+            js("resetDeck('"+("chart" if leg in (2,6) else "closed")+"');render();syncChartMode()")
+        if leg==4:
+            network(180)
+        if leg==5:
+            network(420)
+        if leg==6:
+            network()
+        # First go east together, then split up and return by automatic course.
+        if leg>=8 and leg%8 in (1,2):
+            assert js("return setManualBearing({x:W.ship.x+200,y:85})")
+        elif leg>=8 and leg%8 in (4,5):
+            pass  # Stay on automatic course from leg 3.
+        elif leg%2:
+            assert js("return setCourse(island('p0'))")
+        else:
+            x=-155 if width<600 and leg==2 else 260
+            assert js("return setManualBearing({x:clamp("+str(x)+",W.ship.x-210,W.ship.x+210),y:85})")
+        if leg==5:
+            time.sleep(1)
+            network(40)
+            time.sleep(1)
+            network(offline=True)
+            time.sleep(2)
+            network(240)
+        elapsed=min(seconds,(leg+1)*8)
+        time.sleep(max(0,start+elapsed-time.monotonic()))
+        if elapsed%64 and elapsed!=seconds:
+            continue
+        data=js("""
+            const entries=performance.getEntriesByType('resource').filter(e=>e.name.includes('/api/'));
+            const out={id:sharedSession.id,revision:sharedSession.revision,errors,
+                x:W.ship.x,visual:displayedShip().x,seen:Object.keys(W.seen).length,
+                cells:Object.keys(W.cells).length,received:entries.reduce((a,e)=>a+e.encodedBodySize,0),
+                sent:samples.sent,requests:entries.length};
+            if(samples.peerStep){
+                samples.moving=samples.peerStep.filter(v=>v>1e-6);
+                out.jumps=samples.moving.filter(v=>v>4).length;
+            }
+            for(const [key,values] of Object.entries(samples)){
+                if(!Array.isArray(values)||!values.length)continue;
+                values.sort((a,b)=>a-b);
+                const q=p=>values[Math.ceil(p*values.length)-1];
+                out[key]=[values.length,values.reduce((a,b)=>a+b,0)/values.length,q(.5),q(.95),q(.99),q(1)];
+            }
+            window.samples={};
+            performance.clearResourceTimings();
+            return out;
+        """)
+        end=resources()
+        cdp("HeapProfiler.collectGarbage",{})
+        print(json.dumps(dict(width=width,seconds=elapsed,initial=initial,end=end,
+                              retained=resources(),**data)),flush=True)
+        assert not data['errors'] and data['cells']>=previous['cells'], data
+        if elapsed-previous.get("seconds",0)>=8:
+            assert data['revision']>previous['revision'] and data.get('frame_ms'), data
+        if elapsed<=64 and elapsed>=8:
+            assert data['cells']>previous['cells'] and data.get('positions_ms'), data
+            if barrier.parties==2:
+                assert data.get('moving'), data
+        previous=dict(data,seconds=elapsed)
+    network()
+    js("setCourse(island('p0'))")
+    for _ in range(400):
+        if js("return !networkBusy && !retryPacket && !W.ship.target && servicePort()?.id==='p0'"):
+            break
+        time.sleep(.1)
+    else:
+        raise AssertionError('automatic return')
+    return data['id'],js("return Object.keys(W.seen)")
+
+
+def smoke(world,port,width,height,enabled,benchmark,seconds,barrier):
     base=f"http://127.0.0.1:{port}"
     opener=build_opener(ProxyHandler({}))
     def request(path,data=None,method="POST"):
@@ -41,7 +163,7 @@ def smoke(world,port,width,height,enabled,benchmark):
     def js(script):
         return request(sid+"/execute/sync",dict(script=script,args=[]))
     def cdp(cmd,params):
-        request(sid+"/goog/cdp/execute",dict(cmd=cmd,params=params))
+        return request(sid+"/goog/cdp/execute",dict(cmd=cmd,params=params))
     try:
         cdp("Emulation.setDeviceMetricsOverride",dict(width=width,height=height,
             deviceScaleFactor=1,mobile=width<600))
@@ -60,6 +182,8 @@ def smoke(world,port,width,height,enabled,benchmark):
         if enabled:
             js("window.archipelPerf.reset()")
         assert js("return !!document.getElementById('perf-panel')")==enabled
+        if seconds:
+            return voyage(js,cdp,width,seconds,barrier)
         if benchmark:
             js("""
                 const water=drawChartWater;
@@ -378,6 +502,18 @@ def smoke(world,port,width,height,enabled,benchmark):
         # Exercise the actual browser commands and the filtered reload, on both screens.
         js("$('mapHome').click()")
         wait_for("return !networkBusy && servicePort()?.id==='p0'", attempts=300)
+        if width<600:
+            cdp("Emulation.setTouchEmulationEnabled",dict(enabled=True))
+            point=js("""
+                const rect=map.getBoundingClientRect();
+                return {x:rect.left+.2*rect.width,y:rect.top+.2*rect.height};
+            """)
+            cdp("Input.dispatchTouchEvent",dict(type="touchStart",touchPoints=[point]))
+            cdp("Input.dispatchTouchEvent",dict(type="touchEnd",touchPoints=[]))
+            wait_for("return !networkBusy && !retryPacket && W.ship.target?.manual && displayedShip().x<52")
+            js("$('mapHome').click()")
+            wait_for("return !networkBusy && !retryPacket && servicePort()?.id==='p0' && !W.ship.target")
+            print("Emulated touch steering and home PASS",flush=True)
         js("$('openAdventures').click();$('adventureStart').click()")
         wait_for("return !networkBusy && adventureDestination()?.adventure==='wreck'")
         js("""
@@ -407,10 +543,34 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--enabled",action="store_true")
     parser.add_argument("--benchmark",action="store_true")
+    parser.add_argument("--voyage",type=int,default=0,metavar="SECONDS")
+    parser.add_argument("--solo",choices=("desktop","mobile"))
     args=parser.parse_args()
+    if args.voyage<0 or (args.voyage and args.benchmark):
+        parser.error("choose --benchmark or --voyage with a positive duration")
+    sizes=[(1280,800),(390,844)]
+    if args.solo:
+        if not args.voyage:
+            parser.error("--solo requires --voyage")
+        sizes=[sizes[0 if args.solo=="desktop" else 1]]
+    barrier=threading.Barrier(len(sizes))
     with tempfile.TemporaryDirectory() as tmp:
         world=server.make_server(("127.0.0.1",0),str(Path(tmp)/"world.sqlite"))
         world.RequestHandlerClass=QuietHandler
+        if args.voyage:
+            advance=world.simulator.advance
+            simulation=[]
+            expanding=[]
+            def timed(state,seconds,*params,**options):
+                start=time.perf_counter()
+                result=advance(state,seconds,*params,**options)
+                ms=(time.perf_counter()-start)*1000
+                if seconds:
+                    simulation.append(ms)
+                if len(result.get('world',{}).get('chunks',{}))>len(state.get('chunks',{})):
+                    expanding.append(ms)
+                return result
+            world.simulator.advance=timed
         thread=threading.Thread(target=world.serve_forever,daemon=True)
         thread.start()
         try:
@@ -432,10 +592,22 @@ def main():
                         raise TimeoutError("ChromeDriver startup")
                     from concurrent.futures import ThreadPoolExecutor
                     with ThreadPoolExecutor(max_workers=2) as pool:
-                        clients=[pool.submit(smoke,world,port,w,h,args.enabled or args.benchmark,args.benchmark)
-                                 for w,h in ((1280,800),(390,844))]
-                        for client in clients:
-                            client.result()
+                        clients=[pool.submit(smoke,world,port,w,h,args.enabled or args.benchmark or bool(args.voyage),
+                                             args.benchmark,args.voyage,barrier)
+                                 for w,h in sizes]
+                        ids=[client.result() for client in clients]
+                        if args.voyage:
+                            assert len({key for key,_ in ids})==len(sizes)
+                            with server.connect(world.database) as db:
+                                for key,seen in ids:
+                                    state=json.loads(db.execute("SELECT state FROM voyagers WHERE id=?",(key,)).fetchone()[0])
+                                    assert set(seen)<=state["seen"].keys()
+                                    assert not state["ship"]["target"] and (state["ship"]["x"],state["ship"]["y"])==(52,85)
+                            for name,values in (("simulation",simulation),("with_new_sector",expanding)):
+                                if values:
+                                    values.sort()
+                                    print(json.dumps({name:[len(values),sum(values)/len(values),
+                                          values[len(values)//2],values[int(.95*len(values))],values[-1]]}))
                 finally:
                     driver.terminate()
         finally:
