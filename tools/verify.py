@@ -53,7 +53,7 @@ def multiplayer(suite):
     if suite == 'e2e':
         if not shutil.which('chromedriver'):
             raise SystemExit('Missing chromedriver in PATH. Install a driver matching Chrome or Chromium.')
-        for options in ([], ['--enabled'], ['--voyage', '8']):
+        for options in ([], ['--enabled'], ['--voyage', '8'], ['--encounters']):
             run('M2 Chromium ' + ' '.join(options), *python, M2 / 'test_perf_chromium.py', *options)
         return
     scripts = ['test_m2_regressions.py']
@@ -61,6 +61,7 @@ def multiplayer(suite):
         scripts += [
             'test_course_guard.py', 'test_adventure_course.py', 'test_atlas_requests.py', 'test_crew_orders.py',
             'test_offline_restart.py', 'test_knowledge_http.py', 'test_exchange_http.py', 'test_contract_http.py',
+            'test_social_http.py',
             'test_perf_collector.py', 'test_perf_render.py', 'test_perf_network.py',
             'test_perf_probe.py', 'test_geography_order.cjs', 'test_geography_candidate.cjs',
         ]

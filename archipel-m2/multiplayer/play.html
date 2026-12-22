@@ -391,7 +391,30 @@ body[data-mode="play"] #playShell {
 #activityOverviewList strong { color:#f4dfb8; font-size:13px; }
 #activityOverviewList button { flex:none; margin:0; min-height:40px; font-size:12px; }
 /* END maritime-style */
-</style><style>#playPause,#mapResume,#playNew,#enterLab,#importSaveButton{display:none!important}</style></head><body data-mode="play"><noscript>Activez JavaScript pour jouer, puis rechargez cette page.</noscript>
+</style><style>#playPause,#mapResume,#playNew,#enterLab,#importSaveButton{display:none!important}#playRadio { min-height:44px; width:86px; flex:none; padding:4px; color:#95efff; }
+#playRadio.unread { color:#102530; background:#ffdb91; }
+#airwaves { position:absolute; z-index:12; right:10px; top:max(64px,env(safe-area-inset-top));
+  width:min(372px,calc(100% - 20px)); max-height:calc(100% - 132px); overflow:auto;
+  padding:12px; border:1px solid #618589; border-radius:12px; background:#102732fa;
+  box-shadow:0 10px 36px #0007; font-size:14px; overscroll-behavior:contain; }
+#airwaves strong { color:#ffda99; font: bold 18px Georgia,serif; }
+#airwaves small { display:block; line-height:1.4; color:#bdd7d7; }
+#airwaves :is(button,input,select) { min-height:42px; max-width:100%; min-width:0; font-size:14px; }
+#contacts,#transmit,#book { display:flex; flex-wrap:wrap; gap:5px; margin:7px 0; align-items:center; }
+#contacts button[aria-pressed=true] { border-color:#95efff; color:#95efff; }
+#broadcasts { max-height:19dvh; overflow:auto; overflow-wrap:anywhere; background:#091d27; border-radius:6px; }
+#broadcasts div { padding:7px; border-bottom:1px solid #29424b; }
+#broadcasts b { color:#95efff; }
+#broadcasts button { display:block; font-size:12px; }
+#broadcast { flex:1; }
+#quay { border-top:1px solid #44616c; padding-top:10px; margin-top:10px; }
+#lotForm:not([hidden]) { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:6px; margin:9px 0; }
+#lotForm label { min-width:0; font-size:12px; }
+#lotForm :is(select,input) { width:100%; display:block; margin-top:4px; }
+#lotForm button { grid-column:1/-1; }
+#dealSummary { display:block; margin-bottom:6px; }
+#saleFeedback,#radioStatus { color:#ffdb91; }
+</style></head><body data-mode="play"><noscript>Activez JavaScript pour jouer, puis rechargez cette page.</noscript>
 <section id="playShell" aria-label="Archipel">
   <div class="game-top">
     <div class="game-brand">
@@ -399,6 +422,7 @@ body[data-mode="play"] #playShell {
       <span><strong>Archipel</strong><small> L’Éclaireur</small></span>
     </div>
     <div class="game-hud" id="playHud" role="region" aria-label="Informations du navire" tabindex="0"></div>
+    <button id="playRadio" type="button" aria-expanded="false" aria-controls="airwaves">Radio · 0</button>
     <button id="playFullscreen" type="button" aria-label="Plein écran" title="Plein écran" aria-pressed="false">⛶</button>
     <p id="playFeedback" role="status" hidden></p>
     <p id="reconnectStatus" role="status" hidden></p>
@@ -413,6 +437,30 @@ body[data-mode="play"] #playShell {
     <button id="playMenu" type="button" aria-label="Ouvrir le menu du jeu"><span aria-hidden="true">☰</span>Menu</button>
   </nav>
 
+  <aside id="airwaves" hidden aria-label="Radio et échanges">
+    <div class="row"><strong id="myCall"></strong><button id="closeRadio">Fermer ×</button></div>
+    <small>Radio locale · tous les capitaines en vue réciproque, mer et terre. Historique de 5 min.</small>
+    <div id="contacts"></div>
+    <div id="broadcasts" role="log"></div>
+    <form id="transmit"><input id="broadcast" maxlength="200" required aria-label="Message" placeholder="Message local…"><button>Envoyer</button></form>
+    <small id="radioStatus" role="status"></small>
+    <p id="quayHint">Pour échanger, débarquez à Port-Libre, Boisvert ou Rochefer.</p>
+    <section id="quay" hidden>
+      <strong>Échanges au quai</strong>
+      <small>Lot public au port, réservé jusqu’au retrait ou au départ.</small>
+      <form id="lotForm">
+        <label>Cargaison<select id="lotGood"><option value="food">Vivres</option><option value="wood">Bois</option><option value="iron">Fer</option></select></label>
+        <label>Quantité<input type="number" id="lotQty" required min="1" max="99" value="5"></label>
+        <label>Total PO<input type="number" id="lotPrice" required min="1" max="999" value="30"></label>
+        <button>Déposer le lot</button>
+      </form>
+      <div id="book"></div>
+      <div id="dealCheck" hidden><span id="dealSummary"></span>
+        <button id="approveDeal">Confirmer</button><button id="rejectDeal">Refuser</button>
+      </div>
+    </section>
+    <div id="saleFeedback" role="status"></div>
+  </aside>
   <!-- BEGIN maritime-dialogs -->
 <dialog id="missionsDialog" aria-labelledby="missionsTitle">
   <div class="row"><h2 id="missionsTitle">Missions maritimes</h2><button data-close="missionsDialog">Fermer ×</button></div>
@@ -619,13 +667,6 @@ body[data-mode="play"] #playShell {
     </div>
     <a href="/">Accueil</a>
     <p id="connection" role="status">Connexion au monde…</p>
-    <details id="quay" hidden><summary>Échanges au quai</summary>
-      <form id="lotForm"><label>5 vivres · prix en PO <input type="number" id="lotPrice" required min="1" max="999" value="30"></label>
-      <button>Déposer le lot</button></form>
-      <div id="book"></div><p id="saleFeedback" role="status"></p>
-    </details>
-    <details><summary>Radio des capitaines</summary><div id="broadcasts" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
-    <form id="transmit"><input id="broadcast" maxlength="200" required aria-label="Message"><button>Envoyer</button></form></details>
     <p id="playSaveStatus" role="status"></p>
     <div id="playSaveMount"></div>
   </dialog>
@@ -1303,6 +1344,7 @@ let chartCamera = null;
 let chartDrag = null;
 let portRows = [];
 let mapLabels = [];
+const captainHits=[];
 
 function includePoint(bounds, x, y) {
   if (!bounds) return {minX:x, minY:y, maxX:x, maxY:y};
@@ -1566,6 +1608,7 @@ function receiveTraffic(tracks,ships,now,duration){
 }
 function receiveCaptains(peers,now){
   nearbyCaptains=peers;
+  refreshRadio();
   // A one-second server tick is normally observed every two 600 ms polls.
   receiveTraffic(captainTracks,peers,now,1200);
 }
@@ -1682,10 +1725,12 @@ function drawMapCore(frameOnly=false) {
     }
   }
 
+  captainHits.length=0;
   for(const peer of nearbyCaptains){
     const p=visibleTraffic(captainTracks,peer,ship,sight,now);
     if(!p)continue;
     const px=X(p.x),py=Y(p.y);
+    captainHits.push({id:peer.id,x:px,y:py});
     drawBoat(px,py,'#64e5ff',.88);
     mapLabel('Cap. '+peer.id,px,py-35,width,{size:11,color:'#95efff'});
   }
@@ -1917,6 +1962,9 @@ map.addEventListener('click', e => {
   const rect = map.getBoundingClientRect();
   const x = e.clientX - rect.left, y = e.clientY - rect.top;
   const view = mapView();
+  const hit=captainHits.findLast(p=>Math.hypot(p.x-x,p.y-35-y)<=22||
+    (Math.hypot(p.x-x,p.y-y)<=20&&Math.hypot(p.x-view.X(displayedShip().x),p.y-view.Y(displayedShip().y))>12));
+  if(hit&&nearbyCaptains.some(p=>p.id===hit.id)){toggleRadio(true,hit.id);return}
   const target = {x:view.worldX(x), y:view.worldY(y)};
   let nearest = null, best = chartMode === 'global' ? 18 : 24;
   for (const i of chartPoints()) {
@@ -2354,12 +2402,6 @@ document.addEventListener('fullscreenchange',()=>{
 });
 
 const SAILOR_SPRITES=["data:image/png;base64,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", "data:image/png;base64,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", "data:image/png;base64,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", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAYAAABccqhmAAALmElEQVR4nO3dsWsU+RvH8Wflp0JwWYsUyXFsCgsLOcFDSWC1EAu5Js7+CTY2gsVBSGNpI8J1ip3F/QGbpDksxEIXViInJKQImCLhOINccSYcKfdXhFk3yW4ys5nnmec7836BsElm5r7P9zN59juZ3VsRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAE5V8h5AmSw9u9dNst3s3CK5FJDH/P9n9R8S8TkBsEP+/pzJewAA8mO6AiijpM96w/bh2TBs3vNXbwDeJwC6yN83LgGAEuMSwMCla9dH2m/j08eMR4I8eM7fpAF4ngBts3OLlRtXP6deBouILK+sFWL5S/5+81dvAN4nALrI3zcuAQwsr6xVfmn83G3+9GOi7Vurf8kf7T85+QvCc/4mDcDzBEAf+fvFXQBjv7W38h4CcuQtf/MG4G0CrP3aqOc9hFyRv6/8zRuAtwmALfL3hUsAoMRoADn5+59/8x4CcuQl/9wagJcJyMsP4xfzHkKuyP9i3kMQkRxfB+BlAiw0GtPdHdm/vZXEjpyVRmO6225/KOytMPIfzjJ/kwbgeQKszEcTqbZ/urCtNBJ75O83f7MVgNcJgA3y94mXAisa5b3wsfloQiTiffEhCyF/1QYQwgRAD/n7x21AoMRoAECJ0QCAEqMBACXGXQBDr1rrvcePH97sPX7y/P2Rbe83L5uMCXY85m/aADxOAOyQvz+sABRtbxy8C/a1Uus9fvRi9fsP+r4/bF+EJ4T8VRtACBNg6cy5Cwe+fvf2TUVE5NbtO8UrVsj/MI/5m64APE4A7JC/P1wCKHrwcqn36rW0J3n/vghTCPmrNoAQJgB6yN8/VgAOjO0dfefb3ZkrXRGR1x0+HCNkcY4yIGMP1BvAcRNQm6xHIuX9BYjrLzLyH85D/u5fCehhkk6jNlmPTlND6PWfVlnrj88b7fpVG0BWgw/1JKhN1qOZqWprZqraGtvblsP/0hxHb5R6yD/ZuAedG/F5k+Y4o1C7BMh60LXJevTty9ZClsfUlKb+zuZuM8nxilp/0uOFWH+SbJMeT6N+1eurLE+CkMKPxSuAYT9Pc3KEWn9Wxypy/UnOEa36VS8Bshp0iOGLUD/1+6/f9C+saZ4RQg39ONRP/Um3LWL9AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQEkV9pNXPVp6dq+bZLvZuUVyKSCP+at/PHg/jxMAO+Tvj/uPBwegx3QFUEZJn/WG7cOzYdi856/eALxPAHSRv29cAgAlxiWAgUvXro+038anjxmPBHnwnL9JA/A8Adpm5xYrN65+Tr0MFhFZXlkrxPKX/P3mr94AvE8AdJG/b1wCGFheWav80vi52/zpx0Tbt1b/kj/af3LyF4Tn/E0agOcJgD7y94u7AMZ+a2/lPQTkyFv+5g3A2wRY+7VRz3sIuSJ/X/mbNwBvEwBb5O8LlwBAidEAcvL3P//mPQTkyEv+uTUALxOQlx/GL+Y9hFyR/8W8hyAiOb4OwMsEWGg0prs7sn97K4kdOSuNxnS33f5Q2Fth5D+cZf4mDcDzBFiZjyZSbf90YVtpJPbI32/+ZisArxMAG+TvEy8FVjLK++D7zUcTItH+MXhPfHhCyV+tAYQyAdBB/mHgNiBQYjQAoMRoAECJ0QCAEuMugJFXrfUj33v88Gbv8ZPn73uP7zcvm4wJdrzmb9YAvE4AbJC/T6wAlGxvHLwL9rVSO7LNoxer37/o+/nhfRGeUPJXawChTICVM+cuHPneu7dvKiIit27fKVzB5H+Q1/zNVgBeJwA2yN8nLgGUPHi5dODVa2lO8t/X/+v9ciBMoeSv1gBCmQDoIP8wsAJQdnfmyv6Jv8e72zDY2IBzIz5vXnd0PxxFvQEc9wtQm6xHIvlOQJ7i+ouM/IfzkL9qA/BQYJ5OU3+877cvWwsZDccc+fuvX60BZFV8bbIehfhLkKb+Qc+AM1PVlohIR+rNotd/0nFCrj/OcdRLQO36VRpA1p0vtJOgv/7O5m4zi+OFWn9Wxyty/SedI5r1q11fZXkShBR+LE39vWeJATqbu6VeAYiEnf9J2SY5lmb9au8GzGrQIYYvQv3UH0b9Zn9hTfOMEGrox6F+6k+6bRHrBwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEqssJ+86tHSs3vdJNvNzi2SSwF5zF/948H7eZwA2CF/f9Q+GgyAf6YrgDJK+qw3bB+eDcPmPX/1BuB9AqCL/H3jEgAoMS4BDFy6dn2k/TY+fcx4JMiD5/xNGoDnCdA2O7dYuXH1c+plsIjI8spaIZa/5O83f/UG4H0CoIv8feNvAAaWV9Yq49Xzibcfr57n5C8Qz/mbNADPEwB95O8XKwCgxGgAQInRAIASowEAJUYDAEqMBgCUGC8FNtBoTHd3RGS8mmz7HTkrjcZ0t93+wK2wAvCcv0kD8DwBVuajiVTbP13YVhqJPfL3m7/ZCsDrBMAG+fvEJYCiUd4LH5uPJkQi3hcfshDyV20AIUwA9JC/f9wFAEqMBgCUGA0AKDEaAFBi3AUw9Kq13nv8+OHN3uMnz98f2fZ+87LJmGDHY/6mDcDjBMAO+fvDCkDR9sbBu2BfK7Xe40cvVr//oO/7w/ZFeELIX7UBhDABls6cu3Dg63dv31RERG7dvlO8YoX8D/OYv+kKwOMEwA75+8MlgKIHL5d6r15Le5L374swhZC/agMIYQKgh/z9YwXgwNje0Xe+3Z250hURed3hf48dsjhHGZCxB+oN4LgJqE3WI5Hy/gLE9RcZ+Q/nIX/3rwT0MEmnUZusR6epIfT6T6us9cfnjXb9qg0gq8GHehLUJuvRzFS1NTNVbY3tbcvhf2mOozdKPeSfbNyDzo34vElznFGoXQJkPejaZD369mVrIctjakpTf2dzt5nkeEWtP+nxQqw/SbZJj6dRv+r1VZYnQUjhx+IVwLCfpzk5Qq0/q2MVuf4k54hW/aqXAFkNOsTwRaif+v3Xb/oX1jTPCKGGfhzqp/6k2xaxfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAKCkCvvJqx4tPbvXTbLd7NwiuRSQx/zVPx68n8cJgB3y98f9x4MD0GO6AiijpM96w/bh2TBs3vNXbwDeJwC6yN83LgGAEuMSwMCla9dH2m/j08eMR4I8eM7fpAF4ngBts3OLlRtXP6deBouILK+sFWL5S/5+81dvAN4nALrI3zf+BmBgeWWtMl49n3j78ep5Tv4C8Zy/SQPwPAHQR/5+sQIASowGAJQYDQAoMRoAUGI0AKDEaABAifFSYAONxnR3R0TGq8m235Gz0mhMd9vtD9wKKwDP+Zs0AM8TYGU+mki1/dOFbaWR2CN/v/mbrQC8TgBskL9PXAIoGeV98P3mowmRaP8YvCc+PKHkr9YAQpkA6CD/MHAXACgxGgBQYjQAoMRoAECJcRfAyKvW+pHvPX54s/f4yfP3vcf3m5dNxgQ7XvM3awBeJwA2yN8nVgBKtjcO3gX7Wqkd2ebRi9XvX/T9/PC+CE8o+as1gFAmwMqZcxeOfO/d2zcVEZFbt+8UrmDyP8hr/mYrAK8TABvk7xOXAEoevFw68Oq1NCf57+v/9X45EKZQ8ldrAKFMAHSQfxhYASi7O3Nl/8Tf491tGGxswLkRnzevO7r/e3T1BnDcL0Btsh6J5DsBeYrrLzLyH85D/qoNwEOBeTpN/fG+375sLWQ0HHPk779+tQaQVfG1yXoU4i9BmvoHPQPOTFVbIiIdqTeLXv9Jxwm5/jjHUS8BtetXaQBZd77QToL++jubu80sjhdq/Vkdr8j1n3SOaNavdn2V5UkQUvixNPX3niUG6GzulnoFIBJ2/idlm+RYmvWrvRswq0GHGL4I9VN/GPWb/YU1zTNCqKEfh/qpP+m2RawfAAAAAAAAAAAAAADo+z/FzAK8lzOZ1QAAAABJRU5ErkJggg=="];
-const fittings = {
-  reserve:{label:'Réserve de vivres', gold:35, wood:2, effect:'+12 places réservées aux vivres'},
-  bench:{label:'Établi', gold:45, wood:3, effect:'Réparations à bord : 1 bois par intervention'},
-  bunks:{label:'Couchettes', gold:50, wood:4, effect:'+1 place dans l’équipage'}
-};
-
 const fittingRoles={fishing:'reserve',repair:'bench',rest:'bunks'};
 let yardSlot='aft';
 
@@ -5459,28 +5501,129 @@ function restoreLocalGame() {
 for(let btn of document.querySelectorAll('[data-close]'))btn.onclick=()=>$(btn.dataset.close).close();for(let d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(d.id!=='sessionConflict'&&e.target===d){let r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});
 function b(text,fn,disabled=false){let el=document.createElement('button');el.textContent=text;el.disabled=disabled;el.onclick=fn;return el}function render(){refreshMissionStates();let s=W.ship,p=docked(),service=servicePort();$('pause').textContent=paused?'Reprendre':'Pause';$('stats').innerHTML=[['Temps',`J${1+Math.floor(W.time/24)} · ${String(W.time%24).padStart(2,'0')}h`],['Or',s.gold+' PO'],['Coque',s.hp+' %'],['Vivres',s.inv.food+' · '+Math.max(0,(s.inv.food*CONFIG.foodPersonHours-(s.foodHours||0))/(24*(1+s.crew))).toFixed(1)+' j'],['Marins',s.crew+'/'+crewLimit()],['Cale',load()+'/'+capacity()]].map(([k,v])=>`<div class="stat"><small>${k}</small><b>${v}</b></div>`).join('');$('story').innerHTML=`<h3>${esc(W.story.name)}</h3><p><small>Il y a 12 ans</small><br>Les trois ports ont établi un pacte commercial.</p><p><small>Il y a 3 jours</small><br>${esc(W.story.past)}</p><p><small>Aujourd’hui</small><br>${esc(W.story.cause)}</p><p>Rumeur : un témoignage serait caché sur l’île des Brumes, au sud-est de Port-Libre.</p><p class="good">${W.quest===2?'✓ Chronique complétée':W.quest===1?'✓ Témoignage trouvé : à rapporter au port':'Témoignage à découvrir'}</p>${W.quest?`<p>${esc(W.story.clue)}</p>`:''}`;renderScene(p,service);$('ship').innerHTML=`<p><b>${hullModel(s).label}</b></p><div class="row"><span>Intégrité</span><b>${s.hp}%</b></div><div class="progress"><i style="width:${s.hp}%"></i></div><p style="margin-top:8px">Bois : ${s.inv.wood} · Fer : ${s.inv.iron} · Vivres : ${s.inv.food}${fittingLocation('reserve')?' · '+reserveUsed()+'/12 en réserve':''}</p>${s.inv.planks||s.inv.fasteners?'<p>Planches · '+s.inv.planks+' · Ferrures · '+s.inv.fasteners+'</p>':''}<p class="muted">Vitesse : ${navigationSpeed().toFixed(1)} u/s · Vigie : ${vision()} u · Voiles niv. ${level('sails')} · Cale niv. ${level('cargo')}</p>${W.contracts.active?`<p class="good">Contrat : ${W.contracts.active.qty} ${NAMES[W.contracts.active.good]} → ${esc(island(W.contracts.active.destination).name)}</p>`:''}<small>Réparation à bord : ${repairCost()} bois. Recrutement : 30 PO, puis ${CONFIG.wagePerDay} PO/jour par marin. Vivres : 1 unité/personne/jour, capitaine inclus. Affectez vos marins pour bénéficier de leurs compétences.</small>`;$('ship').append(b('Réparer',repair,s.hp>=100||s.inv.wood<repairCost()||!!scene||W.combat.stage==='engaged'),b('Gérer l’équipage',()=>openService('crewDialog')));refreshServices();updateMaritimeDialogs();if($('tradeBookDialog').open)renderTradeBook();if(uiMode==='play')renderGameHud();else{renderTradeTraffic();$('debug').innerHTML=`<p>Secteurs connus : ${Object.keys(W.chunks).length}<br>Îles découvertes : ${W.stats.discoveries}<br>Ventes PNJ : ${W.stats.npcTrades}<br>Transactions joueur : ${W.stats.trades}<br>Récoltes : ${W.stats.harvest}<br>Sauvegarde : ${storageOK?'locale':'indisponible'}</p><p class="muted">Test équipage : ajoutez un marin de test, ouvrez Équipage, affectez-le à Pêche ou Navigation, quittez le port puis avancez le temps.</p>`;$('debug').append(b('Tester une avarie (−10 %)',()=>{s.hp=Math.max(15,s.hp-10);msg('Avarie simulée : coque endommagée.');render()},s.hp<=15),b('Ajouter un marin de test',addTestSailor,members().length>=crewLimit()),b('Ouvrir l’équipage',()=>openService('crewDialog')));}$('log').innerHTML=W.log.map(l=>`<div><small>J${1+Math.floor(l.t/24)} ${l.t%24}h</small> · ${esc(l.msg)}</div>`).join('')}
 $('return').onclick=goBack;$('new').onclick=()=>{if(confirm('Créer un nouveau monde et remplacer la sauvegarde locale ?'))init()};$('pause').onclick=()=>{paused=!paused;render()};$('step').onclick=()=>{advanceNavigation(CONFIG.tickMs/1000);tick();if(paused&&scene&&path.length){localPos=path.shift();render();finishWalk()}};$('save').onclick=()=>save();window.addEventListener('beforeunload',saveWhenLeaving);setMode('play');
-let exchangeOrder=null;
-function sendDeal(order){
-  if(staleSession||exchangeOrder||(retryPacket&&JSON.parse(retryPacket).exchange))return;
-  exchangeOrder=order;
-  publishWorld();
+let exchangeOrder=null, proposed=null, reportMessage=null, contact=null;
+let lastContacts='',lastMessages='',lastBook='',lastRead=0;
+let broadcasts=[],muted=[],quayAlert=false,lastOffer=0;
+const muteKey='archipel.muted.'+sharedSession.id;
+try{muted=JSON.parse(localStorage.getItem(muteKey)||'[]').slice(-100)}catch{}
+$('myCall').textContent='Capitaine '+sharedSession.id;
+function toggleRadio(show,id=null){
+  $('airwaves').hidden=!show;
+  $('playRadio').setAttribute('aria-expanded',String(show));
+  contact=id;
+  proposed=null;
+  $('dealCheck').hidden=true;
+  refreshRadio();
+  if(show&&id)$('broadcast').focus({preventScroll:true});
+  if(show)$('broadcasts').scrollTop=$('broadcasts').scrollHeight;
+  if(!show)$('playRadio').focus({preventScroll:true});
 }
+$('playRadio').onclick=()=>toggleRadio($('airwaves').hidden);
+$('closeRadio').onclick=()=>toggleRadio(false);
+$('airwaves').onkeydown=e=>{if(e.key==='Escape')toggleRadio(false)};
+function mute(id){
+  muted=muted.includes(id)?muted.filter(n=>n!==id):[...muted,id].slice(-100);
+  try{localStorage.setItem(muteKey,JSON.stringify(muted))}catch{}
+  refreshRadio();
+}
+function refreshRadio(){
+  const audience=nearbyCaptains.filter(p=>p.radio).map(p=>p.id);
+  if(!nearbyCaptains.some(p=>p.id===contact))contact=null;
+  const messages=broadcasts.filter(m=>m.captain===sharedSession.id||
+      audience.includes(m.captain)&&!muted.includes(m.captain));
+  const open=!$('airwaves').hidden;
+  if(open)quayAlert=false;
+  if(open)lastRead=Math.max(lastRead,messages.at(-1)?.id||0);
+  const unread=messages.filter(m=>m.id>lastRead&&m.captain!==sharedSession.id).length;
+  const label=unread?'Radio • '+unread:quayAlert?'Quai •':'Radio · '+Math.min(99,nearbyCaptains.length);
+  if($('playRadio').textContent!==label){
+    $('playRadio').textContent=label;
+    $('playRadio').classList.toggle('unread',!!unread||quayAlert);
+  }
+  const key=JSON.stringify([nearbyCaptains.map(p=>[p.id,p.radio,p.scene]),contact,muted,scene]);
+  if(key!==lastContacts){
+    lastContacts=key;
+    const contacts=nearbyCaptains.map(p=>{
+      const button=b('Cap. '+p.id+(scene&&scene===p.scene?' · à terre':''),()=>toggleRadio(true,p.id));
+      button.setAttribute('aria-pressed',String(contact===p.id));
+      return button;
+    });
+    if(!contacts.length)contacts.push('Aucun capitaine en vue.');
+    if(contact){
+      contacts.push(b(muted.includes(contact)?'Réécouter':'Masquer',()=>mute(contact)));
+      if(!audience.includes(contact))contacts.push('Hors de portée de sa vigie.');
+    }
+    $('contacts').replaceChildren(...contacts);
+    $('broadcast').placeholder=contact?'À tous · Cap. '+contact+' en vue':'Message local…';
+    $('broadcast').disabled=!audience.length;
+    $('transmit').querySelector('button').disabled=!audience.length;
+  }
+  const stamp=messages.map(m=>m.id).join(',');
+  if(stamp===lastMessages)return;
+  lastMessages=stamp;
+  $('broadcasts').replaceChildren(...messages.map(m=>{
+    const row=document.createElement('div'),author=document.createElement('b');
+    author.textContent='Cap. '+m.captain+' · ';
+    row.append(author,m.body);
+    if(m.captain!==sharedSession.id)row.append(b('Signaler',()=>{
+      reportMessage=m.id;
+      requestCommit();
+    }));
+    return row;
+  }));
+  $('broadcasts').scrollTop=$('broadcasts').scrollHeight;
+}
+function propose(order,summary){
+  proposed=order;
+  $('dealSummary').textContent=summary;
+  $('dealCheck').hidden=false;
+  $('approveDeal').focus();
+}
+$('rejectDeal').onclick=()=>{
+  proposed=null;
+  $('dealCheck').hidden=true;
+  $('saleFeedback').textContent='Aucun échange effectué.';
+};
+$('approveDeal').onclick=()=>{
+  if(!proposed||staleSession||exchangeOrder||(retryPacket&&JSON.parse(retryPacket).exchange))return;
+  exchangeOrder=proposed;
+  proposed=null;
+  $('dealCheck').hidden=true;
+  $('saleFeedback').textContent='Confirmation du quai en attente…';
+  requestCommit();
+};
+const describeLot=item=>item.qty+' '+NAMES[item.good].toLowerCase()+' · '+item.price+' PO';
 $('lotForm').onsubmit=event=>{
   event.preventDefault();
-  sendDeal({action:'list',price:Number($('lotPrice').value)});
+  const order={action:'list',good:$('lotGood').value,qty:Number($('lotQty').value),price:Number($('lotPrice').value)};
+  propose(order,'Déposer '+describeLot(order)+' ?');
 };
 function receiveDeal(deal){
-
-  $('quay').hidden=!['p0','p1','p2'].includes(scene);
-  $('lotForm').hidden=deal.book.some(item=>item.seller===sharedSession.id);
-  $('book').replaceChildren(...deal.book.map(item=>{
-    if(item.seller===sharedSession.id)return b('Retirer mon lot · '+item.price+' PO',()=>sendDeal({action:'cancel'}));
-    return b('Cap. '+item.seller+' · Acheter 5 vivres pour '+item.price+' PO',()=>sendDeal({action:'buy',id:item.id}));
-  }));
-  if(deal.notice)$('saleFeedback').textContent=deal.notice;
-  if(deal.gold||deal.food){
-    $('saleFeedback').textContent='Variation : '+deal.gold+' PO · '+deal.food+' vivres';
-    render();
+  const atQuay=['p0','p1','p2'].includes(scene);
+  $('quay').hidden=!atQuay;
+  $('quayHint').hidden=atQuay;
+  const stamp=JSON.stringify([scene,deal.book]);
+  if(stamp!==lastBook){
+    lastBook=stamp;
+    if(!atQuay||proposed?.id&&!deal.book.some(item=>item.id===proposed.id)){
+      if(proposed)$('saleFeedback').textContent='Offre indisponible.';
+      proposed=null;
+      $('dealCheck').hidden=true;
+    }
+    $('lotForm').hidden=deal.book.some(item=>item.seller===sharedSession.id);
+    $('book').replaceChildren(...deal.book.map(item=>{
+      const own=item.seller===sharedSession.id;
+      const title=(own?'Retirer mon lot':'Cap. '+item.seller+' · Acheter')+' · '+describeLot(item);
+      return b(title,()=>propose({action:own?'cancel':'buy',id:item.id},title+' ?'));
+    }));
+  }
+  const latest=deal.book.filter(item=>item.seller!==sharedSession.id).at(-1)?.id||0;
+  if($('airwaves').hidden&&(latest>lastOffer||deal.gold>0))quayAlert=true;
+  lastOffer=Math.max(lastOffer,latest);
+  if(deal.notice){
+    const changes=Object.entries(deal.changes||{}).map(([key,n])=>
+      (n>0?'+':'')+n+' '+NAMES[key].toLowerCase());
+    $('saleFeedback').textContent=[deal.notice,...changes].join(' · ');
   }
 }
 const crewQueue=[];
@@ -5524,7 +5667,7 @@ function pollGame(){
   if(away){resumePassage();return}
   if(networkBusy||staleSession)return;
   if(W.ship.target&&confirmedTarget===W.ship.target&&!scene&&!retryPacket&&!helm&&
-     !crewQueue.length&&!exchangeOrder&&!radioText&&performance.now()-lastFull<4500&&
+     !crewQueue.length&&!exchangeOrder&&!radioText&&!reportMessage&&performance.now()-lastFull<4500&&
      dist(displayedShip(),W.ship.target)>navigationSpeed()*.65){
     samplePassage();return;
   }
@@ -5612,7 +5755,7 @@ function applyServerWorldCore(sent,result,replaying){
     if(!knownCells[key])indexChartCell(...key.split(',').map(Number));
   }
   if(result.notice)showCourseNotice(result.notice);
-  if(result.crewUpdated||arrived||changedHour||changedContract||result.settlement.gold||result.settlement.food)render();
+  if(result.crewUpdated||arrived||changedHour||changedContract||result.settlement.gold||result.settlement.food||Object.keys(result.settlement.changes||{}).length)render();
   else if($('marketDialog').open)refreshServices();
   if(arrived)save(false);
 }
@@ -5649,6 +5792,9 @@ function stopStaleSession(){
   crewQueue.length=0;
   helm=null;
   radioText='';
+  reportMessage=null;
+  proposed=null;
+  $('dealCheck').hidden=true;
   exchangeOrder=null;
   animation=null;
   pendingStop=null;
@@ -5665,6 +5811,8 @@ $('takeOverSession').onclick=async()=>{
     if(!reply.ok)throw Error('HTTP '+reply.status);
     const boot=await reply.json();
     if(!boot.state||boot.id!==sharedSession.id)throw Error('Capitaine indisponible');
+    quayCargo=null;
+    broadcasts=[];
     receiveCaptains([],performance.now());
     merchantTracks.clear();
     loadWorld(boot.state);
@@ -5697,9 +5845,10 @@ async function publishWorld(){
     if(!retryPacket){
       retryPacket=JSON.stringify({order:crypto.getRandomValues(new Uint32Array(4)).join("-"),revision:sharedSession.revision,
         detached:document.hidden,helm,crewOrders:crewQueue.splice(0,32),
-        fogDelta:true,world:JSON.parse(snapshot(true)),message:radioText,exchange:exchangeOrder,space:canStow("food",5)});
+        fogDelta:true,world:JSON.parse(snapshot(true)),message:radioText,report:reportMessage||undefined,exchange:exchangeOrder});
       helm=null;
       radioText='';
+      reportMessage=null;
       exchangeOrder=null;
     }
     const sentAt=performance.now();
@@ -5718,14 +5867,17 @@ async function publishWorld(){
     retryPacket=null;
     for(const market of result.market||[])receiveMarket(market);
     for(const contract of result.contracts||[])receiveContract(contract);
-    receiveCaptains(result.peers,performance.now());
+    const previousLot=quayCargo;
+    quayCargo=result.settlement.book?.find(item=>item.seller===sharedSession.id)||null;
     applyServerWorld(sent,result,replaying);
+    if(previousLot?.id!==quayCargo?.id&&uiMode==='play')renderGameHud();
+    broadcasts=result.messages;
     lastFull=performance.now();
     netMs=Math.round(lastFull-sentAt);
     receiveDeal(result.settlement);
+    receiveCaptains(result.peers,performance.now());
 
-
-    $('broadcasts').textContent=result.messages.map(m=>'Cap. '+m.captain+' · '+m.body).join('\n');
+    if(result.radioNotice)$('radioStatus').textContent=result.radioNotice;
     status.textContent='Capitaine '+sharedSession.id+' · En ligne · '+nearbyCaptains.filter(p=>dist(p,W.ship)<=vision()).length+' autre(s) capitaine(s) en vue · M2.2.4c · '+Math.round(performance.now()-sentAt)+' ms';
     if(!W.ship.target||scene)drawMap();
     if(scene)drawLocal();
@@ -5762,6 +5914,7 @@ $('transmit').onsubmit=event=>{
   event.preventDefault();
   if(staleSession||radioText)return;
   radioText=$('broadcast').value.trim();
+  if(!radioText)return;
   $('broadcast').value='';
   publishWorld();
 };

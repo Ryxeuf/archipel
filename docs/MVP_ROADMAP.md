@@ -20,7 +20,7 @@ pour M2. Ce sont des propositions locales. Aucune issue créée ou requalifiée.
 
 ## En cours de qualification
 
-Les récompenses et certaines dépenses hors marché ne sont pas entièrement déterminées par le serveur.
+La preuve d’intégrité des récompenses et des dépenses hors marché reste partielle.
 La session automatisée à deux a tenu une heure. Le téléphone physique et la recette humaine restent à éprouver. Aucun chantier distant en cours déduit des seules issues ouvertes.
 
 | Ordre | Référence | Priorité | Taille | Gain attendu | Dépendance |
@@ -30,8 +30,9 @@ La session automatisée à deux a tenu une heure. Le téléphone physique et la 
 | 3 | MVP-08 · première livraison | P0 pour le règlement, P1 pour le parcours | L | Validé (#126), contrat serveur et parcours | 1 et 2 |
 | 4 | MVP-GEO-01 · suite de l'audit #14 | P1 | L | Fusionné (#130), carte individuelle | Repères du 3 conservés |
 | 5 | MVP-PERF-03 · #13 | P1 | M | Qualifié à deux sur Chromium (#131), tactile physique à confirmer | Référence #12 et parcours stabilisé |
+| 6 | MVP-09 · [rencontres](specs/MVP-09.md) | P1 | L | Radio locale modérable, lots et reprise à trois profils (#132) | Marché, visibilité et interpolation |
 
-## Cinq PR fonctionnelles proposées
+## Chantiers qualifiés
 
 Les fichiers cités sont sous `archipel-m2/multiplayer/`. Rejouer `tools/verify.py m2`
 pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complètent ce socle.
@@ -172,14 +173,33 @@ pour chaque PR et `e2e` pour le navigateur. Les contrôles ci-dessous complèten
   automatisée à deux sur base temporaire, retour à Port-Libre et découvertes vérifiées.
   P95 image au plus 16,8 ms par fenêtre. Quelques tâches longues isolées subsistent.
   Mobile émulé uniquement. Contrôler gestes, chauffe et réseau réel sur téléphone
-  lors de MVP-12. Prochain chantier fonctionnel proposé, MVP-09.
+  lors de MVP-12.
+
+## MVP-09 — Rencontrer et échanger
+
+Dans le mode joueur, Radio et les navires cyan donnent accès aux capitaines
+visibles. Les messages sont locaux et modérables. Après débarquement dans un
+des trois ports, un vendeur peut réserver un lot de vivres, bois ou fer, et
+un autre capitaine l'acheter. La recette couvre la concurrence à trois, la
+perte du reçu et la reconnexion. [Règles, mesures et commandes](specs/MVP-09.md).
+La qualification d'une heure de #131 reste acquise pour cette référence.
+La durée complète avec échanges répétés reste à confirmer pour #132.
 
 ## Reste du MVP et sortie
 
-- **P0.** Vérifier restauration sur copie et continuité hors connexion. Délimiter les autres
-  sources d'or locales (chantier, aventure, combat) avant économie ouverte.
-- **P1.** MVP-09, rencontre, radio modérable et échange utile. Vérifier le coût d'un marin,
-  l'autonomie en vivres, un retour sûr et le réapprovisionnement PNJ en l'absence de joueur.
+- **Prochaine priorité proposée, P0 · volet sauvegarde de MVP-11.** Restaurer
+  une copie cohérente du monde, y compris le journal SQLite, après une absence.
+  Comparer horloge, positions, progression, lots réservés, créances, reçus,
+  stocks et ravitaillement PNJ avant de rejouer les derniers ordres. Un
+  redémarrage sur le même fichier ne qualifie pas la restauration.
+- **P0 · intégrité.** Compléter les preuves de financement et de paiement unique
+  des autres gains (missions, cartes, aventures, combat, chantier). Les ordres
+  serveur existent déjà pour plusieurs de ces gains. Vérifier leurs conditions
+  et leur rejeu avant d'ouvrir l'économie.
+- **P1 · continuité de MVP-10.** Mesurer un aller-retour rentable après provisions,
+  recrutement et soldes. Vérifier le retour à Port-Libre sans vivres, sans or,
+  après retraite ou avarie et après absence. Qualifier les rôles de pêche et
+  de navigation avec un nouveau joueur. Ne pas modifier le rythme sans cette preuve.
 - **P2.** Relevés #94, solde après paie #96, besoins nets #99, temps écoulé #120
   (même attente #101/#113). Lisibilité tactile, accessibilité et retours de progression.
 - **MVP-12, recette proposée.** Deux personnes, bureau et téléphone, une heure sans LAB.

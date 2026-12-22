@@ -16,21 +16,74 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   ${rules}
   ${atlas}
   ${crew}
+  quayCargo=command?.reserved||null;
   if(command?.kind==='atlas'){
     generate(0,0);
     if(command.fresh){
       W.story=motifs[Math.floor(rng(W.seed+'|story')()*motifs.length)];
       island(W.story.port).stock[W.story.good]=5;
     }
+    const s=W.ship, build=s.construction, inv=s.inv;
+    if(command.fresh){
+      s.construction={hull:'standard',owned:['standard'],order:null};
+      s.fittings={owned:[],slots:{aft:null,fore:null}};
+    }
     if(command.balances){
-      const {gold,order}=command.balances;
-      const pending=W.ship.construction.order;
+      const prior=command.balances;
+      const {order}=prior.construction;
       const port=servicePort();
-      const cost=id=>Object.hasOwn(SHIP_HULLS,id)?SHIP_HULLS[id].gold||0:0;
-      const refund=order&&!pending&&port?.id===order.portId?cost(order.hullId):0;
-      const purchase=pending&&pending.hullId!==order?.hullId?cost(pending.hullId):0;
-      if(purchase>gold)return {invalid:true};
-      W.ship.gold=Math.min(W.ship.gold,gold+refund-purchase);
+      // The quay uses the same hold as the market. Never grant a hull, a
+      // reserve or recyclable parts merely because the snapshot claims them.
+      build.owned=prior.construction.owned;
+      if(!port||!build.owned.includes(build.hull))build.hull=prior.construction.hull;
+      let budget=prior.gold, wood=prior.inv.wood;
+      const pending=build.order;
+      const parts={planks:prior.inv.planks,fasteners:prior.inv.fasteners};
+      if(order){
+        if(!pending&&port?.id===order.portId){
+          const model=SHIP_HULLS[order.hullId];
+          budget+=model.gold;
+          for(const k of Object.keys(parts))parts[k]+=model.parts[k];
+        }else build.order=order;
+      }else if(pending){
+        const model=Object.hasOwn(SHIP_HULLS,pending.hullId)&&SHIP_HULLS[pending.hullId];
+        if(!port||!model?.parts||budget<model.gold||
+            Object.keys(parts).some(k=>parts[k]<model.parts[k]))return {invalid:true};
+        build.order={portId:port.id,hullId:pending.hullId,hours:0,lastWorkedAt:W.time};
+        budget-=model.gold;
+        for(const k of Object.keys(parts))parts[k]-=model.parts[k];
+      }
+      Object.assign(inv,parts);
+      const old=prior.fittings;
+      if(!port)s.fittings=old;
+      else{
+        const owned=[...old.owned];
+        for(const slot of Object.keys(fittingSlots)){
+          const item=s.fittings.slots[slot];
+          if(item===null||owned.includes(item))continue;
+          if(typeof item!=='string'||!Object.hasOwn(fittings,item))return {invalid:true};
+          const {gold:po,wood:cost}=fittings[item];
+          if(budget<po||wood<cost)return {invalid:true};
+          budget-=po;
+          wood-=cost;
+          owned.push(item);
+        }
+        s.fittings.owned=owned;
+      }
+      // A local yard repair is the remaining immediate gold expense.
+      if(s.hp>prior.hp){
+        const repair=Math.ceil(100-prior.hp);
+        if(port&&s.hp===100&&budget>=repair)budget-=repair;
+        else s.hp=prior.hp;
+      }
+      s.gold=budget;
+      inv.wood=wood;
+      inv.iron=prior.inv.iron;
+      if(command.reserved&&!canStow('food',0)){
+        s.fittings=old;
+        build.hull=prior.construction.hull;
+        if(!canStow('food',0))return {invalid:true};
+      }
     }
     normalizeMissions();
     issueMissions();
@@ -64,7 +117,7 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
     }
     return {world:W,phase};
   }
-  if(command?.kind==='space')return {space:canStow('food',5)};
+  if(command?.kind==='space')return {space:canStow(command.good,command.qty)};
   if(command?.kind==='crew'){
     const orders = Array.isArray(command.orders) ? command.orders : [];
     const market=[],contracts=[];

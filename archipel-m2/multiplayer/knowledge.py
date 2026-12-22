@@ -5,6 +5,8 @@ import math
 def peer_view(peer, viewer):
     # Ship samples retain their existing range. A shore scene is private unless shared.
     result = {key: peer[key] for key in ('id', 'x', 'y')}
+    if 'radio' in peer:
+        result['radio'] = peer['radio']
     same = peer.get('scene') and peer['scene'] == viewer.get('scene')
     pos = peer.get('pos') if same else None
     result.update(scene=peer['scene'] if same else None,
