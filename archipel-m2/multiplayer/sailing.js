@@ -110,6 +110,12 @@ function tick() {
   render();
 }
 
+const fittings = {
+  reserve:{label:'Réserve de vivres', gold:35, wood:2, effect:'+12 places réservées aux vivres'},
+  bench:{label:'Établi', gold:45, wood:3, effect:'Réparations à bord : 1 bois par intervention'},
+  bunks:{label:'Couchettes', gold:50, wood:4, effect:'+1 place dans l’équipage'}
+};
+
 const fittingSlots = {
   aft:{label:'Arrière', x:1, y:3, access:{x:1,y:2}, crew:[[0,3],[1,4],[2,4],[1,2],[0,2],[2,2],[3,4]]},
   fore:{label:'Avant', x:7, y:4, access:{x:6,y:4}, crew:[[6,4],[8,4],[8,3],[6,3],[7,2],[8,2],[9,3]]}
@@ -123,7 +129,13 @@ function reserveUsed(inventory=W.ship.inv, slots=W.ship.fittings.slots) {
   return fittingLocation('reserve',slots)?Math.min(12,inventory.food):0;
 }
 
+// Ephemeral. Restored from the outstanding lot, never from a browser save.
+let quayCargo=null;
 function holdUsed(inventory, slots) {
+  if(quayCargo){
+    const {good,qty}=quayCargo;
+    inventory={...inventory,[good]:inventory[good]+qty};
+  }
   const parts=Object.keys(SHIP_PARTS).reduce((total,part)=>total+(inventory[part]??0),0);
   return GOODS.reduce((total,g)=>total+inventory[g],parts)-reserveUsed(inventory,slots);
 }

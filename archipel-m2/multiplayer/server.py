@@ -2,14 +2,14 @@
 import base64
 import copy
 import ocean
-from knowledge import captain_view, peer_view, receipt_view
+from knowledge import captain_view, receipt_view
 import passage
 import argparse
 import hashlib
 from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
-import math
+import social
 from pathlib import Path
 import secrets
 import sqlite3
@@ -37,6 +37,7 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS proceeds(seller INTEGER PRIMARY KEY, gold INTEGER);
         CREATE TABLE IF NOT EXISTS radio(id INTEGER PRIMARY KEY, captain INTEGER, body TEXT);
     """)
+    social.initialize(db)
     ocean.initialize(db)
     passage.initialize(db,time.time())
 
@@ -51,44 +52,6 @@ def quantities(world):
         for cell in cells:
             if cell['kind'] in ('tree','food'):
                 yield f"land:{place}:{cell['x']}:{cell['y']}",cell,'qty'
-
-
-def exchange(db,captain,world,data):
-    ship = world['ship']
-    port = world.get('playerScene')
-    balance = db.execute("SELECT gold FROM proceeds WHERE seller=?", (captain,)).fetchone()
-    gold = balance[0] if balance else 0
-    db.execute("DELETE FROM proceeds WHERE seller=?", (captain,))
-    food = 0
-    order = data.get('exchange') or {}
-    own = db.execute("SELECT * FROM offers WHERE seller=?",(captain,)).fetchone()
-    if own and (port!=own['port'] or order.get('action')=='cancel'):
-        db.execute("DELETE FROM offers WHERE seller=?",(captain,))
-        food += 5
-    book = []
-    notice = ''
-    if port in ocean.PORTS:
-        if order.get('action')=='list' and not own:
-            price = order.get('price')
-            if type(price) is int and 1<=price<=999 and ship['inv']['food']>=5:
-                db.execute("INSERT INTO offers(seller,port,price) VALUES(?,?,?)",(captain,port,price))
-                food -= 5
-            else:
-                notice = 'Il faut cinq vivres et un prix de 1 à 999 PO.'
-        if order.get('action')=='buy':
-            sale = db.execute("SELECT * FROM offers WHERE id=? AND port=? AND seller<>?",
-                              (order.get('id'),port,captain)).fetchone()
-            if sale and ship['gold']>=sale['price'] and data.get('space'):
-                db.execute("DELETE FROM offers WHERE id=?",(sale['id'],))
-                db.execute("INSERT INTO proceeds VALUES(?,?)",(sale['seller'],sale['price']))
-                food += 5
-                gold -= sale['price']
-            else:
-                notice = 'Offre indisponible, or ou capacité insuffisants.'
-        book = [dict(row) for row in db.execute("SELECT * FROM offers WHERE port=?",(port,))]
-    ship['gold'] += gold
-    ship['inv']['food'] += food
-    return dict(gold=gold,food=food,book=book,notice=notice)
 
 
 def merge_changes(base, submitted, live):
@@ -181,12 +144,12 @@ def synchronize(db, player, data, now, simulator):
         world['playerScene']=None
     ship['upgrades']=copy.deepcopy(previous['ship']['upgrades']) if previous else dict(sails=0,cargo=0,quarters=0,lookout=0)
     world['quest']=previous['quest'] if previous else 0
-    # Client-side shipyard actions still consume materials. Only server orders create raw goods.
+    # The simulator settles fitting costs and parts against the saved inventory.
     for good,part,initial in [('wood','planks',4),('iron','fasteners',0)]:
         inv=ship['inv']
         if previous:
             old=previous['ship']['inv']
-            inv[good]=min(inv[good],old[good])
+            inv[good],inv[part]=old[good],old[part]
         else:
             inv[good],inv[part]=initial,0
         if any(type(inv[k]) is not int or inv[k]<0 for k in (good,part)):
@@ -207,9 +170,11 @@ def synchronize(db, player, data, now, simulator):
     if not previous:
         ship['construction']['order']=None
     else:
-        paid=previous['ship']['construction'].get('order')
-        balances=dict(gold=previous['ship']['gold'],order=paid)
-    atlas=simulator.advance(world,0,phase,command=dict(kind='atlas',fresh=not previous,balances=balances))
+        balances={key:previous['ship'][key] for key in ('gold','inv','construction','fittings','hp')}
+    if type(ship['gold']) is not int or not 0 <= ship['gold'] <= 2**53-1:
+        raise ValueError('Invalid balance')
+    reservation=social.reserved(db,captain)
+    atlas=simulator.advance(world,0,phase,command=dict(kind='atlas',fresh=not previous,balances=balances,reserved=reservation))
     if atlas.get('invalid'):
         raise Conflict
     world=atlas['world']
@@ -224,7 +189,7 @@ def synchronize(db, player, data, now, simulator):
         raise ValueError
     # Also refresh the available contract when no order is submitted, using
     # the same hydrated market as transactions.
-    decision=simulator.advance(world,0,phase,command=dict(kind='crew',orders=orders,refreshContracts=True))
+    decision=simulator.advance(world,0,phase,command=dict(kind='crew',orders=orders,refreshContracts=True,reserved=reservation))
     world=decision['world']
     market=decision['market']
     contracts=decision['contracts']
@@ -247,29 +212,22 @@ def synchronize(db, player, data, now, simulator):
     fleet = db.execute("SELECT ships FROM ocean").fetchone()
     world['npcs'] = json.loads(fleet['ships'])
     passage.checkpoint(db,captain,world,data,now)
-    if (data.get('exchange') or {}).get('action')=='buy':
-        data['space']=simulator.advance(world,0,phase,command={'kind':'space'})['space']
-    settlement = exchange(db,captain,world,data)
+    settlement = social.exchange(db,captain,world,data.get('exchange'),simulator,phase)
     ship = world['ship']
-    presence = dict(id=captain,x=ship['x'],y=ship['y'],scene=world.get('playerScene'),pos=world.get('playerLocalPos'))
-    peers = []
-    for row in db.execute("""SELECT presence FROM voyagers WHERE id<>? AND presence IS NOT NULL
-                            AND (seen>? OR id IN (SELECT captain FROM passages))""",(captain,now-7)):
-        peer = json.loads(row[0])
-        if math.hypot(peer['x']-ship['x'],peer['y']-ship['y']) <= 160:
-            peers.append(peer)
-    message = data.get('message')
-    if message:
-        db.execute("INSERT INTO radio(captain,body) VALUES(?,?)",(captain,message[:200]))
-        db.execute("DELETE FROM radio WHERE id <= (SELECT MAX(id)-100 FROM radio)")
-    messages = [dict(r) for r in db.execute("SELECT captain,body FROM (SELECT * FROM radio ORDER BY id DESC LIMIT 20) ORDER BY id")]
+    presence = dict(id=captain,x=ship['x'],y=ship['y'],scene=world.get('playerScene'),
+                    pos=world.get('playerLocalPos'),sight=world['sight'])
+    peers = social.nearby(db,presence,now)
+    messages,radioNotice = social.broadcast(db,captain,peers,now,data)
     db.execute("""UPDATE voyagers SET revision=revision+1,state=?,presence=?,seen=?,last_order=? WHERE id=?""",
                (json.dumps(world,separators=(',',':')),json.dumps(presence),now,data['order'],captain))
     result = dict(crewUpdated=bool(orders),market=market,contracts=contracts,settlement=settlement,revision=player['revision']+1,world=world,
-                  hour=hour,phase=phase,peers=peers,messages=messages,notice=notice)
+                  hour=hour,phase=phase,peers=peers,messages=messages,radioNotice=radioNotice,notice=notice)
 
 
-    db.execute("UPDATE voyagers SET response=? WHERE id=?",(json.dumps(result),captain))
+    # Do not keep a copy of radio text or other ships' coordinates in every save.
+    receipt = dict(result, peers=[{'id': p['id']} for p in peers],
+                   messages=[{'id': m['id']} for m in messages])
+    db.execute("UPDATE voyagers SET response=? WHERE id=?",(json.dumps(receipt),captain))
     result=receipt_view(result)
     # Store a complete receipt for recovery. On the wire only send newly revealed cells.
     if previous and data.get('fogDelta') is True:
@@ -325,6 +283,7 @@ class Handler(BaseHTTPRequestHandler):
                 if state:
                     current=json.loads(state)
                     current['time']=hour
+                    current['ship']['gold']+=social.collect(db,player['id'])
                     # A new document must start from the live common market, not
                     # the captain's last view. Keep the merge base identical to boot.
                     common=dict(db.execute("SELECT name,quantity FROM supplies"))
@@ -347,7 +306,16 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(data["order"],str) or type(data["revision"]) is not int:
                     raise ValueError
                 if data["order"] == player["last_order"] and data["revision"] == player["revision"]-1:
-                    body = receipt_view(json.loads(player["response"]))
+                    receipt=json.loads(player["response"])
+                    # Re-project the original audience against live visibility and moderation.
+                    seen={p['id'] for p in receipt.get('peers',[])}
+                    heard={m.get('id') for m in receipt.get('messages',[])}
+                    me=json.loads(player['presence'] or '{}')
+                    peers=[p for p in social.nearby(db,me,now) if p['id'] in seen] if me else []
+                    receipt['peers']=peers
+                    receipt['messages']=[m for m in social.history(db,player['id'],peers,now)
+                                         if m['id'] in heard]
+                    body=receipt_view(receipt)
                 elif data["revision"] != player["revision"] or data["order"] == player["last_order"]:
                     raise Conflict
                 else:
@@ -391,13 +359,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(409,{})
             now=time.time()
             me=json.loads(row['presence'])
-            peers=[]
-            for item in db.execute("""SELECT presence FROM voyagers
-                    WHERE id<>? AND presence IS NOT NULL AND
-                    (seen>? OR id IN (SELECT captain FROM passages))""",(row['id'],now-7)):
-                other=json.loads(item[0])
-                if math.hypot(me['x']-other['x'],me['y']-other['y'])<=160:
-                    peers.append(peer_view(other,me))
+            peers=social.nearby(db,me,now)
             age=None if row['checkpoint'] is None else max(0,now-row['checkpoint'])
             sample=dict(revision=row['revision'],x=me['x'],y=me['y'],age=age,peers=peers)
         finally:
@@ -429,7 +391,9 @@ class Handler(BaseHTTPRequestHandler):
                 names={'p0':'Port-Libre','p1':'Boisvert','p2':'Rochefer'}
                 ports={key:dict(name=names[key],x=x,y=y) for key,(x,y,_) in ocean.PORTS.items()}
                 stocks={port:dict(db.execute("SELECT substr(name,9),quantity FROM supplies WHERE name LIKE ?",(f'port:{port}:%',))) for port in ocean.PORTS}
-                return self.reply(200,dict(hour=clock["hour"],ports=ports,captains=captains,ships=json.loads(clock["ships"]),stocks=stocks))
+                messages=[dict(r) for r in db.execute('''SELECT id,captain,body,reported FROM radio
+                    WHERE sent>? AND body<>'' ORDER BY reported DESC,id DESC''',(now-300,))]
+                return self.reply(200,dict(messages=messages,hour=clock["hour"],ports=ports,captains=captains,ships=json.loads(clock["ships"]),stocks=stocks))
             finally:
                 db.close()
         if path == "/api/resume":
@@ -439,9 +403,10 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(404,{})
 
     def do_POST(self):
-        if not self.authorized():
+        moderate = self.path == "/admin/state"
+        if not self.authorized(admin=moderate):
             return
-        if self.path != "/api/sync":
+        if not moderate and self.path != "/api/sync":
             return self.reply(404, {"error": "Adresse inconnue."})
         origin = self.headers.get("Origin")
         if origin and urlsplit(origin).netloc != self.headers.get("Host"):
@@ -455,6 +420,16 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
         except (ValueError, UnicodeError):
             return self.reply(400, {"error": "Ordre illisible."})
+        if moderate:
+            message=payload.get('remove')
+            if not social.number(message,2**53-1):
+                return self.reply(400,{})
+            db=connect(self.server.database)
+            try:
+                db.execute("UPDATE radio SET body='',reported=0 WHERE id=?", (message,))
+            finally:
+                db.close()
+            return self.reply(200,{})
         self.session(payload)
 
 

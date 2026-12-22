@@ -81,7 +81,7 @@ def catch_up(db, captain, now, simulator, *, reconnect=False):
         if not reconnect:
             break
     ship=world['ship']
-    presence=dict(id=captain,x=ship['x'],y=ship['y'],scene=None,pos=None)
+    presence=dict(id=captain,x=ship['x'],y=ship['y'],scene=None,pos=None,sight=world.get("sight",65))
     # Simulation ticks are not player orders. Keep the last receipt for retries.
     db.execute("UPDATE voyagers SET state=?,presence=? WHERE id=?",
                (json.dumps(world,separators=(',',':')),json.dumps(presence),captain))

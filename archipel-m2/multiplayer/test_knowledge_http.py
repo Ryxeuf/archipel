@@ -151,13 +151,17 @@ with tempfile.TemporaryDirectory() as tmp, patch('time.time', side_effect=lambda
                     assert not a.sync()
                     assert not b.sync()
                     only_home(b.w)
+                    # i0 is ~71 units away. No coordinates beyond the initial sight of 65.
+                    for sample in (b.result, request(b.cookie, path='/play/api/positions')):
+                        assert sample['peers'] == []
+                    assert not b.sync(helm=dict(kind='course', x=cliff['x'], y=cliff['y']))
+                    b.arrive(cliff)
+                    assert not a.sync() and not b.sync()
                     for sample in (b.result, request(b.cookie, path='/play/api/positions')):
                         peer, = sample['peers']
                         assert peer['id'] == a.id and peer['scene'] is None and peer['pos'] is None
                     a.sail(home)
                     a.arrive(home)
-                    assert not b.sync(helm=dict(kind='course', x=cliff['x'], y=cliff['y']))
-                    b.arrive(cliff)
                     assert places(b.w)['i0'] == cliff and not b.w['cartography']['purchased']
                     assert not a.sync() and a.w['contracts']['offer']
                     assert not a.sync(('acceptContract',))
