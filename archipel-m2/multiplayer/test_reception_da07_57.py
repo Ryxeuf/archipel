@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import threading
+from unittest.mock import patch
 import server
 
 def request(path, headers=None, data=None):
@@ -46,6 +47,61 @@ with tempfile.TemporaryDirectory() as tmp:
         assert request('/api/sync',first,order)[0] == 200
         assert resume(first)['revision'] > a['revision']
         assert resume(second)['revision'] == b['revision']
+        # Reset is an authenticated, same-origin operation with explicit confirmation
+        # and a compare-and-swap generation; it preserves a coherent archive.
+        admin = {'Authorization':srv.admin_auth.decode()}
+        def settings():
+            return json.loads(request('/admin/state',admin)[2])['settings']
+        assert settings()==dict(seed='premiers-vents',generation=0,geography=2,secondsPerHour=4)
+        payload=dict(reset='REINITIALISER',generation=0,seed='nouvel-archipel')
+        assert request('/admin/state',first,payload)[0]==401
+        assert request('/admin/state',{**admin,'Origin':'https://example.invalid'},payload)[0]==403
+        assert request('/admin/state',admin,{**payload,'reset':'oui'})[0]==400
+        assert request('/admin/state',admin,{**payload,'seed':'../fuite'})[0]==400
+        # Backup failure cannot mutate the live database.
+        with patch.object(server.tempfile,'mkstemp',side_effect=OSError('disk full')):
+            assert request('/admin/state',admin,payload)[0]==500
+        assert settings()['generation']==0
+        # Insert shared values to check they are archived and no longer live.
+        with server.connect(srv.database) as db:
+            db.execute("INSERT INTO supplies VALUES('test-reset',7)")
+            db.execute("INSERT INTO proceeds VALUES(?,19)",(a['id'],))
+            db.execute("INSERT INTO offers(seller,port,price,good,qty) VALUES(?,?,?,?,?)",
+                       (a['id'],'p0',12,'wood',5))
+            db.execute("INSERT INTO radio(captain,body) VALUES(?,?)",(a['id'],'test'))
+            old = db.execute("SELECT revision,state FROM voyagers WHERE id=?",(a['id'],)).fetchone()
+        code,_,raw=request('/admin/state',admin,payload)
+        assert code==200,raw
+        result=json.loads(raw)
+        archive=Path(tmp,result['backup'])
+        assert archive.is_file() and archive.stat().st_mode & 0o077 == 0
+        with server.connect(archive) as db:
+            assert db.execute('PRAGMA integrity_check').fetchone()[0]=='ok'
+            assert db.execute("SELECT quantity FROM supplies WHERE name='test-reset'").fetchone()[0]==7
+            assert db.execute("SELECT gold FROM proceeds WHERE seller=?",(a['id'],)).fetchone()[0]==19
+            assert tuple(db.execute("SELECT revision,state FROM voyagers WHERE id=?",(a['id'],)).fetchone())==tuple(old)
+        with server.connect(srv.database) as db:
+            for table in ('passages','offers','proceeds','radio'):
+                assert db.execute('SELECT count(*) FROM '+table).fetchone()[0]==0
+            assert not db.execute("SELECT 1 FROM supplies WHERE name='test-reset'").fetchone()
+            assert db.execute("SELECT count(*) FROM voyagers WHERE state IS NOT NULL").fetchone()[0]==0
+            assert db.execute("SELECT revision FROM voyagers WHERE id=?",(a['id'],)).fetchone()[0]==old['revision']+1
+        assert settings()['seed']=='nouvel-archipel'
+        assert settings()['generation']==1
+        assert request('/admin/state',admin,payload)[0]==409
+        assert request('/api/sync',first,{**order,'revision':old['revision'],'order':'ancien'})[0]==409
+        new=resume(first)
+        assert new['id']==a['id'] and new['state'] is None
+        neworder={**order,'revision':new['revision'],'order':'nouveau','helm':None}
+        code,_,raw=request('/api/sync',first,neworder)
+        assert code==200,raw[:200]
+        assert b'nouvel-archipel' not in raw
+        with server.connect(srv.database) as db:
+            state=json.loads(db.execute("SELECT state FROM voyagers WHERE id=?",(a['id'],)).fetchone()[0])
+            assert state['seed']=='nouvel-archipel'
+            server.initialize(db)
+            assert server.world_settings(db)['seed']=='nouvel-archipel'
+
     finally:
         srv.shutdown()
         thread.join()
