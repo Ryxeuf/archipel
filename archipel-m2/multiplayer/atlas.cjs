@@ -1,5 +1,52 @@
-// Private v2 generator and destination selection. Compiled only by the Node simulator.
-const starters=[{id:'p0',name:'Port-Libre',x:52,y:85,port:true,prod:'food'},{id:'p1',name:'Boisvert',x:153,y:49,port:true,prod:'wood'},{id:'p2',name:'Rochefer',x:180,y:170,port:true,prod:'iron'},{id:'i0',name:'Île des Brumes',x:110,y:126},{id:'i1',name:'Récif des Lanternes',x:58,y:187},{id:'i2',name:'Anse du Silence',x:209,y:90}];
+// Private versioned generator and destination selection. Compiled only by Node.
+const starters=FOUNDING_LAYOUTS[W.geography===3?'3':'2'].map(p=>{
+  if(W.geography!==3)return p;
+  const scale=(W.spacing??100)/100;
+  return {...p,x:Math.round(52+(p.x-52)*scale),y:Math.round(85+(p.y-85)*scale)};
+});
+const sectorOf=p=>[Math.floor(p.x/SIZE),Math.floor(p.y/SIZE)];
+function starterPlaces(cx,cy){
+  const r=rng(W.seed+'|chunk|'+cx+','+cy);
+  return starters.filter(p=>W.geography!==3||sectorOf(p)[0]===cx&&sectorOf(p)[1]===cy)
+    .map(p=>({...p,shape:r(),stock:p.port?Object.fromEntries(GOODS.map(g=>[g,g===p.prod?95:30])):null}));
+}
+// A 6x6-sector region owns an irregular group. Centres and ring offsets
+// remain inside its margins, regardless of sector visit order.
+const REGION_SIZE=6*SIZE;
+function regionalGroup(rx,ry){
+  const r=rng(W.seed+'|v3-region|'+rx+','+ry);
+  const guaranteed=rx===2&&ry===0;
+  const center=guaranteed?{x:3260+r()*180,y:540+r()*180}:
+    {x:rx*REGION_SIZE+510+r()*420,y:ry*REGION_SIZE+510+r()*420};
+  if(!guaranteed && starters.some(p=>dist(p,center)<580))return [];
+  // V3 intentionally leaves some whole regions empty, with a guaranteed distant
+  // trading destination in the mission's historical 3000–3550 unit band.
+  const density=W.density??2;
+  if(!guaranteed&&r()>([0,.62,.82,1][density]))return [];
+  const c=sectorOf(center),key=c.join(',');
+  const prod=GOODS[Math.floor(r()*GOODS.length)];
+  const port={id:'harbor:'+key,name:'Comptoir '+({food:'des Marées',wood:'des Pins',iron:'des Forges'})[prod]+' ('+key+')',
+    ...center,shape:r(),port:true,outpost:true,prod,
+    stock:Object.fromEntries(GOODS.map(g=>[g,g===prod?62:30]))};
+  const places=[port], count=density+1, rotation=r()*Math.PI*2;
+  for(let n=0;n<count;n++){
+    const angle=rotation+(2*Math.PI*n/count)+(r()-.5)*.24;
+    const radius=175+r()*145;
+    const p={x:center.x+Math.cos(angle)*radius,y:center.y+Math.sin(angle)*radius};
+    const sk=sectorOf(p).join(',');
+    places.push({id:sk+':v3-'+rx+','+ry+'-'+n,name:['Île','Anse','Récif','Îlot'][Math.floor(r()*4)]+' '+['du Vent','des Goélands','de Corail','des Sables','du Levant','des Roches'][Math.floor(r()*6)]+' '+Math.abs(hash('v3|'+rx+','+ry+'|'+n)%997),...p,shape:r(),port:false,stock:null});
+  }
+  return places;
+}
+function v3Sector(cx,cy){
+  return regionalGroup(Math.floor(cx/6),Math.floor(cy/6)).filter(p=>{
+    const [x,y]=sectorOf(p);return x===cx&&y===cy;
+  });
+}
+function generateFounding(){
+  if(W.geography!==3){generate(0,0);return}
+  for(const p of starters)generate(...sectorOf(p));
+}
 
 function coastalBlock(cx, cy) {
   if (W.geography !== 2) return true;
@@ -11,6 +58,10 @@ function coastalBlock(cx, cy) {
 }
 
 function appendOutpost(cx, cy, islands) {
+  if(W.geography===3){
+    for(const p of v3Sector(cx,cy))if(p.outpost&&!islands.some(i=>i.id===p.id))islands.push(p);
+    return;
+  }
   if (!coastalBlock(cx, cy)) return;
   const blockX = Math.floor(cx / 2), blockY = Math.floor(cy / 2);
   const candidates = [
@@ -38,15 +89,16 @@ function appendOutpost(cx, cy, islands) {
 }
 
 function generate(cx,cy){let key=cx+','+cy;if(W.chunks[key])return;
+  if(W.geography===3){W.chunks[key]=[...starterPlaces(cx,cy),...v3Sector(cx,cy)];return}
   if ((cx || cy) && !coastalBlock(cx, cy)) { W.chunks[key]=[]; return; }
-  const r=rng(W.seed+'|chunk|'+key);let a=[];if(cx===0&&cy===0){a=starters.map(p=>({...p,shape:r(),stock:p.port?Object.fromEntries(GOODS.map(g=>[g,g===p.prod?95:30])):null}));}else{const count=1+Math.floor(r()*3);for(let n=0;n<count;n++){let id=`${key}:${n}`;a.push({id,name:['Anse','Îlot','Île','Récif'][Math.floor(r()*4)]+' '+['du Vent','des Goélands','de Corail','des Sables','du Levant','des Roches'][Math.floor(r()*6)]+' '+Math.abs(hash(id)%997),x:cx*SIZE+35+(n%2)*100+r()*45,y:cy*SIZE+35+Math.floor(n/2)*100+r()*55,shape:r(),port:false,stock:null})}}appendOutpost(cx,cy,a);W.chunks[key]=a}
+  const r=rng(W.seed+'|chunk|'+key);let a=[];if(cx===0&&cy===0){a=starterPlaces(cx,cy);}else{const count=1+Math.floor(r()*3);for(let n=0;n<count;n++){let id=`${key}:${n}`;a.push({id,name:['Anse','Îlot','Île','Récif'][Math.floor(r()*4)]+' '+['du Vent','des Goélands','de Corail','des Sables','du Levant','des Roches'][Math.floor(r()*6)]+' '+Math.abs(hash(id)%997),x:cx*SIZE+35+(n%2)*100+r()*45,y:cy*SIZE+35+Math.floor(n/2)*100+r()*55,shape:r(),port:false,stock:null})}}appendOutpost(cx,cy,a);W.chunks[key]=a}
 
 function reveal(){let p=W.ship,cx=Math.floor(p.x/SIZE),cy=Math.floor(p.y/SIZE);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){let nearX=clamp(p.x,x*SIZE,(x+1)*SIZE),nearY=clamp(p.y,y*SIZE,(y+1)*SIZE);if(Math.hypot(p.x-nearX,p.y-nearY)<=vision()+20)generate(x,y)}for(let i of all())if(dist(i,p)<=vision()&&!W.cartography.surveyed[i.id]){W.seen[i.id]=true;W.cartography.surveyed[i.id]=true;W.stats.discoveries++;msg('Découverte : '+i.name);if(i.outpost)activateRegionalTrade(i)}for(let x=Math.floor((p.x-vision())/10);x<=Math.floor((p.x+vision())/10);x++)for(let y=Math.floor((p.y-vision())/10);y<=Math.floor((p.y+vision())/10);y++)if(!W.cells[x+','+y]&&dist(p,{x:x*10+5,y:y*10+5})<=vision()){W.cells[x+','+y]=1;indexChartCell(x,y)}}
 
 function regionalNeighbors(port) {
   const candidates = [...pactPorts()];
   const cx = Math.floor(port.x / SIZE), cy = Math.floor(port.y / SIZE);
-  const maxDistance = W.geography === 2 ? 8 * SIZE : ECONOMY.maxLaneDistance;
+  const maxDistance = W.geography === 2 ? 8 * SIZE : 12 * SIZE;
   const radius = Math.ceil(maxDistance / SIZE);
   for (let x = cx - radius; x <= cx + radius; x++) {
     for (let y = cy - radius; y <= cy + radius; y++) appendOutpost(x, y, candidates);
@@ -92,6 +144,17 @@ function uncharted(place){
 
 function hasChartOffer(){
   if(all().some(uncharted))return true;
+  if(W.geography===3){
+    const [cx,cy]=sectorOf(W.ship);
+    for(let radius=1;radius<=8;radius++){
+      for(let x=cx-radius;x<=cx+radius;x++)for(let y=cy-radius;y<=cy+radius;y++){
+        if(Math.max(Math.abs(x-cx),Math.abs(y-cy))!==radius)continue;
+        generate(x,y);
+      }
+      if(all().some(uncharted))return true;
+    }
+    return false;
+  }
   generate(1,0);
   return W.chunks['1,0'].some(uncharted);
 }
@@ -203,7 +266,7 @@ function selectTreasureIsland(wreck) {
   const target = nearby.find(item => item.distance >= 85 && item.distance <= SIZE) || nearby[0];
   // In open ocean the nearest treasure island may lie beyond the wreck's sector.
   if (target) return target.place;
-  return adventureIslandsAround(wreck, 4 * SIZE).filter(place => !place.port)
+  return adventureIslandsAround(wreck, (W.geography===3?10:4) * SIZE).filter(place => !place.port)
     .sort((a,b) => dist(wreck,a) - dist(wreck,b) || a.id.localeCompare(b.id))[0];
 }
 

@@ -1251,7 +1251,7 @@ function crewLimit(){return fittingCrewLimit()}
 function init(){
   closeServices();
   const home={id:'p0',name:'Port-Libre',x:52,y:85,port:true,prod:'food',shape:0,stock:{wood:30,food:95,iron:30}};
-  W={geography:2,time:0,chunks:{'0,0':[home]},seen:{p0:true},cells:{},local:{},log:[],story:motifs[2],
+  W={geography:sharedSession.geography??2,time:0,chunks:{'0,0':[home]},seen:{p0:true},cells:{},local:{},log:[],story:motifs[2],
     quest:0,stats:{trades:0,npcTrades:0,harvest:0,discoveries:0},
     ship:{x:52,y:85,target:null,hp:100,gold:120,crew:0,foodHours:0,inv:{wood:4,food:18,iron:0}},npcs:[]};
   scene=null;chartOnShore=false;path=[];notice='';paused=false;resetDeck();
@@ -3794,7 +3794,7 @@ function forgetTrainingParticipant(id) {
 
 
 
-const MANUAL_COURSE_RANGE=240;
+
 
 function courseDecision(target) {
   if(W.combat?.stage==='engaged') {
@@ -3806,9 +3806,9 @@ function courseDecision(target) {
   if(!target.id) {
     const decision=shipCapability(NAV_CAPS.manual);
     if(!decision.allowed)return decision;
-    if(dist(W.ship,target)>MANUAL_COURSE_RANGE+.0001) {
+    if(dist(W.ship,target)>manualCourseRange()+.0001) {
       return {allowed:false,actor:null,reason:'range',
-        message:'Un cap manuel couvre au plus '+MANUAL_COURSE_RANGE+' unités à la fois.'};
+        message:'Un cap manuel couvre au plus '+manualCourseRange()+' unités à la fois.'};
     }
     return decision;
   }
@@ -3865,7 +3865,7 @@ function setCourse(target,{route=false}={}) {
 
 function setManualBearing(target) {
   const ship=displayedShip(), distance=dist(ship,target);
-  const fraction=distance>MANUAL_COURSE_RANGE?MANUAL_COURSE_RANGE/distance:1;
+  const fraction=distance>manualCourseRange()?manualCourseRange()/distance:1;
   return setCourse({x:ship.x+(target.x-ship.x)*fraction,y:ship.y+(target.y-ship.y)*fraction});
 }
 

@@ -14,7 +14,9 @@ function island(id){return all().find(i=>i.id===id)}
 
 function ports(){return all().filter(i=>i.port)}
 
-function pactPorts(){return W.chunks['0,0'].filter(i=>i.port)}
+function pactPorts(){return ['p0','p1','p2'].map(island).filter(Boolean)}
+
+function manualCourseRange(){return W.geography===3?1440:240}
 
 function msg(t){W.log.unshift({t:W.time,msg:t});W.log=W.log.slice(0,50)}
 

@@ -63,7 +63,7 @@ def multiplayer(suite):
             'test_offline_restart.py', 'test_knowledge_http.py', 'test_exchange_http.py', 'test_contract_http.py',
             'test_social_http.py',
             'test_perf_collector.py', 'test_perf_render.py', 'test_perf_network.py',
-            'test_perf_probe.py', 'test_geography_order.cjs', 'test_geography_candidate.cjs',
+            'test_perf_probe.py', 'test_geography_order.cjs', 'test_geography_candidate.cjs', 'test_geography_v3.cjs', 'test_geography_v3.py',
         ]
         scripts += [f'test_reception_{name}.py' for name in RECEPTIONS]
     elif suite == 'receptions':

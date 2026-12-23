@@ -77,7 +77,8 @@ def captain_view(world):
     hires = {p['id']: pools[p['id']] for group in chunks.values() for p in group
              if p['id'] in pools and math.hypot(me['x']-p['x'], me['y']-p['y']) < 5}
     view = world.copy()
-    view.pop('seed', None)
+    for key in ('seed','density','spacing'):
+        view.pop(key,None)
     view.pop('sight', None)
     view.update(chunks=chunks, missions=missions, npcs=nearby(world['npcs']),
                 local={k: v for k, v in world['local'].items() if surveyed.get(k)},

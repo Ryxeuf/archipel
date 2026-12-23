@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const readline = require('node:readline');
 const rules = fs.readFileSync(path.join(__dirname,'sailing.js'),'utf8');
+const layouts = fs.readFileSync(path.join(__dirname,'geography.json'),'utf8');
 const atlas = fs.readFileSync(path.join(__dirname,'atlas.cjs'),'utf8');
 const crew = fs.readFileSync(path.join(__dirname,'crew.js'),'utf8');
 const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
@@ -14,11 +15,19 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
   function save(){}
   function indexChartCell(){}
   ${rules}
+  const FOUNDING_LAYOUTS=${layouts};
   ${atlas}
   ${crew}
   quayCargo=command?.reserved||null;
+  if(command?.kind==='preview'){
+    // Bounded, disposable atlas with the very same generator and no game writes.
+    const radius=command.scope==='regional'?16:6;
+    for(let x=-radius;x<=radius;x++)for(let y=-radius;y<=radius;y++)generate(x,y);
+    const places=all().map(({id,name,x,y,port,outpost})=>({id,name,x,y,port:!!port,outpost:!!outpost}));
+    return {places,empty:Object.values(W.chunks).filter(p=>!p.length).length,sectors:Object.keys(W.chunks).length};
+  }
   if(command?.kind==='atlas'){
-    generate(0,0);
+    generateFounding();
     if(command.fresh){
       W.story=motifs[Math.floor(rng(W.seed+'|story')()*motifs.length)];
       island(W.story.port).stock[W.story.good]=5;
@@ -189,11 +198,12 @@ const simulate = new Function('W', 'seconds', 'phase', 'idle', 'command', `
         const distance=dist(ship,target);
         if(!Number.isFinite(distance))return reject('Coordonnées hors limites.');
         // Store initial distance before limiting
-        if(distance>240){
+        const limit=manualCourseRange();
+        if(distance>limit){
           // Store the clipped distance as initialDistance for progress calculation
-          target.initialDistance = 240;
-          target.x=ship.x+240*(target.x-ship.x)/distance;
-          target.y=ship.y+240*(target.y-ship.y)/distance;
+          target.initialDistance = limit;
+          target.x=ship.x+limit*(target.x-ship.x)/distance;
+          target.y=ship.y+limit*(target.y-ship.y)/distance;
         } else {
           target.initialDistance = distance;
         }

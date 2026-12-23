@@ -21,6 +21,8 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 GEOGRAPHY = 2
+DEFAULT_DENSITY = 2
+DEFAULT_SPACING = 100
 DEFAULT_SEED = 'premiers-vents'
 
 def connect(path):
@@ -38,7 +40,8 @@ def initialize(db):
             state TEXT, seen REAL DEFAULT 0, presence TEXT, last_order TEXT, response TEXT);
         CREATE TABLE IF NOT EXISTS supplies(name TEXT PRIMARY KEY, quantity INTEGER);
         CREATE TABLE IF NOT EXISTS world_settings(
-            id INTEGER PRIMARY KEY CHECK(id=1), seed TEXT NOT NULL, generation INTEGER NOT NULL);
+            id INTEGER PRIMARY KEY CHECK(id=1), seed TEXT NOT NULL, generation INTEGER NOT NULL,
+            geography INTEGER NOT NULL DEFAULT 2, density INTEGER NOT NULL DEFAULT 2, spacing INTEGER NOT NULL DEFAULT 100);
 
 
         CREATE TABLE IF NOT EXISTS offers(
@@ -46,30 +49,55 @@ def initialize(db):
         CREATE TABLE IF NOT EXISTS proceeds(seller INTEGER PRIMARY KEY, gold INTEGER);
         CREATE TABLE IF NOT EXISTS radio(id INTEGER PRIMARY KEY, captain INTEGER, body TEXT);
     """)
-    db.execute("INSERT OR IGNORE INTO world_settings VALUES(1,?,0)", (DEFAULT_SEED,))
+    columns={row[1] for row in db.execute("PRAGMA table_info(world_settings)")}
+    for name,value in (('geography',GEOGRAPHY),('density',DEFAULT_DENSITY),('spacing',DEFAULT_SPACING)):
+        if name not in columns:
+            db.execute(f"ALTER TABLE world_settings ADD COLUMN {name} INTEGER NOT NULL DEFAULT {value}")
+    db.execute("INSERT OR IGNORE INTO world_settings(id,seed,generation) VALUES(1,?,0)", (DEFAULT_SEED,))
     social.initialize(db)
     ocean.initialize(db)
     passage.initialize(db,time.time())
 
 
 def world_settings(db):
-    row = db.execute("SELECT seed,generation FROM world_settings WHERE id=1").fetchone()
-    return dict(seed=row["seed"], generation=row["generation"],
-                geography=GEOGRAPHY, secondsPerHour=ocean.INTERVAL)
+    row = db.execute("SELECT seed,generation,geography,density,spacing FROM world_settings WHERE id=1").fetchone()
+    return dict(row,secondsPerHour=ocean.INTERVAL)
+
+
+def requested_geography(payload, fallback=None):
+    """Validate a versioned configuration shared by preview and reset."""
+    fallback = fallback or dict(geography=GEOGRAPHY,density=DEFAULT_DENSITY,spacing=DEFAULT_SPACING)
+    seed=payload.get('seed')
+    if not isinstance(seed,str) or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',seed):
+        raise ValueError
+    config=dict(seed=seed)
+    for name,allowed in (('geography',(2,3)),('density',(1,2,3)),('spacing',(80,100,125))):
+        value=payload.get(name,fallback[name])
+        if type(value) is not int or value not in allowed:
+            raise ValueError
+        config[name]=value
+    if config['geography']==2:
+        config.update(density=DEFAULT_DENSITY,spacing=DEFAULT_SPACING)
+    return config
 
 
 def reset_world(database, payload):
     """Archive a coherent SQLite snapshot and reset under the same write lock."""
-    if (set(payload) != {'reset','generation','seed'} or payload['reset'] != 'REINITIALISER'
-            or type(payload['generation']) is not int or not isinstance(payload['seed'],str)
-            or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',payload['seed'])):
+    if (not {'reset','generation','seed'} <= payload.keys() or
+            not payload.keys() <= {'reset','generation','seed','geography','density','spacing'} or
+            payload['reset'] != 'REINITIALISER' or type(payload['generation']) is not int):
         return 400, {"error":"Confirmation ou graine invalide."}
     db = connect(database)
     archive = None
     archived = False
     try:
         db.execute("BEGIN IMMEDIATE")
-        generation = world_settings(db)['generation']
+        settings = world_settings(db)
+        generation = settings['generation']
+        try:
+            config = requested_geography(payload,settings)
+        except ValueError:
+            return 400, {"error":"Paramètres de géographie invalides."}
         if payload['generation'] != generation:
             return 409, {"error":"Le monde a changé. Actualisez la capitainerie."}
         # WAL allows a second connection to read the last committed snapshot
@@ -93,8 +121,8 @@ def reset_world(database, payload):
                       presence=NULL,last_order=NULL,response=NULL""")
         for table in ('passages','offers','proceeds','radio','supplies','ocean'):
             db.execute("DELETE FROM "+table)
-        db.execute("UPDATE world_settings SET seed=?,generation=? WHERE id=1",
-                   (payload['seed'],generation+1))
+        db.execute("UPDATE world_settings SET seed=?,generation=?,geography=?,density=?,spacing=? WHERE id=1",
+                   (config['seed'],generation+1,config['geography'],config['density'],config['spacing']))
         ocean.initialize(db)
         result = dict(settings=world_settings(db),backup=Path(archive).name)
         db.commit()
@@ -164,7 +192,8 @@ def restore_crew(world,previous):
 
 def synchronize(db, player, data, now, simulator):
     incoming = data['world'].copy()
-    if incoming['geography'] != GEOGRAPHY:
+    settings=world_settings(db)
+    if incoming['geography'] != settings['geography']:
         raise ValueError
     captain=player['id']
     hour,phase=passage.clock(db,now)
@@ -179,7 +208,7 @@ def synchronize(db, player, data, now, simulator):
                  cartography=dict(surveyed={},sold={},purchased={}),
                  missions=[], adventure=None, adventureTraffic=None, combat=None,
                  economy=dict(ships=[],activated={},ledger={},observations={}),
-                 contracts={}, seed=db.execute('SELECT seed FROM world_settings WHERE id=1').fetchone()[0])
+                 contracts={}, seed=settings['seed'], density=settings['density'], spacing=settings['spacing'])
     notes=incoming.get('economy',{}).get('observations',{})
     for key in (*private,'forecast','chartAvailable','sight'):
         incoming.pop(key,None)
@@ -196,6 +225,8 @@ def synchronize(db, player, data, now, simulator):
         position={'x':52,'y':85,'target':None}
     for key,default in private.items():
         world[key]=source.get(key,default)
+    for key in ('density','spacing'):
+        world[key]=settings[key]
     # Keep personal market notes, without letting them create a port or lane.
     for pid,quote in notes.items():
         if world['seen'].get(pid) and isinstance(quote,dict):
@@ -360,7 +391,7 @@ class Handler(BaseHTTPRequestHandler):
                     # New page claims the revision so an old tab cannot overwrite it.
                     db.execute("UPDATE voyagers SET state=?,revision=revision+1,response=?,last_order=NULL WHERE id=?",(state,json.dumps(dict(world=current)),player['id']))
                     state=json.dumps(captain_view(current),separators=(',',':'))
-                boot = dict(phase=phase,hour=hour,id=player["id"],revision=player["revision"]+int(bool(state)),state=state)
+                boot = dict(phase=phase,hour=hour,id=player["id"],revision=player["revision"]+int(bool(state)),state=state,geography=world_settings(db)["geography"])
                 if resume:
                     db.commit()
                     return self.reply(200,boot)
@@ -396,12 +427,16 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200,body,"text/html" if data is None else "application/json",issued)
 
     def authorized(self,admin=False):
+        # A browser may preemptively send cached Basic credentials after visiting
+        # /admin. The game is public and keeps its separate cookie identity.
+        if not admin:
+            return True
         supplied = self.headers.get("Authorization", "").encode("latin1")
-        expected=self.server.admin_auth if admin else self.server.authorization
+        expected=self.server.admin_auth
         if secrets.compare_digest(supplied,expected):
             return True
         self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="Administration"' if admin else 'Basic realm="Archipel"')
+        self.send_header("WWW-Authenticate", 'Basic realm="Administration"')
         self.end_headers()
         return False
 
@@ -469,7 +504,7 @@ class Handler(BaseHTTPRequestHandler):
                         food=ship['inv']['food'],crew=ship['crew'],
                         debt=sum(m['debt'] for m in ship['sailors'])))
                 names={'p0':'Port-Libre','p1':'Boisvert','p2':'Rochefer'}
-                ports={key:dict(name=names[key],x=x,y=y) for key,(x,y,_) in ocean.PORTS.items()}
+                ports={key:dict(name=names[key],x=x,y=y) for key,(x,y,_) in ocean.founding_ports(*ocean.configuration(db)).items()}
                 stocks={port:dict(db.execute("SELECT substr(name,9),quantity FROM supplies WHERE name LIKE ?",(f'port:{port}:%',))) for port in ocean.PORTS}
                 messages=[dict(r) for r in db.execute('''SELECT id,captain,body,reported FROM radio
                     WHERE sent>? AND body<>'' ORDER BY reported DESC,id DESC''',(now-300,))]
@@ -501,6 +536,18 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeError):
             return self.reply(400, {"error": "Ordre illisible."})
         if moderate:
+            if 'preview' in payload:
+                try:
+                    if (payload['preview'] is not True or
+                            not payload.keys() <= {'preview','seed','geography','density','spacing','scope'} or
+                            payload.get('scope') not in ('local','regional')):
+                        raise ValueError
+                    config=requested_geography(payload)
+                    atlas=self.server.simulator.advance(dict(**config,chunks={}),0,0,
+                        command=dict(kind='preview',scope=payload['scope']))
+                except (ValueError,TypeError):
+                    return self.reply(400,{"error":"Paramètres de prévisualisation invalides."})
+                return self.reply(200,dict(settings=config,**atlas))
             if 'reset' in payload:
                 status, result = reset_world(self.server.database,payload)
                 return self.reply(status,result)
