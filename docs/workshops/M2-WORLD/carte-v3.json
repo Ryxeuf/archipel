@@ -1,0 +1,18 @@
+{
+  "units": "world",
+  "status": "proposal",
+  "places": [
+    {"id":"p0","name":"Port-Libre","x":52,"y":85,"kind":"port"},
+    {"id":"i0","name":"Île des Brumes","x":180,"y":205,"kind":"island"},
+    {"id":"a0","name":"Îlot du Phare","x":-105,"y":28,"kind":"island"},
+    {"id":"i1","name":"Récif des Lanternes","x":-75,"y":315,"kind":"reef"},
+    {"id":"p1","name":"Boisvert","x":650,"y":-260,"kind":"port"},
+    {"id":"a1","name":"Îlot des Cèdres","x":820,"y":-355,"kind":"island"},
+    {"id":"a2","name":"Anse des Pins","x":855,"y":-125,"kind":"island"},
+    {"id":"a3","name":"Récif du Levant","x":515,"y":-430,"kind":"reef"},
+    {"id":"p2","name":"Rochefer","x":870,"y":640,"kind":"port"},
+    {"id":"i2","name":"Anse du Silence","x":705,"y":770,"kind":"island"},
+    {"id":"a4","name":"Île des Roches","x":1070,"y":720,"kind":"island"},
+    {"id":"a5","name":"Récif du Sud","x":1020,"y":480,"kind":"reef"}
+  ]
+}

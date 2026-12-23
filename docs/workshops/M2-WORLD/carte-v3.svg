@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="800" viewBox="0 0 900 800" role="img" aria-label="Proposition de trois archipels séparés par la mer">
+<rect width="900" height="800" fill="#103b51"/>
+<text x="35" y="38" fill="#f3dc9f" font-size="24" font-family="Georgia">Archipel · région de départ proposée</text>
+<text x="35" y="64" fill="#9cc5d2" font-size="13" font-family="sans-serif">Carte schématique · nord en haut · distances en unités du monde</text>
+<path d="M233.2 362.9 L550.2 180.1" stroke="#dbbd7b" stroke-width="1.5" stroke-dasharray="6 7"/>
+<text x="391.7" y="259.5" fill="#f6df9f" text-anchor="middle" font-family="sans-serif" font-size="14">690 u</text>
+<path d="M233.2 362.9 L666.8 657.1" stroke="#dbbd7b" stroke-width="1.5" stroke-dasharray="6 7"/>
+<text x="450.0" y="498.0" fill="#f6df9f" text-anchor="middle" font-family="sans-serif" font-size="14">989 u</text>
+<path d="M550.2 180.1 L666.8 657.1" stroke="#dbbd7b" stroke-width="1.5" stroke-dasharray="6 7"/>
+<text x="608.5" y="406.6" fill="#f6df9f" text-anchor="middle" font-family="sans-serif" font-size="14">926 u</text>
+<ellipse cx="233.21" cy="362.95" rx="35.65" ry="23.46" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="233.21" cy="359.95" rx="23" ry="14.950000000000001" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<rect x="228.21" y="352.95" width="10" height="10" rx="1" fill="#f4d189"/>
+<text x="233.2" y="397.9" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#fff0cf">Port-Libre</text>
+<ellipse cx="301.05" cy="426.55" rx="23.25" ry="15.3" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="301.05" cy="423.55" rx="15" ry="9.75" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<text x="301.1" y="453.6" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Île des Brumes</text>
+<ellipse cx="150.0" cy="332.74" rx="23.25" ry="15.3" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="150.0" cy="329.74" rx="15" ry="9.75" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<text x="150.0" y="359.7" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Îlot du Phare</text>
+<ellipse cx="165.9" cy="484.85" rx="12.4" ry="8.16" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="165.9" cy="481.85" rx="8" ry="5.2" fill="#dfb668" stroke="#e0c88b" stroke-width="3"/>
+<text x="165.9" y="504.9" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Récif des Lanternes</text>
+<ellipse cx="550.1500000000001" cy="180.10000000000002" rx="35.65" ry="23.46" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="550.1500000000001" cy="177.10000000000002" rx="23" ry="14.950000000000001" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<rect x="545.1500000000001" y="170.10000000000002" width="10" height="10" rx="1" fill="#f4d189"/>
+<text x="550.2" y="215.1" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#fff0cf">Boisvert</text>
+<ellipse cx="640.25" cy="129.75" rx="23.25" ry="15.3" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="640.25" cy="126.75" rx="15" ry="9.75" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<text x="640.2" y="156.8" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Îlot des Cèdres</text>
+<ellipse cx="658.8" cy="251.65" rx="23.25" ry="15.3" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="658.8" cy="248.65" rx="15" ry="9.75" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<text x="658.8" y="278.6" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Anse des Pins</text>
+<ellipse cx="478.6" cy="90.0" rx="12.4" ry="8.16" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="478.6" cy="87.0" rx="8" ry="5.2" fill="#dfb668" stroke="#e0c88b" stroke-width="3"/>
+<text x="478.6" y="110.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Récif du Levant</text>
+<ellipse cx="666.75" cy="657.1" rx="35.65" ry="23.46" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="666.75" cy="654.1" rx="23" ry="14.950000000000001" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<rect x="661.75" y="647.1" width="10" height="10" rx="1" fill="#f4d189"/>
+<text x="666.8" y="692.1" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#fff0cf">Rochefer</text>
+<ellipse cx="579.3" cy="726.0" rx="23.25" ry="15.3" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="579.3" cy="723.0" rx="15" ry="9.75" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<text x="579.3" y="753.0" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Anse du Silence</text>
+<ellipse cx="772.75" cy="699.5" rx="23.25" ry="15.3" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="772.75" cy="696.5" rx="15" ry="9.75" fill="#71965b" stroke="#e0c88b" stroke-width="3"/>
+<text x="772.8" y="726.5" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Île des Roches</text>
+<ellipse cx="746.25" cy="572.3" rx="12.4" ry="8.16" fill="#3ba2a3" opacity=".8"/>
+<ellipse cx="746.25" cy="569.3" rx="8" ry="5.2" fill="#dfb668" stroke="#e0c88b" stroke-width="3"/>
+<text x="746.2" y="592.3" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#fff0cf">Récif du Sud</text>
+<path d="M40 748V738M40 743H146M146 738V748" stroke="#e4d7b6" stroke-width="2"/>
+<text x="93" y="766" text-anchor="middle" font-family="sans-serif" fill="#e4d7b6" font-size="13">200 u</text>
+<text x="840" y="98" fill="#e4d7b6" font-size="20" font-family="sans-serif">N ↑</text>
+</svg>

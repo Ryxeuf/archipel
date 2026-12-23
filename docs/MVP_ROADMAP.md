@@ -214,3 +214,10 @@ Après MVP, reprendre selon les besoins l'économie avancée, l'autonomie PNJ, l
 le PvP, les missions émergentes, les navires personnalisés et le laboratoire complet.
 Conserver comme pistes les extensions, biomes et monstres des profondeurs. La variante
 de densité #15 reste expérimentale. Voir [index et archives](INDEX.md).
+
+## Retour interface et monde de test du 23 décembre
+
+- Correctif de navigation : dernier cap graphique conservé à l'arrêt, à l'arrivée et après rechargement du même profil lorsque le navigateur a mémorisé le cap.
+- Administration : [réinitialisation v2 et choix de graine](specs/M2-WORLD-ADMIN.md), avec copie SQLite préalable et révision invalidée. Ne pas confondre cette copie avec la restauration qualifiée de MVP-11.
+- **Proposition P1 · géographie v3**, [aperçu et critères](workshops/M2-WORLD/README.md). Trois archipels distincts, longues traversées, densité irrégulière. Un nouveau monde de test et sa génération doivent être prévisualisés puis qualifiés. Dépendances : restauration MVP-11, coordonnées partagées entre moteur Node, flotte Python et démarrage client, parcours de contrat et autonomie MVP-10. Aucun changement de la v2 sur un monde existant.
+
