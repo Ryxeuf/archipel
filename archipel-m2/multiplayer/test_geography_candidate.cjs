@@ -2,7 +2,7 @@
 // Offline experiment only. Never feed geography 3 to the live server.
 const assert = require('node:assert/strict');
 const rules = require('node:fs').readFileSync(__dirname+'/sailing.js','utf8');
-const generator = require('node:fs').readFileSync(__dirname+'/atlas.cjs','utf8');
+const generator = 'const FOUNDING_LAYOUTS='+require('node:fs').readFileSync(__dirname+'/geography.json','utf8')+';\n'+require('node:fs').readFileSync(__dirname+'/atlas.cjs','utf8');
 const simulate = new Function('W','keys',rules+generator+`
   const v2 = coastalBlock;
   coastalBlock = (x,y) => {

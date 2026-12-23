@@ -1,0 +1,126 @@
+{
+  "2": [
+    {
+      "id": "p0",
+      "name": "Port-Libre",
+      "x": 52,
+      "y": 85,
+      "port": true,
+      "prod": "food"
+    },
+    {
+      "id": "p1",
+      "name": "Boisvert",
+      "x": 153,
+      "y": 49,
+      "port": true,
+      "prod": "wood"
+    },
+    {
+      "id": "p2",
+      "name": "Rochefer",
+      "x": 180,
+      "y": 170,
+      "port": true,
+      "prod": "iron"
+    },
+    {
+      "id": "i0",
+      "name": "Île des Brumes",
+      "x": 110,
+      "y": 126
+    },
+    {
+      "id": "i1",
+      "name": "Récif des Lanternes",
+      "x": 58,
+      "y": 187
+    },
+    {
+      "id": "i2",
+      "name": "Anse du Silence",
+      "x": 209,
+      "y": 90
+    }
+  ],
+  "3": [
+    {
+      "id": "p0",
+      "name": "Port-Libre",
+      "x": 52,
+      "y": 85,
+      "port": true,
+      "prod": "food"
+    },
+    {
+      "id": "i0",
+      "name": "Île des Brumes",
+      "x": 180,
+      "y": 205
+    },
+    {
+      "id": "a0",
+      "name": "Îlot du Phare",
+      "x": -105,
+      "y": 28
+    },
+    {
+      "id": "i1",
+      "name": "Récif des Lanternes",
+      "x": -75,
+      "y": 315
+    },
+    {
+      "id": "p1",
+      "name": "Boisvert",
+      "x": 650,
+      "y": -260,
+      "port": true,
+      "prod": "wood"
+    },
+    {
+      "id": "a1",
+      "name": "Îlot des Cèdres",
+      "x": 820,
+      "y": -355
+    },
+    {
+      "id": "a2",
+      "name": "Anse des Pins",
+      "x": 855,
+      "y": -125
+    },
+    {
+      "id": "a3",
+      "name": "Récif du Levant",
+      "x": 515,
+      "y": -430
+    },
+    {
+      "id": "p2",
+      "name": "Rochefer",
+      "x": 870,
+      "y": 640,
+      "port": true,
+      "prod": "iron"
+    },
+    {
+      "id": "i2",
+      "name": "Anse du Silence",
+      "x": 705,
+      "y": 770
+    },
+    {
+      "id": "a4",
+      "name": "Île des Roches",
+      "x": 1070,
+      "y": 720
+    },
+    {
+      "id": "a5",
+      "name": "Récif du Sud",
+      "x": 1020,
+      "y": 480
+    }
+  ]
+}

@@ -44,7 +44,14 @@ with tempfile.TemporaryDirectory() as tmp:
         world['playerScene'] = None
         world.pop('cells')
         order = dict(world=world,order='one',revision=0,fogDelta=True,helm=dict(kind='course',x=245,y=85))
-        assert request('/api/sync',first,order)[0] == 200
+        # Cached Basic credentials must not turn a public game into a login prompt.
+        cached = {**first,'Authorization':srv.admin_auth.decode()}
+        assert request('/',cached)[0] == 200
+        assert request('/api/art/harbor.webp',cached)[0] == 200
+        assert resume(cached)['id'] == a['id']
+        assert request('/',{**first,'Authorization':'Basic invalid'})[0] == 200
+        assert request('/admin/state',{**first,'Authorization':'Basic invalid'})[0] == 401
+        assert request('/api/sync',cached,order)[0] == 200
         assert resume(first)['revision'] > a['revision']
         assert resume(second)['revision'] == b['revision']
         # Reset is an authenticated, same-origin operation with explicit confirmation
@@ -52,7 +59,7 @@ with tempfile.TemporaryDirectory() as tmp:
         admin = {'Authorization':srv.admin_auth.decode()}
         def settings():
             return json.loads(request('/admin/state',admin)[2])['settings']
-        assert settings()==dict(seed='premiers-vents',generation=0,geography=2,secondsPerHour=4)
+        assert settings()==dict(seed='premiers-vents',generation=0,geography=2,density=2,spacing=100,secondsPerHour=4)
         payload=dict(reset='REINITIALISER',generation=0,seed='nouvel-archipel')
         assert request('/admin/state',first,payload)[0]==401
         assert request('/admin/state',{**admin,'Origin':'https://example.invalid'},payload)[0]==403

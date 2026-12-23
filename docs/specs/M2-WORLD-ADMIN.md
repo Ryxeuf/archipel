@@ -11,8 +11,11 @@ docker compose exec -T m2 cat /data/admin-invitation
 
 La section Monde de test expose la graine privée active, la version de
 géographie, la génération et le rapport temps réel / temps de jeu. La graine
-est modifiable à la création d'un nouveau monde. Les paramètres structurels
-et d'équilibrage restent fixes. La v2 demeure la seule géographie jouable.
+est modifiable à la création d'un nouveau monde. Depuis la livraison v3, la capitainerie choisit aussi la version, la
+densité et l'espacement des archipels fondateurs, et permet une prévisualisation
+locale ou régionale déterministe. Les paramètres économiques hors adaptation
+du transport marchand v3 restent fixes. Un monde v2 existant conserve ses
+coordonnées et paramètres jusqu'à la confirmation explicite d'une remise à zéro.
 
 ## Réinitialisation explicite
 
@@ -40,12 +43,22 @@ ressources remis à zéro, refus du rejeu et d'une génération obsolète, même
 au redémarrage de partie, graine privée persistante. Le test
 test_reception_da07_57.py couvre ces conditions.
 
-[Proposition de carte v3](../workshops/M2-WORLD/README.md) et suite de l'administration :
-prévisualiser le monde, régler densité et distances lors de la création, compléter
-la restauration, puis qualifer les réglages économiques.
+[Proposition historique de carte v3](../workshops/M2-WORLD/README.md).
+La suite de l'administration concerne la restauration et les réglages économiques.
+Le [contrat v3](M2-GEOGRAPHY-V3.md) documente la livraison.
 
 Recette Chromium locale sur une base temporaire, largeur 390 et 1280 px :
 authentification Basic, lecture des paramètres, choix d'une graine et confirmation
 par le formulaire. Les deux opérations ont produit une archive et actualisé la
 graine, sans erreur JavaScript ni débordement horizontal. [Aperçu de la
 capitainerie](../workshops/M2-WORLD/capitainerie.png).
+
+
+## Accès public au jeu
+
+Retour de Rémy du 23 décembre 2026 : aucun mot de passe pour /play ni son API.
+Le navigateur identifie son capitaine avec le cookie existant. L'authentification
+Basic protège seulement /admin et /admin/state. Ignorer les en-têtes
+Authorization renvoyés automatiquement sur les routes publiques après une
+connexion à la capitainerie. Les comptes utilisateurs, la récupération d'identité
+et la reprise sur plusieurs appareils sont reportés après le MVP.

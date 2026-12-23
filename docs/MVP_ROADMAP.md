@@ -219,5 +219,6 @@ de densité #15 reste expérimentale. Voir [index et archives](INDEX.md).
 
 - Correctif de navigation : dernier cap graphique conservé à l'arrêt, à l'arrivée et après rechargement du même profil lorsque le navigateur a mémorisé le cap.
 - Administration : [réinitialisation v2 et choix de graine](specs/M2-WORLD-ADMIN.md), avec copie SQLite préalable et révision invalidée. Ne pas confondre cette copie avec la restauration qualifiée de MVP-11.
-- **Proposition P1 · géographie v3**, [aperçu et critères](workshops/M2-WORLD/README.md). Trois archipels distincts, longues traversées, densité irrégulière. Un nouveau monde de test et sa génération doivent être prévisualisés puis qualifiés. Dépendances : restauration MVP-11, coordonnées partagées entre moteur Node, flotte Python et démarrage client, parcours de contrat et autonomie MVP-10. Aucun changement de la v2 sur un monde existant.
+- **P1 · géographie v3**, [générateur, réglages et réception](specs/M2-GEOGRAPHY-V3.md). Prévisualisation et activation explicite de la v3 dans la capitainerie, avec sauvegarde préalable. V2 inchangée sur le monde existant. Le contrat aller-retour à deux a été qualifié sur base temporaire ; la recette prolongée MVP-10/12 et la restauration MVP-11 restent à mener.
+- Accès joueur direct par cookie, authentification réservée à la capitainerie. Comptes utilisateurs et reprise multi-appareils après le MVP.
 

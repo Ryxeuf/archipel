@@ -16,6 +16,7 @@ h1{font-size:clamp(34px,5vw,56px)}h2{font-size:24px}
 time{font-size:23px;color:#ffd595}
 article{background:#15323a;border:1px solid #365660;border-radius:12px;padding:18px;min-width:0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+canvas[hidden],#previewLegend[hidden]{display:none}
 canvas{display:block;width:100%;aspect-ratio:1.55;background:#0a252f;border-radius:8px;margin:12px 0}
 .captains{color:#78dbdb}.merchant{color:#ffd595}
 .scroll{overflow:auto}
@@ -27,12 +28,15 @@ button{color:#f9ecd4;background:transparent;border:1px solid #61797d;border-radi
 .settings{margin-top:18px}
 .settings form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:end;gap:12px}
 .settings label{display:grid;gap:6px}
-.settings input{min-width:0;width:100%;padding:10px;color:#f5eddc;background:#0d232b;border:1px solid #61797d;border-radius:6px;font:inherit}
+.settings input,.settings select{min-width:0;width:100%;padding:10px;color:#f5eddc;background:#0d232b;border:1px solid #61797d;border-radius:6px;font:inherit}
 .settings button{background:#713e36;border-color:#db8c77;min-height:44px}
+.settings button.preview{background:#21535c;border-color:#76a9ad}
+#worldPreview{aspect-ratio:1.55;border:1px solid #365660}
+#previewStats{color:#add0ce;margin:5px 0}
 .settings button:disabled{opacity:.5;cursor:default}
 #resetStatus{overflow-wrap:anywhere}
 #status{color:#a7d6bc}#status.error{color:#ffaf94}
-@media(max-width:850px){.grid{grid-template-columns:1fr}article{padding:12px}body{font-size:14px}}
+@media(max-width:850px){.grid{grid-template-columns:1fr}article{padding:12px}body{font-size:14px}#worldPreview{aspect-ratio:1}}
 </style>
 </head>
 <body><main>
@@ -44,10 +48,18 @@ button{color:#f9ecd4;background:transparent;border:1px solid #61797d;border-radi
 <p>La réinitialisation remet à zéro tous les capitaines, marchés, découvertes, échanges et trajets. Les identités navigateur sont conservées. Une copie SQLite du monde précédent est créée sur le serveur avant toute modification. Les joueurs devront recharger la page.</p>
 <form id="resetForm">
 <label>Graine du prochain monde<input id="worldSeed" name="seed" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" required></label>
+<label>Géographie<select id="worldGeography"><option value="2">v2 · historique</option><option value="3">v3 · archipels espacés</option></select></label>
+<label>Densité des archipels<select id="worldDensity"><option value="1">Faible</option><option value="2">Équilibrée</option><option value="3">Élevée</option></select></label>
+<label>Distances entre les ports fondateurs<select id="worldSpacing"><option value="80">Rapprochées · 80 %</option><option value="100">Standard · 100 %</option><option value="125">Éloignées · 125 %</option></select></label>
+<label>Zone de prévisualisation<select id="previewScope"><option value="local">Archipel de départ</option><option value="regional">Région étendue</option></select></label>
+<button id="previewWorld" type="button" class="preview">Prévisualiser la carte</button>
 <label>Confirmation (REINITIALISER)<input id="resetConfirm" autocomplete="off" required></label>
 <button id="resetWorld" disabled>Réinitialiser le monde</button>
 </form>
 <p id="resetStatus" role="status"></p>
+<canvas id="worldPreview" aria-label="Carte générée à partir des paramètres sélectionnés" hidden></canvas>
+<div id="previewLegend" class="line" hidden><small style="color:#ffdc87">● Ports fondateurs</small><small style="color:#dcad73">● Comptoirs</small><small style="color:#9abf8d">● Îles et récifs</small></div>
+<p id="previewStats" role="status">Choisissez une graine et prévisualisez le monde avant sa création.</p>
 </article>
 <div class="grid">
 <article><h2>Positions en mer</h2><canvas id="chart" aria-label="Positions des ports et des navires"></canvas>
@@ -102,15 +114,93 @@ function draw(data){
     ctx.fillText('#'+p.id,X(p),Y(p)-11);
   }
 }
-let frozen=false,busy=false,resetting=false,generation=null;
+let frozen=false,busy=false,resetting=false,generation=null,previewing=false,previewEpoch=0,previewData=null;
+const controls=['worldSeed','worldGeography','worldDensity','worldSpacing','previewScope'];
+function configuration(){
+  return {seed:byId('worldSeed').value,geography:Number(byId('worldGeography').value),
+    density:Number(byId('worldDensity').value),spacing:Number(byId('worldSpacing').value)};
+}
+function updateControls(){
+  const modern=byId('worldGeography').value==='3';
+  for(const id of ['worldDensity','worldSpacing'])byId(id).disabled=!modern;
+}
+function invalidatePreview(){
+  previewEpoch++;
+  previewData=null;
+  byId('worldPreview').hidden=true;
+  byId('previewLegend').hidden=true;
+  byId('previewStats').textContent='Paramètres modifiés. Prévisualisez à nouveau.';
+}
+function drawPreview(data,scope){
+  const canvas=byId('worldPreview'),ctx=canvas.getContext('2d');
+  canvas.hidden=false;
+  byId('previewLegend').hidden=false;
+  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=devicePixelRatio||1;
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+  ctx.scale(ratio,ratio);
+  // Fixed geographic bounds for a scope. Both axes use the same scale.
+  const radius=scope==='regional'?16:6,lo=-radius*240,hi=(radius+1)*240;
+  const scale=Math.min((w-32)/(hi-lo),(h-32)/(hi-lo));
+  const X=x=>w/2+(x-(lo+hi)/2)*scale,Y=y=>h/2+(y-(lo+hi)/2)*scale;
+  ctx.fillStyle='#0a3548';ctx.fillRect(0,0,w,h);
+  ctx.strokeStyle='#356173';ctx.strokeRect(X(lo),Y(lo),(hi-lo)*scale,(hi-lo)*scale);
+  const ports=data.places.filter(p=>p.port&&!p.outpost);
+  ctx.strokeStyle='#be9e61';ctx.setLineDash([4,5]);
+  for(let i=0;i<ports.length;i++)for(let j=i+1;j<ports.length;j++){
+    ctx.beginPath();ctx.moveTo(X(ports[i].x),Y(ports[i].y));ctx.lineTo(X(ports[j].x),Y(ports[j].y));ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  for(const p of data.places){
+    const x=X(p.x),y=Y(p.y),r=p.port?(p.outpost?3.5:6):2.5;
+    ctx.fillStyle=p.port?(p.outpost?'#dcad73':'#ffdc87'):'#9abf8d';
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff4dc';
+  for(const p of ports)ctx.fillText(p.name,Math.max(43,Math.min(w-43,X(p.x))),Y(p.y)-10);
+  ctx.textAlign='left';ctx.fillText('N ↑',12,18);
+  const ruler=scope==='regional'?1000:500,length=ruler*scale;
+  ctx.strokeStyle='#e2d3ac';ctx.beginPath();
+  ctx.moveTo(12,h-14);ctx.lineTo(12,h-20);ctx.lineTo(12+length,h-20);ctx.lineTo(12+length,h-14);ctx.stroke();
+  ctx.fillText(ruler+' u',12,h-25);
+  const distances=[];
+  for(let i=0;i<ports.length;i++)for(let j=i+1;j<ports.length;j++)
+    distances.push(Math.round(Math.hypot(ports[i].x-ports[j].x,ports[i].y-ports[j].y)));
+  byId('previewStats').textContent=data.places.length+' lieux · '+Math.round(100*data.empty/data.sectors)+
+    ' % de secteurs sans île · ports fondateurs : '+Math.min(...distances)+' à '+Math.max(...distances)+' u. Carte omnisciente réservée à l’administration.';
+}
+async function requestPreview(){
+  if(previewing||resetting||generation===null)return;
+  if(!byId('worldSeed').reportValidity())return;
+  const scope=byId('previewScope').value,epoch=++previewEpoch;
+  previewing=true;byId('previewWorld').disabled=true;
+  byId('previewStats').textContent='Génération de la carte…';
+  try{
+    const reply=await fetch('/admin/state',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({preview:true,...configuration(),scope})});
+    if(!reply.ok)throw Error('Prévisualisation refusée.');
+    const data=await reply.json();
+    if(epoch!==previewEpoch)return;
+    previewData={data,scope};drawPreview(data,scope);
+  }catch(error){if(epoch===previewEpoch)byId('previewStats').textContent=error.message}
+  finally{previewing=false;byId('previewWorld').disabled=false}
+}
+for(const id of controls)byId(id).addEventListener('input',()=>{updateControls();invalidatePreview()});
+byId('previewWorld').onclick=requestPreview;
+window.addEventListener('resize',()=>{if(previewData)drawPreview(previewData.data,previewData.scope)});
+
 function showSettings(settings){
   if(generation!==settings.generation){
     byId('worldSeed').value=settings.seed;
+    byId('worldGeography').value=String(settings.geography);
+    byId('worldDensity').value=String(settings.density);
+    byId('worldSpacing').value=String(settings.spacing);
+    updateControls();invalidatePreview();
     byId('resetConfirm').value='';
     generation=settings.generation;
   }
   byId('worldInfo').textContent='Géographie v'+settings.geography+' · Graine active : '+settings.seed+
-    ' · Génération '+settings.generation+' · 1 heure de jeu = '+settings.secondsPerHour+' s';
+    ' · Génération '+settings.generation+' · 1 heure de jeu = '+settings.secondsPerHour+' s'+
+    (settings.geography===3?' · Densité '+settings.density+'/3 · Distances '+settings.spacing+' %':'');
   byId('resetWorld').disabled=resetting;
 }
 byId('resetForm').addEventListener('submit',async event=>{
@@ -120,11 +210,12 @@ byId('resetForm').addEventListener('submit',async event=>{
     return;
   }
   resetting=true;
+  invalidatePreview();
   byId('resetWorld').disabled=true;
   byId('resetStatus').textContent='Sauvegarde et réinitialisation en cours…';
   try{
     const reply=await fetch('/admin/state',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({reset:'REINITIALISER',generation,seed:byId('worldSeed').value})});
+      body:JSON.stringify({reset:'REINITIALISER',generation,...configuration()})});
     const result=await reply.json();
     if(!reply.ok)throw Error(result.error||'Réinitialisation refusée.');
     showSettings(result.settings);
