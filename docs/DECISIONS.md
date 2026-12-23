@@ -5,6 +5,7 @@ Une décision de conception ne démontre ni sa réalisation ni son déploiement.
 
 | Portée et statut | Choix et raison | Référence |
 |---|---|---|
+| Interface M2 (23 décembre 2026) | Conserver le Canvas et les projections du jeu. Adapter les commandes au format de l’écran et superposer les détails pour stabiliser la carte. Charger les visuels facultatifs depuis M2. | [Interface P0](specs/M2-INTERFACE-P0.md) |
 | Direction confirmée | Livrer une boucle multijoueur agréable avant les systèmes avancés. L'heure de jeu à plusieurs est l'objectif de recette actuel. | [Cadrage](specs/MULTIPLAYER_MVP.md), [priorités](MVP_ROADMAP.md) |
 | Monde retenu | Archipel initial reconnaissable, déterminisme et carte individuelle pour partager le terrain sans partager automatiquement les découvertes. Protéger les sauvegardes v2. | [Monde maritime](design/MARITIME_WORLD.md), [audit](specs/MVP-GEO-SIM-AUDIT.md) |
 | Navigation en service dans le code | Conserver la carte et la réponse visuelle locale pour la fluidité. Le serveur décide positions, arrivée et exploration. | [M2.2.4c](../archipel-m2/INSTALLATION.md) |
