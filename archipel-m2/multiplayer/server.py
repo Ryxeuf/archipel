@@ -370,6 +370,20 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if not self.authorized(admin=path in ("/admin","/admin/state")):
             return
+        if path in ("/api/art/harbor.webp", "/api/art/quay.webp", "/api/art/captain.webp"):
+            # Only these static resources, never a session or game response.
+            try:
+                payload = (ROOT / "multiplayer" / Path(path).name).read_bytes()
+            except FileNotFoundError:
+                return self.reply(404, {})
+            self.send_response(200)
+            self.send_header("Content-Type", "image/webp")
+            self.send_header("Content-Length", str(len(payload)))
+            self.send_header("Cache-Control", "private, max-age=86400")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(payload)
+            return
         if path=="/api/positions":
             return self.positions()
         if path=="/admin":

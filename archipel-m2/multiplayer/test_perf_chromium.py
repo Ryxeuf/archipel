@@ -575,6 +575,36 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
         wait_for("return typeof W!=='undefined' && !networkBusy && !retryPacket && !!W.missions.length")
         assert js(check)
         print("Personal chart, home, mission and adventure "+str(width)+"px PASS",flush=True)
+        if not enabled:
+            # Exercise the actual art routes, overlay and service path on a fresh page.
+            wait_for("return !!harborSprites.sloop && !!harborSprites.harbor")
+            assert js("""
+                const before=map.getBoundingClientRect().toJSON();
+                $('orderToggle').click();
+                const stable=JSON.stringify(before)===JSON.stringify(map.getBoundingClientRect());
+                $('orderToggle').click();
+                return stable && [...$('gameDock').children].every(b=>b.offsetHeight>=44);
+            """)
+            js("$('context').querySelector('.primary').click()")
+            wait_for("return scene==='p0' && !!quay.naturalWidth && localLabels.length===4")
+            assert js("""
+                return localLabels.every((a,i)=>harborSprites[a.kind] && a.bottom-a.top>=44 &&
+                    !localLabels.slice(i+1).some(b=>a.left<b.right && a.right>b.left &&
+                        a.top<b.bottom && a.bottom>b.top));
+            """)
+            point=js("""
+                const r=local.getBoundingClientRect();
+                const a=localLabels.find(p=>p.kind==='market');
+                return {x:r.x+(a.left+a.right)/2,y:r.y+(a.top+a.bottom)/2};
+            """)
+            if width<600:
+                cdp("Input.dispatchTouchEvent",dict(type="touchStart",touchPoints=[point]))
+                cdp("Input.dispatchTouchEvent",dict(type="touchEnd",touchPoints=[]))
+            else:
+                for event in ("mousePressed","mouseReleased"):
+                    cdp("Input.dispatchMouseEvent",dict(type=event,button="left",clickCount=1,**point))
+            wait_for("return $('marketDialog').open && localPos.x===1 && localPos.y===2")
+            print("Harbor service and stable controls "+str(width)+"px PASS",flush=True)
         print(json.dumps(result),flush=True)
     finally:
         request(sid,method="DELETE")
