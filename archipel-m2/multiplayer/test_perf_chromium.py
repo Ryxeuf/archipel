@@ -211,6 +211,22 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
             time.sleep(.15)
         else:
             raise RuntimeError("game initialization failed")
+        assert js("""
+            if (!$('boarding').open || $('registry').elements.paint.length!==3) return false;
+            $('shipName').value='   ';
+            if ($('registry').checkValidity()) return false;
+            $('shipName').value='  Le Sextant  ';
+            $('registry').elements.paint.value='reef';
+            $('embark').click();
+            const saved=JSON.parse(localStorage.getItem(identityKey));
+            $('quickStats').click();
+            const ok=$('shipStats').open && $('statsTitle').textContent==='Le Sextant';
+            $('customize').click();
+            $('registry').elements.paint.value='ember';
+            $('cancelPaint').click();
+            return ok && !$('boarding').open && saved.name==='Le Sextant' &&
+                saved.paint==='reef' && identity.paint==='reef';
+        """)
         if js("return typeof window.archipelPerf !== 'undefined'") != enabled:
             raise AssertionError("unexpected diagnostic activation")
         if enabled:
@@ -434,7 +450,7 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
         # warnings and contextual actions appear, disappear or wrap.
         chart_geometry = """
             const map=$('map').getBoundingClientRect();
-            const hud=$('playHud').getBoundingClientRect();
+            const hud=$('quickStats').getBoundingClientRect();
             const dock=$('gameDock').getBoundingClientRect();
             return [map.x,map.y,map.width,map.height,hud.height,dock.y];
         """
@@ -443,9 +459,9 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
         layout=js("""
             const map=$('map'), footer=map.closest('#maritime').querySelector('.map-footer');
             const bounds=()=>JSON.stringify([map.getBoundingClientRect().toJSON(),
-                $('playHud').getBoundingClientRect().height,$('gameDock').getBoundingClientRect().y]);
+                $('quickStats').getBoundingClientRect().height,$('gameDock').getBoundingClientRect().y]);
             const before=bounds(), context=$('context'), ship=W.ship;
-            const target=ship.target, hp=ship.hp, scroll=footer.scrollTop;
+            const target=ship.target, hp=ship.hp, food=ship.inv.food, scroll=footer.scrollTop;
             const status=$('mapStatus'), encounter=$('mapAdventure'), weather=$('mapWeather'), stop=$('mapStop');
             const items=[status,encounter,weather,stop];
             const saved=items.map(e=>[e.hidden,e.textContent]);
@@ -454,21 +470,26 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
             try {
                 ship.target={x:ship.x+12345,y:ship.y};
                 ship.hp=25;
+                ship.inv.food=0;
+                expandOrders(true);
                 renderGameHud();
                 status.textContent='Cap manuel · 999 s · Trajet 100 % · Cap enregistré · M2.2.4c · 60 FPS · 9999 ms';
                 encounter.hidden=false;
                 encounter.textContent='Rencontre en mer';
                 stop.hidden=false;
                 weather.hidden=false;
-                weather.textContent=('Météo · Vents contraires · prochain relevé J123456 · 00 h ').repeat(12);
+                weather.textContent=('Météo · Vents contraires · prochain relevé J123456 · 00 h ').repeat(100);
                 context.append(action);
-                const hud=$('playHud').getBoundingClientRect();
+                const hud=$('quickStats').getBoundingClientRect();
                 footer.scrollTop=footer.scrollHeight;
                 return {before,after:bounds(),contextInFooter:context.parentElement===footer,
                     scrollTop:footer.scrollTop,scrollHeight:footer.scrollHeight,clientHeight:footer.clientHeight,
-                    hudRight:hud.right,viewport:innerWidth,distance:$('playHud').textContent.includes('Distance')};
+                    hudRight:hud.right,viewport:innerWidth,distance:$('playHud').textContent.includes('Distance'),
+                    alert:$('rations').dataset.alert==='true' && $('quickStats').scrollWidth<=$('quickStats').clientWidth};
             } finally {
                 action.remove();
+                expandOrders(false);
+                ship.inv.food=food;
                 footer.scrollTop=scroll;
                 items.forEach((e,i)=>{e.hidden=saved[i][0];e.textContent=saved[i][1]});
                 ship.target=target;
@@ -476,7 +497,7 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
                 renderGameHud();
             }
         """)
-        assert layout["before"]==layout["after"] and layout["contextInFooter"] and layout["scrollTop"]>0 and layout["scrollHeight"]>layout["clientHeight"] and layout["hudRight"]<=layout["viewport"] and layout["distance"], layout
+        assert layout["alert"] and layout["before"]==layout["after"] and layout["contextInFooter"] and layout["scrollTop"]>0 and layout["scrollHeight"]>layout["clientHeight"] and layout["hudRight"]<=layout["viewport"] and layout["distance"], layout
         assert js(chart_geometry)==geometry
         start=js("return displayedShip().x")
         assert js("return !!setManualBearing({x:260,y:85})")
@@ -533,6 +554,7 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
         before=js("return {id:sharedSession.id,target:W.ship.target,x:W.ship.x,gold:W.ship.gold,wood:W.ship.inv.wood}")
         request(sid+"/refresh",{})
         wait_for("return typeof W!=='undefined' && !networkBusy && !retryPacket && !!W.ship.target")
+        assert js("return !$('boarding').open && identity.name==='Le Sextant' && identity.paint==='reef'")
         after=js("return {id:sharedSession.id,target:W.ship.target,x:W.ship.x,gold:W.ship.gold,wood:W.ship.inv.wood}")
         assert after["id"]==before["id"] and after["target"]==before["target"]
         assert after["x"]>=before["x"] and after["gold"]==before["gold"] and after["wood"]==before["wood"]

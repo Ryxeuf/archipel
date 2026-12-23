@@ -547,14 +547,97 @@ body[data-mode="play"] #playShell {
 #playShell #playFullscreen { padding:4px; }
 #playShell #playRadio { padding-inline:3px; }
 #playShell .map-footer { mask-image:linear-gradient(to top,transparent,#000 12px); padding-bottom:16px; }
+/* First boarding and compact navigation */
+#boarding {
+  width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px;border:0;border-radius:0;
+  background:linear-gradient(#02182755,#04223877 35%,#041b2dfc),url(/play/api/art/quay.webp?v=1) center/cover #06354a;
+}
+#boarding[open] {display:grid;place-items:safe center}
+#registry {width:min(100%,560px);text-align:center;color:#fff4d2}
+#registry h1 {font:small-caps bold clamp(48px,10vw,82px)/1 Georgia;letter-spacing:3px;margin:0 0 24px;text-shadow:0 4px 0 #773e1f,0 6px 16px #041422}
+#registry .card {padding:clamp(14px,4vw,30px);border:1px solid #d5ad68;border-radius:20px;background:linear-gradient(150deg,#143e50f7,#04192bf7);box-shadow:0 14px 44px #00131dbb,inset 0 0 0 4px #062133}
+#registry fieldset {border:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-width:0;padding:0;margin:0 0 20px}
+#registry legend {font: bold 22px Georgia;margin:auto;padding-bottom:18px}
+#registry .paint {cursor:pointer;position:relative;padding:8px 0;border-radius:12px;border:1px solid #567886;background:radial-gradient(#156277,#082737);font-weight:bold;font-size:14px}
+.paint input {position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer;margin:0}
+.paint canvas {background:none;border:none;display:block;width:100%;height:auto;margin:0 auto 6px}
+#registry .paint:has(:checked) {background:radial-gradient(#22a9ab,#0e4459);border-color:#ffdc88;box-shadow:inset 0 0 0 2px #ffc55c;color:#ffe197}
+.paint:has(:checked)::after {content:"✓";position:absolute;top:-8px;right:-4px;border-radius:50%;background:#ffcf74;color:#082338;width:22px;line-height:22px}
+.paint:focus-within {outline:2px solid white;outline-offset:3px}
+#shipName {display:block;width:100%;margin:7px 0 16px;background:#051b2b;color:white;padding:11px;text-align:center;border:1px solid #779ca6;border-radius:8px;font:18px Georgia}
+#embark {width:100%;padding:13px;border-radius:9px;color:#2f200e;background:linear-gradient(#ffe69f,#e9a43e);border:1px solid #ffdf91;font:bold 19px Georgia}
+#cancelPaint {margin-top:10px}
+#shipStats {width:min(380px,94%);padding:18px}
+#shipStats #playHud {display:grid;grid-template-columns:1fr;mask-image:none;padding:0;height:auto;gap:8px;margin:16px 0}
+#shipStats #playHud div {display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;padding:6px 0;border-bottom:1px solid #345363}
+#shipStats #playHud b {white-space:normal;text-align:right}
+#shipStats .warning b {color:#ffa489}
+#shipStats h2,#brandName {overflow-wrap:anywhere}
+#brandName {display:block;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#playShell #quickStats {display:grid;grid-template-columns:repeat(4,1fr);flex:1;min-width:0;padding:0;min-height:44px;background:none;border:0;color:#ffedc7;font:bold 15px system-ui;font-variant-numeric:tabular-nums}
+#quickStats span {display:flex;align-items:center;justify-content:center;gap:7px;min-width:0}
+#quickStats span+span {border-left:1px solid #527381}
+#quickStats svg {width:21px;height:21px;fill:none;stroke:#ffc86d;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#quickStats [data-alert=true] {color:#ff9979}
+#quickStats [data-alert=true]::before {content:"! "}
+#playShell #playRadio,#playShell #mapHome,#playSceneMount #orderToggle {font-size:0;width:44px;min-width:44px;padding:0;height:44px}
+#playShell #playRadio::before {content:"";display:inline-block;width:24px;height:24px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2' d='M3 4h18v13H9l-6 4zM7 9h10M7 13h7'/%3E%3C/svg%3E")}
+#playShell #mapHome::before {content:"⚓︎";font:24px Georgia;color:#ffda8b}
+#playSceneMount #orderToggle::before {content:"☷";font:26px Georgia}
+#playSceneMount #orderToggle[aria-expanded=true]::before {content:"×"}
+#maritime:has(#orders :is(#coastalAction,#mapCombat,#mapAdventure,#mapVoyageResume):not([hidden])) #orderToggle[aria-expanded=false]::after {content:"";position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ffd064}
+body[data-mode=play] #playShell {--orders:62px}
+#playSceneMount #orderToggle[aria-expanded=false]+#orders {padding:8px;mask-image:none;flex-wrap:nowrap;align-items:center;justify-content:center;overflow:hidden}
+#orderToggle[aria-expanded=false]+#orders > :not(#context,#shortStatus,#passageProgress,#mapStop) {display:none!important}
+#orders #shortStatus {display:none}
+#orderToggle[aria-expanded=false]+#orders #shortStatus {display:block;color:#ffdc93;font:bold 17px Georgia;order:-4}
+#playSceneMount #orderToggle[aria-expanded=false]+#orders #passageProgress {position:absolute;top:0;left:0;height:4px;margin:0}
+#playSceneMount #orderToggle[aria-expanded=false]+#orders #context {width:auto;flex-wrap:nowrap}
+#orderToggle[aria-expanded=false]+#orders #context button:not(.primary,#playServices) {display:none}
+#playSceneMount #orderToggle[aria-expanded=true]+#orders #context {flex-wrap:wrap}
+@media(max-width:900px){
+  #playShell #quickStats {font-size:clamp(11px,3.3vw,14px)}
+  #quickStats span {flex-direction:column;gap:2px}
+  #quickStats svg {height:19px}
+  #playShell #playFullscreen {padding:0;width:44px}
+  #orderToggle[aria-expanded=false]+#orders:has(#context:not(:empty)) #shortStatus {display:none}
+  #playShell #orders #context button {flex:auto;padding:4px 7px;font-size:13px}
+  #playSceneMount #maritime:has(#knownPorts:not([hidden])) #orderToggle[aria-expanded=false] {bottom:calc(var(--orders) + 6px)}
+}
 </style></head><body data-mode="play"><noscript>Activez JavaScript pour jouer, puis rechargez cette page.</noscript>
+<dialog id="boarding" aria-labelledby="welcomeTitle">
+  <form id="registry">
+    <h1 id="welcomeTitle">Archipel</h1>
+    <div class="card">
+      <fieldset><legend>Choisis ta voilure</legend>
+        <label class="paint"><input type="radio" name="paint" value="sun" checked><canvas width="170" height="186"></canvas>Soleil</label>
+        <label class="paint"><input type="radio" name="paint" value="reef"><canvas width="170" height="186"></canvas>Lagon</label>
+        <label class="paint"><input type="radio" name="paint" value="ember"><canvas width="170" height="186"></canvas>Braise</label>
+      </fieldset>
+      <label for="shipName">Nom du navire</label>
+      <input id="shipName" maxlength="24" required pattern=".*\S.*" value="L’Éclaireur" autocomplete="off">
+      <button id="embark" type="submit">Embarquer</button>
+      <button id="cancelPaint" type="button" data-close="boarding" hidden>Annuler</button>
+    </div>
+  </form>
+</dialog>
 <section id="playShell" aria-label="Archipel">
   <div class="game-top">
     <div class="game-brand">
       <span class="game-crest" aria-hidden="true">⚓︎</span>
-      <span><strong>Archipel</strong><small> L’Éclaireur</small></span>
+      <span><strong>Archipel</strong><small id="brandName">L’Éclaireur</small></span>
     </div>
+    <button id="quickStats" aria-haspopup="dialog" title="État du navire">
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 5-4 5-4-5z"/></svg><b id="coins"></b></span>
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15L15 3a5 5 0 016 6L9 21a5 5 0 01-6-6zM7 11l3 3m1-7 3 3m1-7 3 3"/></svg><b id="rations"></b></span>
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 12l3 3 5-6"/></svg><b id="health"></b></span>
+      <span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM4 5l16 14M4 19L20 5"/></svg><b id="hold"></b></span>
+    </button>
+    <dialog id="shipStats" aria-labelledby="statsTitle">
+      <div class="row"><h2 id="statsTitle"></h2><button data-close="shipStats" aria-label="Fermer">×</button></div>
     <div class="game-hud" id="playHud" role="region" aria-label="Informations du navire" tabindex="0"></div>
+      <button id="customize">Personnaliser le navire</button>
+    </dialog>
     <button id="playRadio" type="button" aria-expanded="false" aria-controls="airwaves">Radio · 0</button>
     <button id="playFullscreen" type="button" aria-label="Plein écran" title="Plein écran" aria-pressed="false">⛶</button>
     <p id="playFeedback" role="status" hidden></p>
@@ -794,6 +877,7 @@ body[data-mode="play"] #playShell {
     <div class="row"><h2 id="gameMenuTitle">Menu</h2><button data-close="gameMenuDialog">Fermer ×</button></div>
     <div class="game-menu-actions">
       <button id="playPause" type="button" hidden>Pause</button>
+      <button id="changePaint" type="button">Personnaliser le navire</button>
       <button id="playSave" type="button">Sauvegarder</button>
       <button id="playNew" type="button">Nouvelle partie</button>
       <button id="enterLab" type="button">Mode laboratoire</button>
@@ -815,7 +899,7 @@ body[data-mode="play"] #playShell {
       <button id="mapBackToDeck" type="button" hidden>Retour au pont</button>
       <button id="openExpedition" type="button" hidden>Préparer l’expédition</button>
       <button id="knownPortsButton" type="button" aria-expanded="false" aria-controls="knownPorts">Ports connus</button>
-      <button id="mapHome" type="button">Retour à Port-Libre</button>
+      <button id="mapHome" title="Retour à Port-Libre" type="button">Retour à Port-Libre</button>
     </div>
     <div class="map-content">
       <div class="map-stage">
@@ -832,8 +916,9 @@ body[data-mode="play"] #playShell {
         <ul id="knownPortsList"></ul>
       </aside>
     </div>
-    <button id="orderToggle" type="button" aria-controls="orders" aria-expanded="false">Détails ↑</button>
+    <button id="orderToggle" title="Détails de navigation" type="button" aria-controls="orders" aria-expanded="false">Détails ↑</button>
     <div class="map-footer" id="orders" tabindex="0" role="region" aria-label="Navigation et actions">
+      <span id="shortStatus"></span>
       <progress id="passageProgress" max="100" aria-label="Trajet parcouru" hidden></progress>
       <p class="nav-status" id="mapStatus"></p>
       <button id="mapResume" type="button" hidden>Reprendre</button>
@@ -1139,6 +1224,74 @@ for (const asset of Object.values(pilotDeck)) {
 }
 // One decoded atlas. Source rectangles exclude neighbours, anchors are in local pixels.
 const harborSprites = {};
+const identityKey=KEY+'.identity';
+let identity=null;
+try {
+  const saved=JSON.parse(localStorage.getItem(identityKey));
+  if(typeof saved?.name==='string' && saved.name.trim() && saved.name.length<=24 &&
+     ['sun','reef','ember'].includes(saved.paint))identity=saved;
+} catch { /* Private browsing can disable storage. */ }
+
+// Tint each atlas once. Preserve the alpha, shading, rigging and direction frames.
+const paintedShips=new WeakMap();
+function paintedShip(source,paint=identity?.paint) {
+  if(!paint || paint==='sun')return source;
+  if(!paintedShips.has(source))paintedShips.set(source,new Map());
+  const variants=paintedShips.get(source);
+  if(variants.has(paint))return variants.get(paint);
+  const c=document.createElement('canvas');
+  c.width=source.width;c.height=source.height;
+  const pen=c.getContext('2d');
+  pen.drawImage(source,0,0);
+  const pixels=pen.getImageData(0,0,c.width,c.height), data=pixels.data;
+  for(let i=0;i<data.length;i+=4) {
+    const r=data[i],g=data[i+1],b=data[i+2];
+    if(!data[i+3] || r<155 || g<85 || g>r || b>g*.8)continue;
+    const x=i/4%c.width,y=Math.floor(i/4/c.width);
+    const stripe=paint==='reef' && (x+y)%28<5;
+    if(paint==='ember' && (x-y+c.height)%36<6)continue;
+    data[i]=paint==='reef'?(stripe?g:0.14*g):r;
+    data[i+1]=paint==='reef'?g:0.27*g;
+    data[i+2]=paint==='reef'?r:0.29*g;
+  }
+  pen.putImageData(pixels,0,0);
+  variants.set(paint,c);
+  return c;
+}
+function displayIdentity() {
+  const name=identity.name;
+  for(const id of ['statsTitle','brandName','shipTitle'])$(id).textContent=name;
+  $('deckTitle').textContent='Pont · '+name;
+  $('constructionTitle').textContent='Coques · '+name;
+}
+function openRegistry() {
+  if(identity) {
+    $('registry').elements.paint.value=identity.paint;
+    $('shipName').value=identity.name;
+    $('embark').textContent='Enregistrer';
+    $('cancelPaint').hidden=false;
+  }
+  $('boarding').showModal();
+}
+$('quickStats').onclick=()=>$('shipStats').showModal();
+$('customize').onclick=$('changePaint').onclick=()=>{
+  $('shipStats').close();
+  $('gameMenuDialog').close();
+  openRegistry();
+};
+$('boarding').oncancel=e=>{if(!identity)e.preventDefault()};
+$('registry').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('shipName').value.trim();
+  if(!name)return;
+  identity={name,paint:$('registry').elements.paint.value};
+  try { localStorage.setItem(identityKey,JSON.stringify(identity)) }
+  catch { $('playFeedback').hidden=false; $('playFeedback').textContent='Personnalisation temporaire'; }
+  displayIdentity();
+  $('boarding').close();
+  drawMap();
+  if(scene)drawLocal();
+};
 const harborAtlas = new Image();
 harborAtlas.onload = () => {
   const regions = {
@@ -1151,6 +1304,9 @@ harborAtlas.onload = () => {
     image.height=h;
     image.getContext('2d').drawImage(harborAtlas,x,y,w,h,0,0,w,h);
     harborSprites[name]=image;
+  }
+  for(const canvas of document.querySelectorAll('.paint canvas')) {
+    canvas.getContext('2d').drawImage(paintedShip(harborSprites.sloop,canvas.previousElementSibling.value),0,0);
   }
   if(W) { drawMap(); drawLocal(); }
 };
@@ -1258,7 +1414,7 @@ function init(){
   normalizeCaptain();normalize();normalizeTraining();showCourseNotice();rebuildChart();
   normalizeMissions();normalizeVoyage();normalizeEconomy();normalizeAdventures();normalizeCombat();normalizeConstruction();
   msg(W.story.cause+' Une rumeur mène à l’île des Brumes.');
-  msg('Vous prenez le commandement de L’Éclaireur.');
+  msg('Vous prenez le commandement du navire.');
   save(false);render();
 }
 // One coastal block in each region. Adjacent coastal sectors share an archipelago.
@@ -1695,9 +1851,9 @@ function drawPlayer(x,y,ship,scale) {
   const rect=bearing && shipFrames[bearing.frame];
   if(rect && headings.naturalWidth) {
     const width=height*rect[2]/rect[3];
-    ctx.drawImage(headings,...rect,-width/2,-height*.7,width,height);
+    ctx.drawImage(paintedShip(headings),...rect,-width/2,-height*.7,width,height);
   } else if(!rect && harborSprites.sloop) {
-    ctx.drawImage(harborSprites.sloop,-height*.46,-height*.7,height*.92,height);
+    ctx.drawImage(paintedShip(harborSprites.sloop),-height*.46,-height*.7,height*.92,height);
   } else if(bearing) {
     // A heading arrow remains truthful while images load or are unavailable.
     if(bearing.mirror)ctx.scale(-1,1);
@@ -2159,6 +2315,9 @@ $('orderToggle').onclick=()=>expandOrders($('orderToggle').getAttribute('aria-ex
 function updateMaritime() {
   if (!chartVisible()) return;
   let status = sailingStatus();
+  const remaining=W.ship.target && dist(W.ship,W.ship.target);
+  const brief=W.ship.target?seaDistance(remaining)+' · '+Math.ceil(remaining/navigationSpeed())+' s':status;
+  if($('shortStatus').textContent!==brief)$('shortStatus').textContent=brief;
   if(W.ship.target)status+=' · '+(away?'Reprise en cours':confirmedTarget===W.ship.target?'Cap enregistré':'Envoi du cap…');
   const ship=displayedShip(), bar=$('passageProgress');
   bar.hidden=!(ship.target?.initialDistance>0);
@@ -2435,7 +2594,7 @@ function drawLocal() {
   const plaza=port.port && quay.naturalWidth;
   if(plaza) {
     lx.drawImage(waterfront,-313,-40,626,352);
-    if(harborSprites.sloop)lx.drawImage(harborSprites.sloop,-273,184,80,87);
+    if(harborSprites.sloop)lx.drawImage(paintedShip(harborSprites.sloop),-273,184,80,87);
   } else {
     // The illuminated shallows follow the actual footprint, including irregular islands.
     for(const cell of cells) {
@@ -2641,9 +2800,18 @@ function renderGameHud() {
   hudData.push(['Distance',s.target?seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y)):'—']);
   const usedCargo=load(), maxCargo=capacity(), freeCargo=Math.max(0,maxCargo-usedCargo);
   hudData.push(['Cale',usedCargo+'/'+maxCargo+' · '+(freeCargo ? freeCargo+' u libres' : 'Cale pleine')]);
+  const compact=n=>n<10000?n:Math.floor(n/1000)+'k';
+  for(const [id,value] of [['coins',compact(s.gold)],['rations',s.inv.food],['health',s.hp+'%'],['hold',usedCargo+'/'+maxCargo]]) {
+    if($(id).textContent!==String(value))$(id).textContent=value;
+  }
   const hud=$('playHud');
   const html=hudData.map(([label,value])=>`<div class="${(label==='Coque'&&s.hp<=50)||(label==='Vivres'&&foodWarning)?'warning':''}"><small>${label}</small><b>${value}</b></div>`).join('');
-  if(hud.innerHTML!==html)hud.innerHTML=html;
+  if(hud.innerHTML!==html) {
+    hud.innerHTML=html;
+    $('rations').setAttribute('data-alert',String(!!foodWarning));
+    $('health').setAttribute('data-alert',String(s.hp<=50));
+    $('quickStats').setAttribute('aria-label','État du navire · '+hudData.map(row=>row.join(' ')).join(' · '));
+  }
   $('playShip').setAttribute('aria-pressed',deckVisible() || deckChartVisible());
   $('playPause').textContent=paused?'Reprendre':'Mettre en pause';
   $('playPorts').setAttribute('aria-pressed',chartVisible() && !$('knownPorts').hidden);
@@ -6322,6 +6490,10 @@ else {
   render();
 }
 publishWorld();
+if(typeof HTMLDialogElement!=='undefined') {
+  if(identity)displayIdentity();
+  else openRegistry();
+}
 setInterval(pollGame,600);
 window.addEventListener('pagehide',handOff);
 window.addEventListener('pageshow',resumePassage);
