@@ -370,7 +370,7 @@ class Handler(BaseHTTPRequestHandler):
         path = urlsplit(self.path).path
         if not self.authorized(admin=path in ("/admin","/admin/state")):
             return
-        if path in ("/api/art/harbor.webp", "/api/art/quay.webp", "/api/art/captain.webp"):
+        if path in ("/api/art/harbor.webp", "/api/art/quay.webp", "/api/art/captain.webp", "/api/art/headings.webp"):
             # Only these static resources, never a session or game response.
             try:
                 payload = (ROOT / "multiplayer" / Path(path).name).read_bytes()

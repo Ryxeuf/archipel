@@ -577,7 +577,19 @@ def smoke(world,port,width,height,enabled,benchmark,seconds,barrier,social=False
         print("Personal chart, home, mission and adventure "+str(width)+"px PASS",flush=True)
         if not enabled:
             # Exercise the actual art routes, overlay and service path on a fresh page.
-            wait_for("return !!harborSprites.sloop && !!harborSprites.harbor")
+            wait_for("return !!harborSprites.sloop && !!harborSprites.harbor && !!headings.naturalWidth")
+            assert js("""
+                function geometry() {
+                    drawMap();
+                    const view=mapView(), port=harborHits.find(r=>r.i.id==='p0');
+                    return JSON.stringify([view.scale,Math.round(100*(view.X(153)-view.X(52))),port.width,port.height]);
+                }
+                const original=geometry();
+                $('playPorts').click();
+                const opened=geometry();
+                $('playPorts').click();
+                return opened===original && geometry()===original;
+            """)
             assert js("""
                 const before=map.getBoundingClientRect().toJSON();
                 $('orderToggle').click();

@@ -53,6 +53,35 @@ if(!process.argv[2]){
   eval(js+`;(()=>{
     let now=1000;
     Object.defineProperty(performance,'now',{value:()=>now,configurable:true});
+    // Screen y grows south. A westerly bearing mirrors only the horizontal axis.
+    for(const [x,y,frame,mirror] of [
+      [0,-1,'north',false],[1,-1,'northeast',false],[1,0,'east',false],[1,1,'southeast',false],
+      [0,1,'south',false],[-1,1,'southeast',true],[-1,0,'east',true],[-1,-1,'northeast',true]
+    ]) {
+      const course=shipBearing({x:52,y:85,target:{x:52+x,y:85+y}});
+      assert.equal(course.frame,frame);
+      assert.equal(course.mirror,mirror);
+    }
+    assert.equal(shipBearing({x:52,y:85,target:{x:52,y:85}}),null);
+    assert.equal(shipBearing({x:52,y:85,target:null}),null);
+    const portSizes=[];
+    harborSprites.harbor={};
+    const originalImage=ctx.drawImage;
+    ctx.drawImage=(image,x,y,w,h)=>portSizes.push([x,y,w,h]);
+    for(const height of [420,202]) {
+      map.clientHeight=height;
+      const view=mapView([], {x:52,y:85});
+      const boxes=[{x:52,y:85},{x:153,y:49},{x:180,y:170}];
+      for(const point of boxes)drawIsland({port:true},view.X(point.x),view.Y(point.y),1,view.scale);
+      const [a,b,c]=harborHits;
+      assert.ok(a.left+a.width+20<b.left && b.top+b.height+20<c.top);
+      harborHits.length=0;
+    }
+    assert.equal(portSizes.length,6);
+    assert.deepEqual(portSizes.slice(0,3).map(r=>r.slice(2)),portSizes.slice(3).map(r=>r.slice(2)));
+    map.clientHeight=460;
+    ctx.drawImage=originalImage;
+    delete harborSprites.harbor;
     const startX=W.ship.x,y=W.ship.y;
     W.ship.target={x:startX+500,y,portId:'p0'};
     trackPassage(W.ship,now);
