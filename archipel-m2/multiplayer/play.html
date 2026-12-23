@@ -414,6 +414,139 @@ body[data-mode="play"] #playShell {
 #lotForm button { grid-column:1/-1; }
 #dealSummary { display:block; margin-bottom:6px; }
 #saleFeedback,#radioStatus { color:#ffdb91; }
+/* Capitaine on wide screens, Horizon on touch screens. Keep the canvas stable. */
+body[data-mode="play"] #playShell {
+  --game-deep:#06283c; --game-panel:#0d2b40; --game-line:#396073;
+  --brass:#c39b61; --inset:clamp(7px,1.3vw,18px);
+  --panel-sea:linear-gradient(155deg,#123b50,#081e30 85%);
+  --orders:119px;
+  background:linear-gradient(#04273e,#045576 50%,#06283c);
+}
+#playShell .game-top {
+  background:var(--panel-sea); border-color:var(--brass); flex-wrap:nowrap;
+  gap:clamp(6px,1.4vw,24px); padding-inline:var(--inset);
+}
+#playShell .game-brand strong { letter-spacing:2px; font-variant:small-caps; }
+#playShell .game-hud { gap:0; justify-content:safe center; scrollbar-width:thin; }
+#playShell .game-hud div { padding:0 clamp(9px,1.5vw,25px); min-width:0; }
+#playShell .game-hud div+div { border-left:1px solid #416070; }
+#playShell .game-hud small { color:#b3d4dc; font-weight:650; letter-spacing:1px; text-transform:uppercase; }
+#playShell .game-hud b { color:#ffe6ac; }
+#playShell .game-hud .warning b { color:#ffb196; }
+#playShell button { touch-action:manipulation; }
+#playShell button:focus-visible { outline:3px solid #fff3a7; outline-offset:-4px; }
+#playShell :is(#playFullscreen,#playRadio,#knownPorts button,.map-actions button,.map-footer button,#localHeader button,#context button,#mapZoom button,#orderToggle) {
+  min-height:44px; min-width:44px; border-radius:8px; border-color:#698590; background:var(--panel-sea);
+  font-weight:600; padding:6px 12px;
+}
+#playShell #playRadio.unread, #playShell #context button.primary, #playShell .map-footer #mapStop,
+#playShell .map-footer #coastalAction, #playShell #localHeader #return {
+  background:linear-gradient(#ffe49b,#e4a344); color:#172b36; border:1px solid #ffdfa0;
+  box-shadow:inset 0 0 0 2px #b27937,0 2px 0 #533720;
+}
+#playShell #gameDock {
+  padding:4px max(4px,calc((100% - 760px)/2)); border-color:var(--brass);
+  background:var(--panel-sea);
+}
+#gameDock svg {
+  display:block; width:24px; height:24px; fill:none; stroke:currentColor;
+  stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round;
+}
+#playShell #gameDock button { gap:3px; min-height:50px; font-weight:600; }
+#playShell #gameDock button:is(:hover,[aria-pressed=true]) { background:#23516a; border-color:#9b8b65; }
+#playSceneMount #sceneSurface { padding:0; gap:0; }
+#playSceneMount #deckStage { padding:var(--inset); }
+#playSceneMount #maritime { position:relative; gap:0; padding-bottom:var(--orders); }
+#playSceneMount .map-stage, #playSceneMount #portCanvasWrap, #playSceneMount #map,
+#playSceneMount #local { border:none; border-radius:0; }
+#playSceneMount #maritime[data-mode="centered"] .map-actions {
+  position:absolute; z-index:1; top:10px; right:var(--inset);
+}
+#playSceneMount .map-actions { padding:6px var(--inset); }
+#playSceneMount #maritime[data-mode="centered"] .map-actions { padding:0; }
+#playSceneMount #maritime:has(#knownPorts:not([hidden])) .map-actions { position:static; padding:5px var(--inset); }
+#playSceneMount .map-content { gap:0; }
+#playSceneMount #knownPorts { padding:12px; border-color:var(--brass); }
+#orderToggle, #passageProgress { display:none; }
+#playSceneMount #orderToggle {
+  display:block; position:absolute; bottom:calc(var(--orders) + 8px); right:var(--inset);
+  color:var(--gold); border-color:var(--brass); z-index:2;
+}
+#playSceneMount .map-footer {
+  position:absolute; left:0; right:0; bottom:0; z-index:2;
+  height:var(--orders); padding:10px max(12px,calc((100% - 1080px)/2));
+  border-top:1px solid var(--brass); background:var(--panel-sea);
+  gap:6px 12px; overscroll-behavior:contain;
+}
+#playSceneMount #orderToggle[aria-expanded=true] { bottom:calc(68% + 6px); z-index:4; }
+#playSceneMount #orderToggle[aria-expanded=true] + .map-footer { height:68%; z-index:3; }
+#playSceneMount .map-footer #mapStatus {
+  order:-3; width:auto; flex:1 0 55%; color:#ffe0a2; font:bold 18px/1.3 Georgia,serif;
+}
+#playSceneMount #mapStop { order:-2; }
+#playSceneMount .map-footer #context { order:-1; display:flex; width:auto; gap:7px; }
+#playSceneMount .map-footer #context:empty { display:none; }
+#playSceneMount #passageProgress:not([hidden]) {
+  display:block; width:100%; height:6px; accent-color:#72e8d5; order:-1;
+}
+#playSceneMount .map-footer small { color:#c7dee5; font-size:14px; }
+#playSceneMount #coastalContract:not([hidden]) { flex:1 0 64%; color:#aee6ff; font-weight:600; }
+#playSceneMount #mapHelp { padding-block:5px; }
+#playSceneMount #portStage { position:relative; }
+#playSceneMount #localHeader {
+  position:absolute; top:0; left:0; right:0; padding:var(--inset); pointer-events:none;
+  align-items:center; background:transparent;
+}
+#playSceneMount #localHeader button { pointer-events:auto; }
+#playSceneMount #viewTitle { text-shadow:0 2px 4px #00131e; }
+#playSceneMount #hint { margin:0!important; padding:8px var(--inset); color:#c7e1e6; }
+#playSceneMount #sceneSurface > #context { justify-content:center; padding:6px; background:var(--panel-sea); }
+@media(max-width:900px) {
+  #playShell .game-brand { display:none; }
+  #playShell .game-hud { order:0; flex:1 1 0; }
+  #playShell .game-hud div { padding:0 8px; }
+  #playShell .game-hud div:first-child { order:2; }
+  #playShell .game-hud div.warning { order:-1; }
+  #playShell .game-hud b { font-size:13px; }
+  #playShell .game-hud small { font-size:10px; }
+  #playSceneMount .map-footer #mapStatus { font-size:16px; }
+}
+@media(max-width:680px) {
+  body[data-mode="play"] #playShell { --orders:clamp(117px,20dvh,168px); }
+  #playShell .game-top { padding-inline:5px; gap:4px; }
+  #playShell #playRadio { white-space:nowrap; }
+  #playShell .game-hud { mask-image:linear-gradient(to left, transparent,black 18px); padding-right:16px; }
+  #playShell .game-hud div { scroll-snap-align:start; }
+  #playShell .game-hud { scroll-snap-type:x proximity; }
+  #playShell #playRadio { width:68px; padding:2px; font-size:12px; }
+  #playShell .game-hud div { padding:0 5px; }
+  #playShell .game-hud div:nth-child(4) { min-width:54px; }
+  #playShell .game-hud div:nth-child(2) { min-width:52px; }
+  #playShell .game-hud div:nth-child(3) { min-width:70px; }
+  #playShell #gameDock { grid-template-columns:.85fr 1fr 1.24fr 1.15fr 1fr .85fr; }
+  #playSceneMount .map-footer { padding:8px; gap:6px; }
+  #playSceneMount .map-footer #context { width:100%; }
+  #playSceneMount #context button { flex:1 1 0; min-width:0; padding:5px; font-size:13px; }
+  #playSceneMount .map-footer #context { flex-wrap:nowrap; }
+  #playSceneMount .map-footer small { font-size:13px; }
+  #playSceneMount #orderToggle { min-width:92px; }
+  #playSceneMount #maritime:has(#knownPorts:not([hidden])) #orderToggle[aria-expanded=false] { bottom:4px; right:4px; z-index:3; }
+  #playSceneMount #maritime:has(#knownPorts:not([hidden])) .map-footer { padding-right:105px; }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  body[data-mode="play"] #playShell { --orders:64px; }
+  #playShell .game-top { padding-block:2px; min-height:48px; }
+  #playShell #gameDock { padding-block:0; }
+  #playShell #gameDock button { min-height:44px; }
+  #playSceneMount .map-footer #mapStatus { flex-basis:35%; }
+  #playSceneMount .map-footer #context { width:auto; }
+  #playSceneMount #maritime .map-content { flex-basis:130px; }
+  #playSceneMount #localHeader { background:none; }
+  #playSceneMount #hint { font-size:12px; padding-block:3px; }
+}
+#playShell #playFullscreen { padding:4px; }
+#playShell #playRadio { padding-inline:3px; }
+#playShell .map-footer { mask-image:linear-gradient(to top,transparent,#000 12px); padding-bottom:16px; }
 </style></head><body data-mode="play"><noscript>Activez JavaScript pour jouer, puis rechargez cette page.</noscript>
 <section id="playShell" aria-label="Archipel">
   <div class="game-top">
@@ -429,12 +562,12 @@ body[data-mode="play"] #playShell {
   </div>
   <div id="playSceneMount"></div>
   <nav id="gameDock" aria-label="Menus du jeu">
-    <button id="playPorts" type="button" aria-pressed="false"><span aria-hidden="true">⌖</span>Ports</button>
-    <button id="playShip" type="button" aria-pressed="false"><span aria-hidden="true">⚓︎</span>Navire</button>
-    <button id="playCrew" type="button" aria-label="Ouvrir le menu Équipage"><span aria-hidden="true">♟︎</span>Équipage</button>
-    <button id="playMissions" type="button" aria-label="Ouvrir le menu Missions"><span aria-hidden="true">◆</span>Missions</button>
-    <button id="playJournal" type="button" aria-label="Ouvrir le journal de bord"><span aria-hidden="true">▤</span>Journal</button>
-    <button id="playMenu" type="button" aria-label="Ouvrir le menu du jeu"><span aria-hidden="true">☰</span>Menu</button>
+    <button id="playPorts" type="button" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg></span>Ports</button>
+    <button id="playShip" type="button" aria-pressed="false"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 15l9-3 9 3-4 5H7zM12 12V2l7 8h-7M9 5l-5 6h5z"/></svg></span>Navire</button>
+    <button id="playCrew" type="button" aria-label="Ouvrir le menu Équipage"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21v-3a7 6 0 0 1 14 0v3M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 7v3m18-3v3"/></svg></span>Équipage</button>
+    <button id="playMissions" type="button" aria-label="Ouvrir le menu Missions"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2l9 10-9 10-9-10zM12 8v5m0 3v.2"/></svg></span>Missions</button>
+    <button id="playJournal" type="button" aria-label="Ouvrir le journal de bord"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 3h16v18H4zM8 3v18m3-13h6m-6 4h5"/></svg></span>Journal</button>
+    <button id="playMenu" type="button" aria-label="Ouvrir le menu du jeu"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span>Menu</button>
   </nav>
 
   <aside id="airwaves" hidden aria-label="Radio et échanges">
@@ -699,7 +832,9 @@ body[data-mode="play"] #playShell {
         <ul id="knownPortsList"></ul>
       </aside>
     </div>
-    <div class="map-footer">
+    <button id="orderToggle" type="button" aria-controls="orders" aria-expanded="false">Détails ↑</button>
+    <div class="map-footer" id="orders" tabindex="0" role="region" aria-label="Navigation et actions">
+      <progress id="passageProgress" max="100" aria-label="Trajet parcouru" hidden></progress>
       <p class="nav-status" id="mapStatus"></p>
       <button id="mapResume" type="button" hidden>Reprendre</button>
       <button id="mapStop" type="button" hidden>Stopper</button>
@@ -987,9 +1122,9 @@ const PILOT_DECK = {
 };
 /* END pilot-assets */
 // Opt-in visual trial. Legacy images load independently and remain available.
-const artMode = new URLSearchParams(location.search).get('art');
-const pilotEnabled = artMode==='pilot01' || artMode==='pilot02';
-const pilotTerrain = artMode==='pilot02' ? PILOT_TERRAIN : {};
+const artMode = new URLSearchParams(location.search).get('art') ?? 'harbor';
+const pilotEnabled = artMode==='harbor' || artMode==='pilot01' || artMode==='pilot02';
+const pilotTerrain = artMode==='harbor' || artMode==='pilot02' ? PILOT_TERRAIN : {};
 const pilotSprites = pilotEnabled ? PILOT_ASSETS : {};
 const pilotDeck = pilotEnabled ? PILOT_DECK : {};
 for (const asset of [...Object.values(ASSETS), ...Object.values(pilotSprites), ...Object.values(pilotTerrain)]) {
@@ -1002,7 +1137,83 @@ for (const asset of Object.values(pilotDeck)) {
   asset.image.onload=()=>{if(W)drawDeck()};
   asset.image.src=asset.src;
 }
+// One decoded atlas. Source rectangles exclude neighbours, anchors are in local pixels.
+const harborSprites = {};
+const harborAtlas = new Image();
+harborAtlas.onload = () => {
+  const regions = {
+    market:[15,19,152,154], tavern:[192,10,175,166], yard:[381,20,180,158],
+    cartographer:[16,177,150,199], sloop:[194,185,170,186], harbor:[372,189,201,184]
+  };
+  for (const [name,[x,y,w,h]] of Object.entries(regions)) {
+    const image=document.createElement('canvas');
+    image.width=w;
+    image.height=h;
+    image.getContext('2d').drawImage(harborAtlas,x,y,w,h,0,0,w,h);
+    harborSprites[name]=image;
+  }
+  if(W) { drawMap(); drawLocal(); }
+};
+const quay=new Image(), captainArt=new Image();
+const waterfront=document.createElement('canvas');
+captainArt.onload=()=>{if(W&&scene)drawLocal()};
+quay.onload=()=>{
+  // Blend the edges into the sea once, outside the render loop.
+  const w=waterfront.width=quay.naturalWidth, h=waterfront.height=quay.naturalHeight;
+  const brush=waterfront.getContext('2d');
+  brush.drawImage(quay,0,0);
+  brush.globalCompositeOperation='destination-in';
+  for(const gradient of [brush.createLinearGradient(0,0,w,0),brush.createLinearGradient(0,0,0,h)]) {
+    gradient.addColorStop(0,'transparent');
+    gradient.addColorStop(.065,'black');
+    gradient.addColorStop(.935,'black');
+    gradient.addColorStop(1,'transparent');
+    brush.fillStyle=gradient;
+    brush.fillRect(0,0,w,h);
+  }
+  if(W&&scene)drawLocal();
+};
+if(artMode==='harbor')harborAtlas.src='/play/api/art/harbor.webp?v=1';
+
+function buildingAt(kind,x,y) {
+  const image=harborSprites[kind];
+  if(!image)return null;
+  const width=kind==='cartographer'?85:99, height=Math.round(width*image.height/image.width);
+  // The awning would cover the landing behind it. Offset its art and hit mask together.
+  const offset=kind==='market'?40:0;
+  return {image,width,height,left:x-width/2+offset,top:y+20-height};
+}
+
+// A reusable water tile, anchored to world coordinates rather than the viewport.
+const swells=new WeakMap();
+function ripples(context,width,height,x=0,y=0) {
+  if(typeof context.createPattern!=='function')return;
+  let pattern=swells.get(context);
+  if(!pattern) {
+    const tile=document.createElement('canvas');
+    tile.width=317; tile.height=197;
+    const brush=tile.getContext('2d');
+    for(let i=0;i<76;i++) {
+      const u=(i*89+i*i*7)%311, v=(i*113)%193;
+      brush.fillStyle=['#34dcee32','#6ad9e920','#001d4426','#bdfaff35'][i%4];
+      brush.fillRect(u,v,3+i%12,1+i%2);
+      if(i%3===0)brush.fillRect(u+10,v-2,5,2);
+    }
+    pattern=context.createPattern(tile,'repeat');
+    swells.set(context,pattern);
+  }
+  context.save();
+  context.translate(x,y);
+  context.fillStyle=pattern;
+  context.fillRect(-x,-y,width,height);
+  context.restore();
+}
+
 function sprite(name,x,y,scale=84/64,catalogue=pilotSprites) {
+  if(name==='captain' && captainArt.naturalWidth) {
+    lx.drawImage(captainArt,x-16*scale,y-44*scale,32*scale,46*scale);
+    return;
+  }
   const candidate=catalogue[name];
   const asset=candidate?.image.complete&&candidate.image.naturalWidth?candidate:ASSETS[name];
   if(!asset?.image.complete||!asset.image.naturalWidth)return;
@@ -1416,6 +1627,11 @@ function mapLabel(text, x, y, width, {size=12, color='#fff1d2', border='#496d7c'
 }
 
 function drawBoat(x, y, sail, size = 1) {
+  if(sail==='#ffd16e' && harborSprites.sloop && chartMode==='centered') {
+    const height=clamp(map.clientHeight*.17,32,78);
+    ctx.drawImage(harborSprites.sloop,x-height*.46,y-height*.65,height*.92,height);
+    return;
+  }
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
@@ -1436,10 +1652,26 @@ function drawBoat(x, y, sail, size = 1) {
   ctx.restore();
 }
 
+const harborHits=[];
 function drawIsland(i, x, y, size) {
+  if(chartMode==='centered' && harborSprites.harbor && i.port && !i.outpost) {
+    const height=clamp(map.clientHeight*.29,42,158), width=height*1.09;
+    const left=x-width*.74, top=y-height*1.04;
+    ctx.drawImage(harborSprites.harbor,left,top,width,height);
+    harborHits.push({i,left,top,width,height});
+    return;
+  }
   ctx.save();
   ctx.translate(x, y);
+  const coastal=chartMode==='centered' && artMode==='harbor';
+  if(coastal)size*=1.6;
   ctx.scale(size, size);
+  if(coastal) {
+    ctx.fillStyle='#22c9ba99';
+    ctx.beginPath();
+    ctx.ellipse(0,0,20,14,0,0,Math.PI*2);
+    ctx.fill();
+  }
   ctx.fillStyle = '#cfb67b';
   ctx.beginPath();
   for (let j = 0; j < 9; j++) {
@@ -1452,6 +1684,11 @@ function drawIsland(i, x, y, size) {
   ctx.beginPath();
   ctx.ellipse(0, -2, 10, 7, 0, 0, Math.PI * 2);
   ctx.fill();
+  if(coastal) {
+    const palm=pilotSprites.tree.image, rock=pilotSprites.rock.image;
+    if(palm.naturalWidth)ctx.drawImage(palm,-16,-23,27,27);
+    if(rock.naturalWidth)ctx.drawImage(rock,0,-13,17,17);
+  }
   if (i.port) {
     ctx.fillStyle = i.outpost?'#91d2c8':i.id==='p0'?'#fff1aa':'#f0d093';
     ctx.fillRect(-5, -8, 10, 9);
@@ -1469,8 +1706,8 @@ function drawCourse(ship, view) {
   const {X, Y} = view;
   const tx = X(ship.target.x), ty = Y(ship.target.y);
   ctx.strokeStyle = '#f6d293';
-  ctx.lineWidth = 1.5;
-  ctx.setLineDash([6, 5]);
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([4, 6]);
   ctx.beginPath();
   ctx.moveTo(X(ship.x), Y(ship.y));
   ctx.lineTo(tx, ty);
@@ -1487,9 +1724,9 @@ function drawCourse(ship, view) {
 
 function drawChartWater(view, ship,sight) {
   const {width, height, X, Y, worldX, worldY, scale} = view;
-  ctx.fillStyle = '#142833';
+  ctx.fillStyle = '#063a5b';
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#285468';
+  ctx.fillStyle = '#075479';
   const left = worldX(0), right = worldX(width), top = worldY(0), bottom = worldY(height);
   ctx.save();
   ctx.translate(X(0),Y(0));
@@ -1510,27 +1747,25 @@ function drawChartWater(view, ship,sight) {
   // Visual footprint only. No local discoveries or resource changes.
   if(ship.target){
     ctx.save();
-    ctx.strokeStyle='#285468';
+    ctx.strokeStyle='#075479';
     ctx.lineWidth=sight*scale*2;
     ctx.lineCap='round';
     ctx.beginPath();ctx.moveTo(X(W.ship.x),Y(W.ship.y));ctx.lineTo(X(ship.x),Y(ship.y));ctx.stroke();
     ctx.restore();
   }
-  ctx.strokeStyle = '#8eb8c323';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 20; x < width; x += 43) {
-    for (let y = 18; y < height; y += 36) {
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 10, y);
-    }
-  }
-  ctx.stroke();
+  ripples(ctx,width,height,Math.round(X(0))%317,Math.round(Y(0))%197);
+  ctx.lineWidth=1;
   ctx.beginPath();
   ctx.arc(X(ship.x), Y(ship.y), sight * scale, 0, Math.PI * 2);
-  ctx.fillStyle = '#60a5ba55';
+  const radius=sight*scale;
+  const light=ctx.createRadialGradient?.(X(ship.x),Y(ship.y),0,X(ship.x),Y(ship.y),radius);
+  if(light && typeof light.addColorStop==='function') {
+    light.addColorStop(0,'#1cfbd585');
+    light.addColorStop(1,'#00a4c211');
+  }
+  ctx.fillStyle = light || '#00ccc948';
   ctx.fill();
-  ctx.strokeStyle = '#bdd5db6b';
+  ctx.strokeStyle = '#98ede656';
   ctx.stroke();
 }
 
@@ -1674,6 +1909,7 @@ function drawMapCore(frameOnly=false) {
   const markers = points.map(i => ({i, x:X(i.x), y:Y(i.y)}))
     .filter(({x,y}) => x >= -16 && x <= width + 16 && y >= -16 && y <= height + 16);
   const size = global ? clamp(scale * 1.22, .43, .95) : 1;
+  harborHits.length=0;
   for(const {i,x,y} of markers) {
     if(W.seen[i.id])drawIsland(i,x,y,i.port?Math.max(.69,size):size);
     if(i.mission)drawChartMission(x,y,!!W.seen[i.id]);
@@ -1695,11 +1931,11 @@ function drawMapCore(frameOnly=false) {
   for(const {i,x,y} of markers) {
     const name=(i.combat?'▲ ':i.mission?'◆ ':i.adventure?'□ ':'')+i.name+
       (W.cartography.purchased[i.id]&&!W.cartography.surveyed[i.id]?' ?':'');
-    const sizePx=width<480?11:12;
+    const sizePx=global?12:14;
     ctx.font='600 '+sizePx+'px system-ui';
     const half=Math.min(width-12,ctx.measureText(name).width+12)/2;
     const labelX=clamp(x,half+6,width-half-6);
-    const below=y+26*size+8;
+    const below=y+(global?26*size+8:46);
     const offsets=y>height-42?[y-15,y-33]:[below,y-21,below+19];
     const labelY=offsets.find(line=>line>=22&&line<=height-11&&!occupiedLabels.some(r=>
       r.right>=labelX-half-3&&r.left<=labelX+half+3&&r.bottom>=line-17&&r.top<=line+7));
@@ -1725,6 +1961,7 @@ function drawMapCore(frameOnly=false) {
     }
   }
 
+  drawBoat(X(ship.x), Y(ship.y), '#ffd16e');
   captainHits.length=0;
   for(const peer of nearbyCaptains){
     const p=visibleTraffic(captainTracks,peer,ship,sight,now);
@@ -1734,7 +1971,6 @@ function drawMapCore(frameOnly=false) {
     drawBoat(px,py,'#64e5ff',.88);
     mapLabel('Cap. '+peer.id,px,py-35,width,{size:11,color:'#95efff'});
   }
-  drawBoat(X(ship.x), Y(ship.y), '#ffd16e');
   if(showShipLabel)mapLabel('Votre navire',shipX,shipY-18,width,{size:11,border:'#ac874d'});
   mapLabel('N ↑', 25, 25, width, {size:12,color:'#deedf0'});
   const length = Math.pow(10, Math.floor(Math.log10(85 / scale)));
@@ -1812,11 +2048,21 @@ function updateCoastalPassage() {
   info.hidden = !summary;
 }
 
+function expandOrders(open) {
+  $('orderToggle').setAttribute('aria-expanded',String(open));
+  $('orderToggle').textContent=open?'Réduire ↓':'Détails ↑';
+  $('orders').scrollTop=0;
+}
+$('orderToggle').onclick=()=>expandOrders($('orderToggle').getAttribute('aria-expanded')!=='true');
+
 function updateMaritime() {
   if (!chartVisible()) return;
   let status = sailingStatus();
   if(W.ship.target)status+=' · '+(away?'Reprise en cours':confirmedTarget===W.ship.target?'Cap enregistré':'Envoi du cap…');
-  status+=' · M2.2.4c'+(W.ship.target?' · '+(hudFPS||'…')+' FPS · '+netMs+' ms':'');
+  const ship=displayedShip(), bar=$('passageProgress');
+  bar.hidden=!(ship.target?.initialDistance>0);
+  if(!bar.hidden)bar.value=clamp(100-100*dist(ship,ship.target)/ship.target.initialDistance,0,100);
+  if(uiMode==='lab'||perfProbe)status+=' · M2.2.4c'+(W.ship.target?' · '+(hudFPS||'…')+' FPS · '+netMs+' ms':'');
   if ($('mapStatus').textContent !== status) $('mapStatus').textContent = status;
   $('mapStop').hidden = !W.ship.target;
   $('mapResume').hidden = !(paused && W.ship.target);
@@ -1972,7 +2218,12 @@ map.addEventListener('click', e => {
     if (distance < best) {nearest = i; best = distance}
   }
   const label = mapLabels.findLast(r => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
-  const point = best < 10 ? nearest : label?.island || nearest;
+  const harbor=harborHits.findLast(r=>{
+    const u=(x-r.left)/r.width, v=(y-r.top)/r.height;
+    return u>=0&&u<1&&v>=0&&v<1&&harborSprites.harbor.getContext('2d')
+      .getImageData(Math.floor(u*harborSprites.harbor.width),Math.floor(v*harborSprites.harbor.height),1,1).data[3]>96;
+  });
+  const point = best < 10 ? nearest : label?.island || nearest || harbor?.i;
   if(point?.combat&&(deckChartVisible()||dist(W.ship,point)<=12)){showCombat();return}
   if(deckChartVisible()) {
     if(point?.port)openChartDestination(point);
@@ -2001,8 +2252,10 @@ function usableLocalPosition(cells) {
 
 function localCamera() {
   const width=local.clientWidth||840, height=local.clientHeight||500;
-  const scale=clamp(Math.min((width-18)/588,(height-18)/342),.01,1.65);
-  const ox=width/2, oy=height/2-107*scale;
+  const harbor=scene && island(scene).port && artMode==='harbor';
+  const scale=harbor ? Math.min((width-4)/588,height/367,2.25)
+    : clamp(Math.min((width-18)/588,(height-18)/342),.01,1.65);
+  const ox=width/2, oy=height/2-(harbor?111:107)*scale;
   return {width,height,scale,ox,oy,X:x=>ox+x*scale,Y:y=>oy+y*scale};
 }
 
@@ -2024,31 +2277,28 @@ function diamond(x,y,hw,hh,fill,stroke) {
 
 function drawLocalWater(width,height) {
   const water=lx.createLinearGradient(0,0,width,height);
-  water.addColorStop(0,'#1c495b');
-  water.addColorStop(1,'#112e40');
+  water.addColorStop(0,'#07395b');
+  water.addColorStop(.48,'#068599');
+  water.addColorStop(1,'#023056');
   lx.fillStyle=water;
   lx.fillRect(0,0,width,height);
-  lx.lineWidth=1;
-  lx.strokeStyle='#9dc4c828';
-  lx.beginPath();
-  for(let y=22;y<height;y+=41) {
-    for(let x=14+(y%3)*8;x<width;x+=63) {
-      lx.moveTo(x,y);
-      lx.lineTo(x+10,y);
-    }
-  }
-  lx.stroke();
+  ripples(lx,width,height);
 }
 
 function drawLocalLabel(kind,service,view) {
   const {x,y}=iso(service.x,service.y);
-  const atX=view.X(x), atY=view.Y(y-54)-4;
-  const fontSize=clamp(11*view.scale,11,15);
+  const building=buildingAt(kind,x,y);
+  // Put the market tag beside the landing and the observatory tag below its roof.
+  const atX=view.X(x)+(kind==='market'?view.scale*48+16:0);
+  const atY=kind==='market'?view.Y(-42):kind==='cartographer'?view.Y(y+35)+24:
+    Math.max(view.Y(building?.top??y-54)-3,view.Y(-42)+46,80);
+  const fontSize=clamp(12*view.scale,12,16);
   lx.font='600 '+fontSize+'px system-ui';
   lx.textAlign='center';
   const w=lx.measureText(service.label).width+14;
-  const h=fontSize+7;
-  const left=clamp(atX-w/2,4,view.width-w-4), top=clamp(atY-h,3,view.height-h-3);
+  const h=fontSize+11;
+  const left=clamp(atX-w/2,4,view.width-w-4);
+  const top=clamp(atY-h,Math.max(3,(44-h)/2),view.height-h-3);
   lx.fillStyle='#102530f7';
   lx.strokeStyle=pendingService===kind?'#f0c983':'#7e826d';
   lx.lineWidth=1;
@@ -2057,14 +2307,17 @@ function drawLocalLabel(kind,service,view) {
   lx.fill();
   lx.stroke();
   lx.fillStyle='#fff0cc';
-  lx.fillText(service.label,left+w/2,top+fontSize+1);
+  lx.fillText(service.label,left+w/2,top+fontSize+3);
   lx.textAlign='left';
-  return {kind,left,right:left+w,top,bottom:top+h};
+  const pad=Math.max(0,(44-h)/2);
+  return {kind,left,right:left+w,top:top-pad,bottom:top+h+pad};
 }
 
 function drawLocal() {
   if (!W || !scene || chartVisible()) return;
   const port=island(scene), cells=localGrid(port);
+  if(artMode==='harbor' && !captainArt.src)captainArt.src='/play/api/art/captain.webp?v=1';
+  if(port.port && artMode==='harbor' && !quay.src)quay.src='/play/api/art/quay.webp?v=1';
   const cache=treasureTile();
   const view=localCamera(), {width,height,scale,ox,oy}=view;
   const density=Math.min(window.devicePixelRatio||1,2);
@@ -2076,28 +2329,42 @@ function drawLocal() {
   lx.save();
   lx.translate(ox,oy);
   lx.scale(scale,scale);
+  // The painted plaza uses the same 7 × 7 projection as the walkable grid.
   const sorted=[...cells].sort((a,b)=>(a.x+a.y)-(b.x+b.y)||a.x-b.x);
-  const terrain=artMode==='pilot02' &&
-    Object.values(pilotTerrain).every(asset=>asset.image.complete&&asset.image.naturalWidth);
-  const beach=terrain&&!port.port ? cells.find(cell=>cell.kind==='landing') : null;
-  for(const cell of sorted) {
-    const {x,y}=iso(cell.x,cell.y);
-    const ground=cell.kind==='landing'?'sand':port.port?'street':'grass';
-    const tile=beach ? beachTile(cell,beach) : ground;
-    const shore=beach?.x===0&&beach.y===0&&pilotTerrain['shore-'+tile];
-    const candidate=shore?'shore-'+tile:tile;
-    if(!shore)diamond(x,y,42,21,ground==='grass'?'#789366':'#b09a77');
-    sprite(terrain&&pilotTerrain[candidate]?candidate:ground,x,y,84/64,terrain?pilotTerrain:pilotSprites);
-    if(cell.kind==='landing') {
-      if(shore)diamond(x,y+5,23,11,'#d7bc8455','#f0c476');
-      else diamond(x,y,34,17,port.port?'#a97541':'#d7bc84','#f0c476');
+  const plaza=port.port && quay.naturalWidth;
+  if(plaza) {
+    lx.drawImage(waterfront,-313,-40,626,352);
+    if(harborSprites.sloop)lx.drawImage(harborSprites.sloop,-273,184,80,87);
+  } else {
+    // The illuminated shallows follow the actual footprint, including irregular islands.
+    for(const cell of cells) {
+      const {x,y}=iso(cell.x,cell.y);
+      diamond(x,y+5,68,34,'#25e6cf48');
+      diamond(x,y+6,53,27,'#b3fff27a');
+      diamond(x,y+5,44,22,'#946144');
     }
-    if(SERVICES[cell.kind]) diamond(x,y,34,17,'#766853','#dac6a0');
+    const terrain=(artMode==='harbor'||artMode==='pilot02') &&
+      Object.values(pilotTerrain).every(asset=>asset.image.complete&&asset.image.naturalWidth);
+    const beach=terrain&&!port.port ? cells.find(cell=>cell.kind==='landing') : null;
+    for(const cell of sorted) {
+      const {x,y}=iso(cell.x,cell.y);
+      const ground=cell.kind==='landing'?'sand':port.port?'street':'grass';
+      const tile=beach ? beachTile(cell,beach) : ground;
+      const shore=beach?.x===0&&beach.y===0&&pilotTerrain['shore-'+tile];
+      const candidate=shore?'shore-'+tile:tile;
+      if(!shore)diamond(x,y,42,21,ground==='grass'?'#789366':'#b09a77');
+      sprite(terrain&&pilotTerrain[candidate]?candidate:ground,x,y,84/64,terrain?pilotTerrain:pilotSprites);
+      if(cell.kind==='landing') {
+        if(shore)diamond(x,y+5,23,11,'#d7bc8455','#f0c476');
+        else diamond(x,y,34,17,port.port?'#a97541':'#d7bc84','#f0c476');
+      }
+      if(SERVICES[cell.kind]) diamond(x,y,34,17,'#766853','#dac6a0');
+    }
   }
   if(port.port) {
     for(const [kind,service] of Object.entries(SERVICES)) {
       const entry=iso(service.entry.x,service.entry.y);
-      diamond(entry.x,entry.y,27,13,pendingService===kind?'#ce9f5d':'#ac8960','#e8c699');
+      diamond(entry.x,entry.y,20,10,pendingService===kind?'#ffcd68':'#3a271f55','#ffdf9a');
     }
   }
   for(const step of path) {
@@ -2106,7 +2373,11 @@ function drawLocal() {
   }
   for(const cell of sorted) {
     const {x,y}=iso(cell.x,cell.y);
-    if(SERVICES[cell.kind])sprite(cell.kind,x,y);
+    if(SERVICES[cell.kind]) {
+      const building=buildingAt(cell.kind,x,y);
+      if(building)lx.drawImage(building.image,building.left,building.top,building.width,building.height);
+      else sprite(cell.kind,x,y);
+    }
     else if(cell.kind==='tree')sprite(cell.qty||port.port?'tree':'stump',x,y);
     else if(cell.kind==='rock')sprite('rock',x,y);
     else if(cell.kind==='food'&&cell.qty)sprite('food',x,y);
@@ -2119,7 +2390,13 @@ function drawLocal() {
       lx.font='bold 12px system-ui';
       lx.fillText('Cap. '+peer.id,x-12,y-50);
     }
-    if(cell.x===localPos.x && cell.y===localPos.y) sprite('captain',x,y,1.08);
+    if(cell.x===localPos.x && cell.y===localPos.y && !port.port)sprite('captain',x,y,1.08);
+  }
+  // Keep the captain visible even behind a roof at the landing.
+  if(port.port) {
+    const {x,y}=iso(localPos.x,localPos.y);
+    diamond(x,y,22,10,'#0f546eaa','#ffdf7b');
+    sprite('captain',x,y,1.25);
   }
   lx.restore();
   localLabels=port.port?Object.entries(SERVICES).map(([kind,service])=>drawLocalLabel(kind,service,view)):[];
@@ -2134,6 +2411,16 @@ function beachTile(cell,beach) {
 }
 
 function insideServiceSprite(kind,service,x,y) {
+  const center=iso(service.x,service.y);
+  const building=buildingAt(kind,center.x,center.y);
+  if(building) {
+    const {image,left,top,width,height}=building;
+    const u=Math.floor((x-left)*image.width/width), v=Math.floor((y-top)*image.height/height);
+    if(u<0||v<0||u>=image.width||v>=image.height)return false;
+    const key='harbor-'+kind;
+    if(!spriteMasks.has(key))spriteMasks.set(key,image.getContext('2d').getImageData(0,0,image.width,image.height).data);
+    return spriteMasks.get(key)[(v*image.width+u)*4+3]>64;
+  }
   const image=ASSETS[kind];
   if(!image.image.complete||!image.image.naturalWidth)return false;
   const pos=iso(service.x,service.y);
@@ -2252,7 +2539,9 @@ function renderGameHud() {
   hudData.push(['Distance',s.target?seaDistance(Math.hypot(s.target.x-s.x,s.target.y-s.y)):'—']);
   const usedCargo=load(), maxCargo=capacity(), freeCargo=Math.max(0,maxCargo-usedCargo);
   hudData.push(['Cale',usedCargo+'/'+maxCargo+' · '+(freeCargo ? freeCargo+' u libres' : 'Cale pleine')]);
-  $('playHud').innerHTML=hudData.map(([label,value])=>`<div><small>${label}</small><b>${value}</b></div>`).join('');
+  const hud=$('playHud');
+  const html=hudData.map(([label,value])=>`<div class="${(label==='Coque'&&s.hp<=50)||(label==='Vivres'&&foodWarning)?'warning':''}"><small>${label}</small><b>${value}</b></div>`).join('');
+  if(hud.innerHTML!==html)hud.innerHTML=html;
   $('playShip').setAttribute('aria-pressed',deckVisible() || deckChartVisible());
   $('playPause').textContent=paused?'Reprendre':'Mettre en pause';
   $('playPorts').setAttribute('aria-pressed',chartVisible() && !$('knownPorts').hidden);
@@ -2308,6 +2597,7 @@ function renderScene(p,service) {
   const nextKey=JSON.stringify([uiMode,scene,sailing,aboard,p?.id,service?.id,position?.kind,
     Boolean(canHarvest),Boolean(path.length),bought,boughtCourse?.message,W.quest,atCache,W.adventure.stage,paused]);
   if (nextKey===contextKey)return;
+  if(game)expandOrders(false);
   contextKey=nextKey;
   context.replaceChildren();
   function action(label,fn,disabled=false,primary=false) {
