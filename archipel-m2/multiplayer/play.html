@@ -1599,8 +1599,10 @@ function fitChart(width, height, points) {
 
 function mapView(points = chartPoints(),visual=displayedShip()) {
   const width = map.clientWidth || 840, height = map.clientHeight || 500;
+  // Ports changes the visible rectangle, never the number of pixels per world unit.
+  const navigationScale=clamp(Math.min(window.innerWidth/280,window.innerHeight/270),1.25,CHART_ZOOM);
   const camera = chartMode === 'global' ? chartCamera || fitChart(width, height, points)
-    : {x:visual.x, y:visual.y, scale:CHART_ZOOM * Math.min(1, width / 840, height / 500)};
+    : {x:visual.x, y:visual.y, scale:navigationScale};
   const {x, y, scale} = camera;
   return {width, height, camera, scale,
     X:value => width / 2 + (value - x) * scale,
@@ -1626,12 +1628,64 @@ function mapLabel(text, x, y, width, {size=12, color='#fff1d2', border='#496d7c'
   return {left:x - w / 2, right:x + w / 2, top:y - size - 3, bottom:y + 5};
 }
 
-function drawBoat(x, y, sail, size = 1) {
-  if(sail==='#ffd16e' && harborSprites.sloop && chartMode==='centered') {
-    const height=clamp(map.clientHeight*.17,32,78);
-    ctx.drawImage(harborSprites.sloop,x-height*.46,y-height*.65,height*.92,height);
-    return;
+// North, east, south and south-east. The original sprite faces north-east.
+// Mirror only the horizontal axis, keeping the mast upright on western courses.
+const headings=new Image();
+headings.onload=()=>{if(W)drawMap()};
+if(artMode==='harbor')headings.src='/play/api/art/headings.webp?v=1';
+const shipFrames={
+  north:[60,14,82,158], east:[201,14,152,152],
+  south:[50,196,98,162], southeast:[211,198,134,158]
+};
+function shipBearing(ship) {
+  if(!ship.target)return null;
+  const dx=ship.target.x-ship.x, dy=ship.target.y-ship.y;
+  if(Math.hypot(dx,dy)<.001)return null;
+  const angle=Math.atan2(dy,dx);
+  const sector=(Math.round(angle*4/Math.PI)+8)%8;
+  const frame=['east','southeast','south','southeast','east','northeast','north','northeast'][sector];
+  return {angle,frame,mirror:sector>=3&&sector<=5};
+}
+
+function drawPlayer(x,y,ship,scale) {
+  const bearing=shipBearing(ship);
+  const height=scale*35;
+  ctx.save();
+  ctx.translate(x,y);
+  if(bearing) {
+    // Foam trails the exact course, even between two discrete sprite directions.
+    ctx.save();
+    ctx.rotate(bearing.angle);
+    ctx.strokeStyle='#baf9ffbc';
+    ctx.lineWidth=1.8;
+    ctx.beginPath();
+    for(const side of [-1,1]) {
+      ctx.moveTo(-height*.18,side*3);
+      ctx.lineTo(-height*.72,side*height*.22);
+    }
+    ctx.stroke();
+    ctx.restore();
+    if(bearing.mirror)ctx.scale(-1,1);
   }
+  const rect=bearing && shipFrames[bearing.frame];
+  if(rect && headings.naturalWidth) {
+    const width=height*rect[2]/rect[3];
+    ctx.drawImage(headings,...rect,-width/2,-height*.7,width,height);
+  } else if(!rect && harborSprites.sloop) {
+    ctx.drawImage(harborSprites.sloop,-height*.46,-height*.7,height*.92,height);
+  } else if(bearing) {
+    // A heading arrow remains truthful while images load or are unavailable.
+    if(bearing.mirror)ctx.scale(-1,1);
+    ctx.rotate(bearing.angle);
+    ctx.fillStyle='#ffd16e';
+    ctx.beginPath();
+    ctx.moveTo(14,0);ctx.lineTo(-10,-8);ctx.lineTo(-6,0);ctx.lineTo(-10,8);
+    ctx.closePath();ctx.fill();
+  } else drawBoat(0,0,'#ffd16e');
+  ctx.restore();
+}
+
+function drawBoat(x, y, sail, size = 1) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(size, size);
@@ -1653,9 +1707,9 @@ function drawBoat(x, y, sail, size = 1) {
 }
 
 const harborHits=[];
-function drawIsland(i, x, y, size) {
+function drawIsland(i, x, y, size, scale) {
   if(chartMode==='centered' && harborSprites.harbor && i.port && !i.outpost) {
-    const height=clamp(map.clientHeight*.29,42,158), width=height*1.09;
+    const height=46*scale, width=height*1.09;
     const left=x-width*.74, top=y-height*1.04;
     ctx.drawImage(harborSprites.harbor,left,top,width,height);
     harborHits.push({i,left,top,width,height});
@@ -1664,7 +1718,7 @@ function drawIsland(i, x, y, size) {
   ctx.save();
   ctx.translate(x, y);
   const coastal=chartMode==='centered' && artMode==='harbor';
-  if(coastal)size*=1.6;
+  if(coastal)size*=.63*scale;
   ctx.scale(size, size);
   if(coastal) {
     ctx.fillStyle='#22c9ba99';
@@ -1911,7 +1965,7 @@ function drawMapCore(frameOnly=false) {
   const size = global ? clamp(scale * 1.22, .43, .95) : 1;
   harborHits.length=0;
   for(const {i,x,y} of markers) {
-    if(W.seen[i.id])drawIsland(i,x,y,i.port?Math.max(.69,size):size);
+    if(W.seen[i.id])drawIsland(i,x,y,i.port?Math.max(.69,size):size,scale);
     if(i.mission)drawChartMission(x,y,!!W.seen[i.id]);
     if(i.adventure)drawAdventureMarker(x,y,i.adventure,!!W.seen[i.id]);
     if(i.combat)drawBoat(x,y,'#f29689',.92);
@@ -1920,7 +1974,17 @@ function drawMapCore(frameOnly=false) {
   mapLabels = [];
   const shipX=X(ship.x), shipY=Y(ship.y);
   const showShipLabel=global&&shipX>25&&shipX<width-25&&shipY>28&&shipY<height;
-  const occupiedLabels=[];
+  const occupiedLabels=global?[]:[
+    {left:shipX-18*scale,right:shipX+18*scale,top:shipY-25*scale,bottom:shipY+11*scale},
+    ...harborHits.map(r=>({left:r.left,right:r.left+r.width,top:r.top,bottom:r.top+r.height})),
+    ...markers.filter(({i})=>!i.port && W.seen[i.id]).map(({x,y})=>({
+      left:x-13*scale,right:x+13*scale,top:y-16*scale,bottom:y+9*scale
+    }))
+  ];
+  function labelFits(x,half,y) {
+    return y>=22 && y<=height-11 && !occupiedLabels.some(r=>
+      r.right>=x-half-3 && r.left<=x+half+3 && r.bottom>=y-17 && r.top<=y+7);
+  }
   if(showShipLabel) {
     ctx.font='600 11px system-ui';
     const half=(ctx.measureText('Votre navire').width+12)/2;
@@ -1935,10 +1999,10 @@ function drawMapCore(frameOnly=false) {
     ctx.font='600 '+sizePx+'px system-ui';
     const half=Math.min(width-12,ctx.measureText(name).width+12)/2;
     const labelX=clamp(x,half+6,width-half-6);
-    const below=y+(global?26*size+8:46);
-    const offsets=y>height-42?[y-15,y-33]:[below,y-21,below+19];
-    const labelY=offsets.find(line=>line>=22&&line<=height-11&&!occupiedLabels.some(r=>
-      r.right>=labelX-half-3&&r.left<=labelX+half+3&&r.bottom>=line-17&&r.top<=line+7));
+    const below=y+(global?26*size+8:i.port?22:10*scale+18);
+    const above=y-(global?21:i.port?49*scale+10:22*scale+10);
+    const offsets=[below,below+19,above,above-20,below+38];
+    const labelY=offsets.find(line=>labelFits(labelX,half,line));
     if(labelY===undefined)continue;
     const palette=i.combat?{color:'#ffc5b4',border:'#b7776e'}:i.mission?{color:'#c7ebff',border:'#65a6ce'}
       :i.adventure?{color:'#ffe1ad',border:'#bc8a45'}
@@ -1957,20 +2021,34 @@ function drawMapCore(frameOnly=false) {
       const p=visibleTraffic(merchantTracks,n,ship,sight,now);
       if(!p)continue;
       drawBoat(X(p.x), Y(p.y), typeof n.id==='number'?'#d2ded2':'#91d2c8',.85);
-      if (dist(n, ship) > 5) mapLabel(n.name, X(p.x), Y(p.y) - 16, width, {size:10});
+      if (dist(n,ship)>5) {
+        ctx.font='600 10px system-ui';
+        const half=ctx.measureText(n.name).width/2+6;
+        const x=clamp(X(p.x),half+6,width-half-6), y=Y(p.y)-16;
+        if(labelFits(x,half,y))occupiedLabels.push(mapLabel(n.name,x,y,width,{size:10}));
+      }
     }
   }
 
-  drawBoat(X(ship.x), Y(ship.y), '#ffd16e');
   captainHits.length=0;
   for(const peer of nearbyCaptains){
     const p=visibleTraffic(captainTracks,peer,ship,sight,now);
     if(!p)continue;
     const px=X(p.x),py=Y(p.y);
-    captainHits.push({id:peer.id,x:px,y:py});
     drawBoat(px,py,'#64e5ff',.88);
-    mapLabel('Cap. '+peer.id,px,py-35,width,{size:11,color:'#95efff'});
+    // Keep the true position for the boat. Move only its radio tag at a shared berth.
+    const tag='Cap. '+peer.id;
+    ctx.font='600 11px system-ui';
+    const half=ctx.measureText(tag).width/2+6;
+    const shift=18*scale+half+8;
+    const tagX=[px,px+shift,px-shift].find(x=>
+      x>half+6 && x<width-half-6 && labelFits(x,half,py-35)) ?? clamp(px,half+6,width-half-6);
+    captainHits.push({id:peer.id,x:tagX,y:py,boatX:px});
+    occupiedLabels.push(mapLabel(tag,tagX,py-35,width,{size:11,color:'#95efff'}));
   }
+  if(global && ship.target)drawPlayer(shipX,shipY,ship,.78);
+  else if(global)drawBoat(shipX,shipY,'#ffd16e');
+  else drawPlayer(shipX,shipY,ship,scale);
   if(showShipLabel)mapLabel('Votre navire',shipX,shipY-18,width,{size:11,border:'#ac874d'});
   mapLabel('N ↑', 25, 25, width, {size:12,color:'#deedf0'});
   const length = Math.pow(10, Math.floor(Math.log10(85 / scale)));
@@ -2209,7 +2287,7 @@ map.addEventListener('click', e => {
   const x = e.clientX - rect.left, y = e.clientY - rect.top;
   const view = mapView();
   const hit=captainHits.findLast(p=>Math.hypot(p.x-x,p.y-35-y)<=22||
-    (Math.hypot(p.x-x,p.y-y)<=20&&Math.hypot(p.x-view.X(displayedShip().x),p.y-view.Y(displayedShip().y))>12));
+    (Math.hypot(p.boatX-x,p.y-y)<=20&&Math.hypot(p.boatX-view.X(displayedShip().x),p.y-view.Y(displayedShip().y))>12));
   if(hit&&nearbyCaptains.some(p=>p.id===hit.id)){toggleRadio(true,hit.id);return}
   const target = {x:view.worldX(x), y:view.worldY(y)};
   let nearest = null, best = chartMode === 'global' ? 18 : 24;
@@ -2466,6 +2544,7 @@ let chartOnShore=false;
 let contextKey='';
 
 function showPorts(show) {
+  if(chartMode==='global' && !chartCamera && W && show===$('knownPorts').hidden)chartCamera=mapView().camera;
   $('knownPorts').hidden=!show;
   $('knownPortsButton').setAttribute('aria-expanded',show);
   $('playPorts').setAttribute('aria-pressed',show);
