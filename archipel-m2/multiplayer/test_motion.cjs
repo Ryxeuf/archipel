@@ -64,6 +64,34 @@ if(!process.argv[2]){
     }
     assert.equal(shipBearing({x:52,y:85,target:{x:52,y:85}}),null);
     assert.equal(shipBearing({x:52,y:85,target:null}),null);
+    // Compare the actual sprite, mirror and wake before arrival and after stop.
+    const drawCalls=[],transforms=[];
+    let wakes=0;
+    const methods={drawImage:ctx.drawImage,scale:ctx.scale,stroke:ctx.stroke};
+    headings.naturalWidth=512;
+    harborSprites.sloop={};
+    ctx.drawImage=(...args)=>drawCalls.push(args);
+    ctx.scale=(...args)=>transforms.push(args);
+    ctx.stroke=()=>wakes++;
+    function captureShip(target){
+      drawCalls.length=transforms.length=wakes=0;
+      drawPlayer(200,150,{x:52,y:85,target},1.4);
+      return {images:[...drawCalls],mirrors:[...transforms],wakes};
+    }
+    const west=captureShip({x:10,y:100});
+    assert.equal(west.wakes,1);
+    for(const target of [null,{x:52,y:85},null]) {
+      const idle=captureShip(target);
+      assert.deepEqual(idle.images,west.images,'stop or arrival retains the sprite');
+      assert.deepEqual(idle.mirrors,west.mirrors,'stop retains the western mirror');
+      assert.equal(idle.wakes,0,'no wake while stationary');
+    }
+    const north=captureShip({x:52,y:1});
+    assert.notDeepEqual(north.images,west.images,'a new destination changes the sprite');
+    assert.deepEqual(captureShip(null).images,north.images);
+    Object.assign(ctx,methods);
+    delete headings.naturalWidth;
+    delete harborSprites.sloop;
     const portSizes=[];
     harborSprites.harbor={};
     const originalImage=ctx.drawImage;

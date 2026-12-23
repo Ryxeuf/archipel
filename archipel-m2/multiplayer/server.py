@@ -9,6 +9,9 @@ import hashlib
 from http.cookies import SimpleCookie, CookieError
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
+import re
+import tempfile
 import social
 from pathlib import Path
 import secrets
@@ -17,6 +20,9 @@ import time
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+GEOGRAPHY = 2
+DEFAULT_SEED = 'premiers-vents'
+
 def connect(path):
     db = sqlite3.connect(path, timeout=8, isolation_level=None)
     db.row_factory = sqlite3.Row
@@ -31,15 +37,75 @@ def initialize(db):
             id INTEGER PRIMARY KEY, credential TEXT UNIQUE, revision INTEGER DEFAULT 0,
             state TEXT, seen REAL DEFAULT 0, presence TEXT, last_order TEXT, response TEXT);
         CREATE TABLE IF NOT EXISTS supplies(name TEXT PRIMARY KEY, quantity INTEGER);
+        CREATE TABLE IF NOT EXISTS world_settings(
+            id INTEGER PRIMARY KEY CHECK(id=1), seed TEXT NOT NULL, generation INTEGER NOT NULL);
+
 
         CREATE TABLE IF NOT EXISTS offers(
             id INTEGER PRIMARY KEY AUTOINCREMENT, seller INTEGER UNIQUE, port TEXT, price INTEGER);
         CREATE TABLE IF NOT EXISTS proceeds(seller INTEGER PRIMARY KEY, gold INTEGER);
         CREATE TABLE IF NOT EXISTS radio(id INTEGER PRIMARY KEY, captain INTEGER, body TEXT);
     """)
+    db.execute("INSERT OR IGNORE INTO world_settings VALUES(1,?,0)", (DEFAULT_SEED,))
     social.initialize(db)
     ocean.initialize(db)
     passage.initialize(db,time.time())
+
+
+def world_settings(db):
+    row = db.execute("SELECT seed,generation FROM world_settings WHERE id=1").fetchone()
+    return dict(seed=row["seed"], generation=row["generation"],
+                geography=GEOGRAPHY, secondsPerHour=ocean.INTERVAL)
+
+
+def reset_world(database, payload):
+    """Archive a coherent SQLite snapshot and reset under the same write lock."""
+    if (set(payload) != {'reset','generation','seed'} or payload['reset'] != 'REINITIALISER'
+            or type(payload['generation']) is not int or not isinstance(payload['seed'],str)
+            or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}',payload['seed'])):
+        return 400, {"error":"Confirmation ou graine invalide."}
+    db = connect(database)
+    archive = None
+    archived = False
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        generation = world_settings(db)['generation']
+        if payload['generation'] != generation:
+            return 409, {"error":"Le monde a changé. Actualisez la capitainerie."}
+        # WAL allows a second connection to read the last committed snapshot
+        # while this transaction prevents every competing simulation write.
+        fd, archive = tempfile.mkstemp(prefix="world-before-reset-",suffix=".sqlite3",
+                                      dir=Path(database).resolve().parent)
+        os.close(fd)
+        source = connect(database)
+        destination = sqlite3.connect(archive)
+        try:
+            source.backup(destination)
+            if destination.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise sqlite3.DatabaseError("Invalid archive")
+        finally:
+            destination.close()
+            source.close()
+        archived = True
+        # Keep browser identity, increment every revision and invalidate all receipts.
+        # An old in-flight order cannot resurrect a previous world after commit.
+        db.execute("""UPDATE voyagers SET revision=revision+1,state=NULL,seen=0,
+                      presence=NULL,last_order=NULL,response=NULL""")
+        for table in ('passages','offers','proceeds','radio','supplies','ocean'):
+            db.execute("DELETE FROM "+table)
+        db.execute("UPDATE world_settings SET seed=?,generation=? WHERE id=1",
+                   (payload['seed'],generation+1))
+        ocean.initialize(db)
+        result = dict(settings=world_settings(db),backup=Path(archive).name)
+        db.commit()
+        return 200, result
+    except (OSError, sqlite3.Error):
+        db.rollback()
+        if archive and not archived:
+            Path(archive).unlink(missing_ok=True)
+        return 500, {"error":"Réinitialisation annulée. Le monde n’a pas été modifié."}
+    finally:
+        db.close()
 
 
 def quantities(world):
@@ -98,7 +164,7 @@ def restore_crew(world,previous):
 
 def synchronize(db, player, data, now, simulator):
     incoming = data['world'].copy()
-    if incoming['geography'] != 2:
+    if incoming['geography'] != GEOGRAPHY:
         raise ValueError
     captain=player['id']
     hour,phase=passage.clock(db,now)
@@ -113,7 +179,7 @@ def synchronize(db, player, data, now, simulator):
                  cartography=dict(surveyed={},sold={},purchased={}),
                  missions=[], adventure=None, adventureTraffic=None, combat=None,
                  economy=dict(ships=[],activated={},ledger={},observations={}),
-                 contracts={}, seed='premiers-vents')
+                 contracts={}, seed=db.execute('SELECT seed FROM world_settings WHERE id=1').fetchone()[0])
     notes=incoming.get('economy',{}).get('observations',{})
     for key in (*private,'forecast','chartAvailable','sight'):
         incoming.pop(key,None)
@@ -407,7 +473,7 @@ class Handler(BaseHTTPRequestHandler):
                 stocks={port:dict(db.execute("SELECT substr(name,9),quantity FROM supplies WHERE name LIKE ?",(f'port:{port}:%',))) for port in ocean.PORTS}
                 messages=[dict(r) for r in db.execute('''SELECT id,captain,body,reported FROM radio
                     WHERE sent>? AND body<>'' ORDER BY reported DESC,id DESC''',(now-300,))]
-                return self.reply(200,dict(messages=messages,hour=clock["hour"],ports=ports,captains=captains,ships=json.loads(clock["ships"]),stocks=stocks))
+                return self.reply(200,dict(messages=messages,hour=clock["hour"],ports=ports,captains=captains,ships=json.loads(clock["ships"]),stocks=stocks,settings=world_settings(db)))
             finally:
                 db.close()
         if path == "/api/resume":
@@ -435,6 +501,9 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, UnicodeError):
             return self.reply(400, {"error": "Ordre illisible."})
         if moderate:
+            if 'reset' in payload:
+                status, result = reset_world(self.server.database,payload)
+                return self.reply(status,result)
             message=payload.get('remove')
             if not social.number(message,2**53-1):
                 return self.reply(400,{})

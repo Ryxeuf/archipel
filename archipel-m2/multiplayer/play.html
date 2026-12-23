@@ -1641,18 +1641,43 @@ function shipBearing(ship) {
   if(!ship.target)return null;
   const dx=ship.target.x-ship.x, dy=ship.target.y-ship.y;
   if(Math.hypot(dx,dy)<.001)return null;
-  const angle=Math.atan2(dy,dx);
+  return bearingFromAngle(Math.atan2(dy,dx));
+}
+function bearingFromAngle(angle) {
   const sector=(Math.round(angle*4/Math.PI)+8)%8;
   const frame=['east','southeast','south','southeast','east','northeast','north','northeast'][sector];
-  return {angle,frame,mirror:sector>=3&&sector<=5};
+  return {angle,frame,mirror:sector>=3&&sector<=5,sector};
 }
 
+// Presentation only: a stopped ship keeps its last displayed heading.
+const bearingKey=KEY+'.bearing';
+let lastPlayerBearing=null;
+if(sharedSession.state) {
+  try {
+    const raw=localStorage.getItem(bearingKey);
+    const angle=raw===null?NaN:Number(raw);
+    if(Number.isFinite(angle)&&Math.abs(angle)<=Math.PI)lastPlayerBearing=bearingFromAngle(angle);
+  } catch {}
+} else {
+  try {localStorage.removeItem(bearingKey)} catch {}
+}
+function playerBearing(ship) {
+  const moving=shipBearing(ship);
+  if(moving) {
+    // At most one local write per direction change, never per animation frame.
+    if(lastPlayerBearing?.sector!==moving.sector) {
+      try {localStorage.setItem(bearingKey,String(moving.angle))} catch {}
+    }
+    lastPlayerBearing=moving;
+  }
+  return {bearing:lastPlayerBearing,moving};
+}
 function drawPlayer(x,y,ship,scale) {
-  const bearing=shipBearing(ship);
+  const {bearing,moving}=playerBearing(ship);
   const height=scale*35;
   ctx.save();
   ctx.translate(x,y);
-  if(bearing) {
+  if(moving) {
     // Foam trails the exact course, even between two discrete sprite directions.
     ctx.save();
     ctx.rotate(bearing.angle);
@@ -1665,8 +1690,8 @@ function drawPlayer(x,y,ship,scale) {
     }
     ctx.stroke();
     ctx.restore();
-    if(bearing.mirror)ctx.scale(-1,1);
   }
+  if(bearing?.mirror)ctx.scale(-1,1);
   const rect=bearing && shipFrames[bearing.frame];
   if(rect && headings.naturalWidth) {
     const width=height*rect[2]/rect[3];
@@ -2046,9 +2071,7 @@ function drawMapCore(frameOnly=false) {
     captainHits.push({id:peer.id,x:tagX,y:py,boatX:px});
     occupiedLabels.push(mapLabel(tag,tagX,py-35,width,{size:11,color:'#95efff'}));
   }
-  if(global && ship.target)drawPlayer(shipX,shipY,ship,.78);
-  else if(global)drawBoat(shipX,shipY,'#ffd16e');
-  else drawPlayer(shipX,shipY,ship,scale);
+  drawPlayer(shipX,shipY,ship,global ? .78 : scale);
   if(showShipLabel)mapLabel('Votre navire',shipX,shipY-18,width,{size:11,border:'#ac874d'});
   mapLabel('N ↑', 25, 25, width, {size:12,color:'#deedf0'});
   const length = Math.pow(10, Math.floor(Math.log10(85 / scale)));

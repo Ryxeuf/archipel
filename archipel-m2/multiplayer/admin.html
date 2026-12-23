@@ -24,6 +24,13 @@ th,td{text-align:right;padding:10px 6px;border-bottom:1px solid #33515b}
 th{font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 th:first-child,td:first-child{text-align:left}
 button{color:#f9ecd4;background:transparent;border:1px solid #61797d;border-radius:6px;padding:9px 14px;cursor:pointer}
+.settings{margin-top:18px}
+.settings form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:end;gap:12px}
+.settings label{display:grid;gap:6px}
+.settings input{min-width:0;width:100%;padding:10px;color:#f5eddc;background:#0d232b;border:1px solid #61797d;border-radius:6px;font:inherit}
+.settings button{background:#713e36;border-color:#db8c77;min-height:44px}
+.settings button:disabled{opacity:.5;cursor:default}
+#resetStatus{overflow-wrap:anywhere}
 #status{color:#a7d6bc}#status.error{color:#ffaf94}
 @media(max-width:850px){.grid{grid-template-columns:1fr}article{padding:12px}body{font-size:14px}}
 </style>
@@ -31,6 +38,17 @@ button{color:#f9ecd4;background:transparent;border:1px solid #61797d;border-radi
 <body><main>
 <nav><a href="/">Archipel</a><span id="status" role="status">Synchronisation…</span><button id="pause">Figer la vue</button></nav>
 <header><h1>Capitainerie</h1><div><small>Heure du monde</small><br><time id="clock">—</time></div></header>
+<article class="settings">
+<h2>Monde de test</h2>
+<p id="worldInfo" aria-live="polite">Chargement des paramètres…</p>
+<p>La réinitialisation remet à zéro tous les capitaines, marchés, découvertes, échanges et trajets. Les identités navigateur sont conservées. Une copie SQLite du monde précédent est créée sur le serveur avant toute modification. Les joueurs devront recharger la page.</p>
+<form id="resetForm">
+<label>Graine du prochain monde<input id="worldSeed" name="seed" pattern="[A-Za-z0-9_\-]{1,64}" maxlength="64" required></label>
+<label>Confirmation (REINITIALISER)<input id="resetConfirm" autocomplete="off" required></label>
+<button id="resetWorld" disabled>Réinitialiser le monde</button>
+</form>
+<p id="resetStatus" role="status"></p>
+</article>
 <div class="grid">
 <article><h2>Positions en mer</h2><canvas id="chart" aria-label="Positions des ports et des navires"></canvas>
 <div class="line"><span class="captains">● Capitaines</span><span class="merchant">◆ Marchands</span><small>Carrés blancs · ports</small></div></article>
@@ -84,15 +102,53 @@ function draw(data){
     ctx.fillText('#'+p.id,X(p),Y(p)-11);
   }
 }
-let frozen=false,busy=false;
+let frozen=false,busy=false,resetting=false,generation=null;
+function showSettings(settings){
+  if(generation!==settings.generation){
+    byId('worldSeed').value=settings.seed;
+    byId('resetConfirm').value='';
+    generation=settings.generation;
+  }
+  byId('worldInfo').textContent='Géographie v'+settings.geography+' · Graine active : '+settings.seed+
+    ' · Génération '+settings.generation+' · 1 heure de jeu = '+settings.secondsPerHour+' s';
+  byId('resetWorld').disabled=resetting;
+}
+byId('resetForm').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(resetting||generation===null||byId('resetConfirm').value!=='REINITIALISER'){
+    byId('resetStatus').textContent='Saisissez REINITIALISER pour confirmer.';
+    return;
+  }
+  resetting=true;
+  byId('resetWorld').disabled=true;
+  byId('resetStatus').textContent='Sauvegarde et réinitialisation en cours…';
+  try{
+    const reply=await fetch('/admin/state',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({reset:'REINITIALISER',generation,seed:byId('worldSeed').value})});
+    const result=await reply.json();
+    if(!reply.ok)throw Error(result.error||'Réinitialisation refusée.');
+    showSettings(result.settings);
+    byId('resetStatus').textContent='Monde réinitialisé. Sauvegarde : '+result.backup+' dans le volume serveur.';
+    frozen=false;
+    byId('pause').textContent='Figer la vue';
+  }catch(error){
+    byId('resetStatus').textContent=error.message+' Vérifiez l’état avant une nouvelle tentative.';
+  }finally{
+    resetting=false;
+    byId('resetConfirm').value='';
+    byId('resetWorld').disabled=false;
+    refresh();
+  }
+});
 async function refresh(){
-  if(frozen||busy)return;
+  if(frozen||busy||resetting)return;
   busy=true;
   try{
     const reply=await fetch('/admin/state',{cache:'no-store'});
     if(!reply.ok)throw Error();
     const data=await reply.json();
-    if(frozen)return;
+    if(frozen||resetting||(generation!==null&&data.settings.generation<generation))return;
+    showSettings(data.settings);
     const name=id=>data.ports[id]?.name;
     byId('clock').textContent='Jour '+(1+Math.floor(data.hour/24))+' · '+String(data.hour%24).padStart(2,'0')+' h';
     byId('count').textContent=data.captains.filter(p=>p.online).length+' en ligne sur '+data.captains.length;
