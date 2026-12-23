@@ -33,6 +33,13 @@ with tempfile.TemporaryDirectory() as tmp:
         time.sleep(1.7)
         pos=send('/api/positions')
         assert pos['revision']==1 and pos['x']>52 and pos['age'] is not None
+        # On this eastbound course the first coast is detected between syncs.
+        deadline=time.monotonic()+2
+        while pos['discoveries']==first['world']['stats']['discoveries'] and time.monotonic()<deadline:
+            time.sleep(.1)
+            pos=send('/api/positions')
+        assert pos['discoveries']>first['world']['stats']['discoveries'],pos
+        assert 'chunks' not in pos and 'seed' not in pos
         print('Initial sync and position sample in JSON bytes:',len(json.dumps(first)),len(json.dumps(pos)))
         world=first['world']
         cells=world.pop('cells')
