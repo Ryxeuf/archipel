@@ -110,5 +110,16 @@ eval(js+`; (async()=>{
   await publishWorld();
   assert.ok(progressed>W.ship.x+30);
   assert.equal(displayedShip().x,progressed,'old receipt rewound the ship');
+  let commits=0;
+  requestCommit=()=>commits++;
+  W.ship.target={x:W.ship.x+300,y:W.ship.y,manual:true};
+  const signal={revision:sharedSession.revision,age:0,x:W.ship.x,y:W.ship.y,peers:[],discoveries:W.stats.discoveries};
+  global.fetch=async()=>({ok:true,json:async()=>signal});
+  await samplePassage();
+  assert.equal(commits,0);
+  signal.discoveries++;
+  await samplePassage();
+  assert.equal(commits,1,'confirmed discovery must bypass periodic full sync');
+  assert.equal(W.stats.discoveries,signal.discoveries-1,'sample cannot grant a discovery');
   console.log('Network timings, stale receipts and out-of-order positions PASS',enabled);
 })()`).catch(error=>{console.error(error);process.exitCode=1});

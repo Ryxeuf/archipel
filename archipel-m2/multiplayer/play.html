@@ -1574,7 +1574,7 @@ function indexChartCell(x, y) {
   const worldX = x * CHART_CELL, worldY = y * CHART_CELL;
   const sector=chartSectors.get(key);
   sector.cells.push([worldX,worldY]);
-  sector.path=null;
+  if(sector.path)sector.path.rect(worldX,worldY,CHART_CELL,CHART_CELL);
   chartBounds = includePoint(chartBounds, worldX, worldY);
   includePoint(chartBounds, worldX + CHART_CELL, worldY + CHART_CELL);
 }
@@ -1832,7 +1832,7 @@ function drawChartWater(view, ship,sight) {
     ctx.beginPath();ctx.moveTo(X(W.ship.x),Y(W.ship.y));ctx.lineTo(X(ship.x),Y(ship.y));ctx.stroke();
     ctx.restore();
   }
-  ripples(ctx,width,height,Math.round(X(0))%317,Math.round(Y(0))%197);
+  ripples(ctx,width,height,X(0)%317,Y(0)%197);
   ctx.lineWidth=1;
   ctx.beginPath();
   ctx.arc(X(ship.x), Y(ship.y), sight * scale, 0, Math.PI * 2);
@@ -6042,6 +6042,11 @@ async function samplePassage(){
     if(perfProbe) perfProbe.record('positions_ms',now-start);
     if(epoch!==sampleEpoch||networkBusy||away||target!==W.ship.target)return;
     if(data.revision!==sharedSession.revision||data.age===null||data.age>2.5){
+      requestCommit();return;
+    }
+    // Only the owning captain receives this count. Fetch the filtered chart
+    // immediately, even if an earlier sample was lost.
+    if(Number.isInteger(data.discoveries)&&data.discoveries>W.stats.discoveries){
       requestCommit();return;
     }
     receiveCaptains(data.peers,now);

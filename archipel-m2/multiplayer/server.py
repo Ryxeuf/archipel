@@ -311,7 +311,7 @@ def synchronize(db, player, data, now, simulator):
     passage.checkpoint(db,captain,world,data,now)
     settlement = social.exchange(db,captain,world,data.get('exchange'),simulator,phase)
     ship = world['ship']
-    presence = dict(id=captain,x=ship['x'],y=ship['y'],scene=world.get('playerScene'),
+    presence = dict(id=captain,discoveries=world['stats']['discoveries'],x=ship['x'],y=ship['y'],scene=world.get('playerScene'),
                     pos=world.get('playerLocalPos'),sight=world['sight'])
     peers = social.nearby(db,presence,now)
     messages,radioNotice = social.broadcast(db,captain,peers,now,data)
@@ -462,7 +462,7 @@ class Handler(BaseHTTPRequestHandler):
             me=json.loads(row['presence'])
             peers=social.nearby(db,me,now)
             age=None if row['checkpoint'] is None else max(0,now-row['checkpoint'])
-            sample=dict(revision=row['revision'],x=me['x'],y=me['y'],age=age,peers=peers)
+            sample=dict(revision=row['revision'],discoveries=me.get('discoveries'),x=me['x'],y=me['y'],age=age,peers=peers)
         finally:
             db.close()
         return self.reply(200,sample)
